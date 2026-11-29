@@ -257,6 +257,21 @@
       const f = nk(name), parts = fold(name).split('-').map(nk); if(!f) return null;
       return d.st.find(s => namesOf(s).indexOf(f) >= 0) || d.st.find(s => namesOf(s).some(n => n && parts.indexOf(n) >= 0)) || null;
     }
+    /* which saved report (key of the generator's lastReports) belongs to this student — through the site's student
+       list (slug, Arabic/English name, keys), so «رضا» finds «Reda» and «حلقة فقه الشباب» finds the group's report */
+    window.__tqRepKey = async name => {
+      let R = null; try{ R = lastReports; }catch(_){}
+      if(!R || typeof R !== 'object') return null;
+      const d = await data(), s = who(name, d), names = s ? namesOf(s) : [nk(name)], ks = Object.keys(R);
+      const mine = k => { const v = R[k] || {}; return [k, v.studentId, v.student].some(x => x && names.indexOf(nk(x)) >= 0); };
+      let hits = ks.filter(mine);
+      if(!hits.length && s){
+        const p = d.rp.filter(p => p.id === s.slug || names.indexOf(nk(p.id)) >= 0 || names.indexOf(nk((p.data || {}).studentId)) >= 0);
+        hits = ks.filter(k => p.some(x => { const v = x.data || {}; return nk(k) === nk(v.student) || (R[k] && v.savedAt && +R[k].savedAt === +v.savedAt); }));
+      }
+      hits.sort((a, b) => (+(R[b] || {}).savedAt || 0) - (+(R[a] || {}).savedAt || 0));
+      return hits[0] || null;
+    };
     /* 📋 overview on every student's card: what the student sees on his page (homework to do / done / waiting
        for the teacher's reply) + his page link — so there is no need to open the other tabs */
     function overview(d, site){
@@ -307,7 +322,7 @@
               const p = d.rp.filter(p => p.id === s.slug || names.indexOf(nk(p.id)) >= 0 || names.indexOf(nk((p.data || {}).studentId)) >= 0 || names.indexOf(nk((p.data || {}).student)) >= 0)
                 .sort((a, b) => (+(b.data || {}).savedAt || 0) - (+(a.data || {}).savedAt || 0))[0];
               if(!p) return; const v = p.data || {};
-              let key = ''; try{ key = Object.keys(lastReports || {}).find(k => names.indexOf(nk(k)) >= 0) || ''; }catch(_){}
+              let key = ''; try{ const R = lastReports || {}; key = Object.keys(R).filter(k => [k, (R[k] || {}).studentId, (R[k] || {}).student].some(x => x && names.indexOf(nk(x)) >= 0)).sort((a, b) => (+(R[b] || {}).savedAt || 0) - (+(R[a] || {}).savedAt || 0))[0] || ''; }catch(_){}
               x.outerHTML = '<span>حصة ' + esc(v.session || '?') + ' · <bdi dir="ltr">' + esc(v.date || '') + '</bdi>' + (key ? ' <button type="button" class="td-mini" data-lr="' + esc(key) + '">افتحه في الفورم (حصة +1)</button>' : '') + '</span>';
             }
           });
@@ -407,11 +422,33 @@
       if(!x){ x = document.createElement('div'); x.id = 'tqToast'; x.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0e4d3c;color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,.2);direction:rtl'; document.body.appendChild(x); }
       x.textContent = t; x.hidden = false; clearTimeout(x._h); x._h = setTimeout(() => { x.hidden = true; }, 4000);
     };
-    const open = (i, name, n) => {
+    const $i = id => document.getElementById(id);
+    /* no saved report for him: never leave the previous student's report in the form — start a blank one with his name */
+    const blank = name => {
+      try{
+        if(typeof listKeys !== 'undefined' && typeof clearList === 'function') listKeys.forEach(k => clearList(k));
+        ['encourage', 'customAdd', 'session'].forEach(id => { const e = $i(id); if(e) e.value = ''; });
+        const st = $i('student'); if(st) st.value = name;
+        try{ if(typeof todayDMY === 'function') $i('date').value = todayDMY(); }catch(_){}
+        if(typeof render === 'function') render();
+        if(typeof saveDraft === 'function') saveDraft();
+      }catch(e){ console.warn('days.blank', e); }
+    };
+    const viaKey = async (name) => {
+      const k = window.__tqRepKey ? await window.__tqRepKey(name) : null, sel = $i('lastPick');
+      if(!k || !sel || typeof pickLast !== 'function') return false;
+      if(![...sel.options].some(o => o.value === k)){ const o = document.createElement('option'); o.value = o.textContent = k; sel.appendChild(o); }
+      sel.value = k; pickLast();
+      toast('✓ اتفتح آخر تقرير لـ ' + name + ' في الفورم تحت (الحصة الجاية +1)');
+      return true;
+    };
+    const open = async (i, name, n) => {
       const b = document.querySelector('#tdr' + i + ' [data-lr]');
       if(b) return b.click();
-      if(n < 50) return setTimeout(() => open(i, name, n + 1), 150);      // the card, or its report button (filled from the database), is still coming
-      toast('مفيش تقرير محفوظ لـ ' + name + ' لسه — اختاره في الفورم تحت واكتب أول تقرير');
+      if(n < 12) return setTimeout(() => open(i, name, n + 1), 150);      // the card, or its report button (filled from the database), is still coming
+      try{ if(await viaKey(name)) return; }catch(e){ console.warn('days.key', e); }
+      blank(name);
+      toast('مفيش تقرير محفوظ لـ ' + name + ' — فتحتلك تقرير جديد فاضي باسمه');
     };
     /* on the window, in the capture phase: before the generator's own click handler turns the chip on/off */
     window.addEventListener('click', e => {
