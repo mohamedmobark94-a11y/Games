@@ -259,6 +259,13 @@
     }
     /* which saved report (key of the generator's lastReports) belongs to this student — through the site's student
        list (slug, Arabic/English name, keys), so an Arabic name finds a report saved under the English name, and a group finds its report */
+    /* sync check (cached list): are these two names the same student? null = can't tell yet */
+    window.__tqSame = (a, b) => {
+      if(!D) return null; const x = who(a, D), y = who(b, D);
+      if(x && y) return x.id === y.id;
+      return nk(a) === nk(b);
+    };
+    data().catch(() => {});
     window.__tqRepKey = async name => {
       let R = null; try{ R = lastReports; }catch(_){}
       if(!R || typeof R !== 'object') return null;
@@ -465,7 +472,15 @@
     window.addEventListener('click', e => {
       const c = e.target.closest && e.target.closest('#tdChips .td-chip'); if(!c) return;
       const i = c.dataset.ch, name = (c.firstChild && c.firstChild.textContent || c.textContent).replace(/^[+✓\s]+/, '').replace(/\d\d:\d\d.*$/, '').trim();
-      if(c.classList.contains('on')) return;      // a second tap un-picks him (the generator does that)
+      if(c.classList.contains('on')){
+        /* already picked (the generator also auto-picks students who need work): if the form shows someone else,
+           this tap opens HIS report and keeps him picked; a tap on the student already in the form un-picks him */
+        const cur = (($i('student') || {}).value || '').trim();
+        const same = cur && window.__tqSame ? window.__tqSame(cur, name) : null;
+        if(same === true || (same === null && cur === name)) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        open(i, name, 0); return;
+      }
       setTimeout(() => open(i, name, 0), 120);
     }, true);
   }
