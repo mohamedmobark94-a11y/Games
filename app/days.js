@@ -234,7 +234,7 @@
 
   /* ---------- inside the report generator: the box under «دروس اليوم» ---------- */
   /* the cards of «دروس اليوم» say «مفيش درس محفوظ / مفيش تقرير محفوظ على الجهاز ده» when the generator cannot match
-     the name (e.g. «رضا» vs a report saved as «Reda») or the student only has Qur'an homework, no lesson page.
+     the name (e.g. an Arabic name vs a report saved under the English name) or the student only has Qur'an homework, no lesson page.
      Fill those lines from the site: the newest lesson (docs lessons) or else the newest homework (assignments),
      and the newest saved report (docs reports). */
   function gaps(sb, L, esc){
@@ -258,7 +258,7 @@
       return d.st.find(s => namesOf(s).indexOf(f) >= 0) || d.st.find(s => namesOf(s).some(n => n && parts.indexOf(n) >= 0)) || null;
     }
     /* which saved report (key of the generator's lastReports) belongs to this student — through the site's student
-       list (slug, Arabic/English name, keys), so «رضا» finds «Reda» and «حلقة فقه الشباب» finds the group's report */
+       list (slug, Arabic/English name, keys), so an Arabic name finds a report saved under the English name, and a group finds its report */
     window.__tqRepKey = async name => {
       let R = null; try{ R = lastReports; }catch(_){}
       if(!R || typeof R !== 'object') return null;
@@ -442,14 +442,25 @@
       toast('✓ اتفتح آخر تقرير لـ ' + name + ' في الفورم تحت (الحصة الجاية +1)');
       return true;
     };
+    /* our own matching decides (through the site's student list). The generator's own button is NOT trusted:
+       its loose name test can take one Arabic name for another 2 letters apart and opened the wrong student's report. */
     const open = async (i, name, n) => {
-      const b = document.querySelector('#tdr' + i + ' [data-lr]');
-      if(b) return b.click();
-      if(n < 12) return setTimeout(() => open(i, name, n + 1), 150);      // the card, or its report button (filled from the database), is still coming
+      if(!window.__tqRepKey && n < 20) return setTimeout(() => open(i, name, n + 1), 150);
       try{ if(await viaKey(name)) return; }catch(e){ console.warn('days.key', e); }
       blank(name);
       toast('مفيش تقرير محفوظ لـ ' + name + ' — فتحتلك تقرير جديد فاضي باسمه');
     };
+    /* the «افتحه في الفورم» button on a student's card: check it belongs to that student before the generator opens it */
+    window.addEventListener('click', async e => {
+      const b = e.target.closest && e.target.closest('.td-row [data-lr]'); if(!b || b.dataset.tqOk === '1') return;
+      const r = b.closest('.td-row'), nm = r && r.querySelector('.td-nm'); if(!nm || !window.__tqRepKey) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const name = ((nm.firstChild || {}).textContent || nm.textContent).trim();
+      let k = null; try{ k = await window.__tqRepKey(name); }catch(_){}
+      if(k && k === b.dataset.lr){ b.dataset.tqOk = '1'; b.click(); delete b.dataset.tqOk; return; }
+      if(k){ await viaKey(name); return; }
+      blank(name); toast('مفيش تقرير محفوظ لـ ' + name + ' — فتحتلك تقرير جديد فاضي باسمه');
+    }, true);
     /* on the window, in the capture phase: before the generator's own click handler turns the chip on/off */
     window.addEventListener('click', e => {
       const c = e.target.closest && e.target.closest('#tdChips .td-chip'); if(!c) return;
