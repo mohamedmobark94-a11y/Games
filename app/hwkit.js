@@ -11,6 +11,7 @@
                                     call whenever progress changes; the last call is what gets sent.
                                     details: [{q, a, ok}] — what the teacher reads (question, student's answer, right/wrong)
      TQHW.recording(blob, label)    hand a voice recording to the submission (at most 5 per page)
+     TQHW.image(blob, label)        hand a picture (e.g. his handwriting) to the submission (shares the 5-file limit)
      TQHW.recordButton(el, label)   ready-made 🎙️ record / ⏹ stop / 🔁 again button + player inside el
    Opened on its own (no homework link) the page still works: results show as a small preview note. */
 (function(){
@@ -30,6 +31,7 @@
         details: (r.details || []).slice(0, 60).map(d => ({q: String(d.q == null ? '' : d.q).slice(0, 300), a: String(d.a == null ? '' : d.a).slice(0, 300), ok: d.ok == null ? null : !!d.ok}))};
       if(embedded) send({kind: 'result', result: out}); else preview(out);
     },
+    image(blob, label){ if(blob) send({kind: 'rec', blob, type: (blob.type || 'image/png').split(';')[0], label: String(label || '').slice(0, 120)}); },
     recording(blob, label){ if(blob) send({kind: 'rec', blob, type: (blob.type || 'audio/webm').split(';')[0], label: String(label || '').slice(0, 120)}); },
     recordButton(el, label){
       const T = {rec: ['🎙️ سجّل صوتك', '🎙️ Record your voice'], stop: ['⏹ إيقاف', '⏹ Stop'], again: ['🔁 سجّل تاني', '🔁 Record again'],

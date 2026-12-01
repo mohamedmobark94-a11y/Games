@@ -191,7 +191,7 @@ audio{width:100%;margin-top:8px}
     if(m.kind === 'ready') e.source.postMessage({tq: 'hw', kind: 'init', lang, name: pick(st.name_ar, st.name_en) || ''}, '*');
     else if(m.kind === 'height') frames[k].style.height = Math.min(Math.max(+m.h || 0, 260), 6000) + 'px';
     else if(m.kind === 'result' && !sent){ pageRes[i] = m.result; pageStatusAll(); }
-    else if(m.kind === 'rec' && !sent && m.blob){ const a = pageRecs[i] = pageRecs[i] || []; if(a.length < 5) a.push({blob: m.blob, type: m.type || 'audio/webm', label: m.label || ''}); pageStatusAll(); }
+    else if(m.kind === 'rec' && !sent && m.blob){ const a = pageRecs[i] = pageRecs[i] || []; const it = {blob: m.blob, type: m.type || 'audio/webm', label: m.label || ''}, same = it.label ? a.findIndex(x => x.label === it.label && x.type === it.type) : -1; if(same >= 0) a[same] = it; else if(a.length < 12) a.push(it); pageStatusAll(); }
   });
 
   /* ---------- Qur'an homework: listen N times (ayah by ayah, highlighted), then recite ---------- */
@@ -368,7 +368,7 @@ audio{width:100%;margin-top:8px}
         paths.push(path); recite.push({i: +k, path});
       }
       for(const k of Object.keys(pageRecs)) for(let n = 0; n < pageRecs[k].length; n++){
-        const r = pageRecs[k][n], ext = r.type.indexOf('mp4') >= 0 ? 'm4a' : r.type.indexOf('ogg') >= 0 ? 'ogg' : r.type.indexOf('mpeg') >= 0 ? 'mp3' : 'webm';
+        const r = pageRecs[k][n], ext = /^image\//.test(r.type) ? r.type.split('/')[1].replace('jpeg', 'jpg') : r.type.indexOf('mp4') >= 0 ? 'm4a' : r.type.indexOf('ogg') >= 0 ? 'ogg' : r.type.indexOf('mpeg') >= 0 ? 'mp3' : 'webm';
         const path = token + '/' + Date.now() + '-p' + k + '-' + n + '.' + ext;
         const up = await db.storage.from('recordings').upload(path, r.blob, {contentType: r.type === 'audio/x-m4a' ? 'audio/mp4' : r.type, upsert: false});
         if(up.error) throw up.error;

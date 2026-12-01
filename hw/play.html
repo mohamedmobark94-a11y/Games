@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>واجب تفاعلي · Homework activity</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Amiri:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Amiri:wght@400;700&family=Amiri+Quran&family=Inter:wght@400;600;800&display=swap">
 <!-- Homework activity stored as data: docs collection 'hwpages', id = ?h=…, data:
   {title:{ar,en}, hi:{ar,en}, tasks:[
     {t:'classify', ask:{ar,en}, options:[{ar,en},…], items:[{w:'arabic word', ref:{ar,en}?, a:index, why:{ar,en}?}]},
@@ -51,6 +51,8 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
 <script src="../app/hwkit.js"></script>
 <script src="../tq-fx.js"></script>
 <script src="stations.js"></script>
+<script src="../app/quran-data.js"></script>
+<script src="quran.js"></script>
 <script>
 (async function(){
   const id = new URLSearchParams(location.search).get('h') || '';

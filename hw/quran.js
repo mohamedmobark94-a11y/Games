@@ -1,0 +1,371 @@
+/* Qur'an homework stations for hw/stations.js (loaded after it by hw/play.html).
+   The text is never typed in: it comes from the quran.com API (Uthmani script, word by word), the ayah
+   audio is Husary al-Mu'allim (everyayah.com), word audio from quran.com, the meaning from التفسير الميسر
+   and the English from Saheeh International (quran.com resources 16 and 20).
+
+   - qfill  : «أكمل الآية» {t:'qfill', s:36, from:49, to:54, rounds:3, level:1|2|3, distract:3}
+              blanks in the ayat + word cards (some are NOT in the ayat). Tap a blank then a card, tap a card,
+              or drag it. Right = chime + the word is recited; wrong = oops + shake. Every round has more blanks.
+              🔀 other blanks · levels · 🔍 zoom · 🔊 each ayah · 📖 meaning.   Score: one point per round with no mistake.
+   - qwrite : «اكتب الآية» {t:'qwrite', s:36, from:49, to:51, mode:'trace'|'memory'|'both'}
+              the ayat drawn on mushaf paper; the student writes word by word with a pen or finger
+              (pen in use → the resting hand does not write; ✋ button = write with the finger).
+              trace  : the word is shown faded; the page checks that the ink follows the letters
+                       (right = the word stays in his handwriting + chime + recited; wrong = oops, try again).
+              memory : the word is hidden (only its box); he writes from memory, taps 👁 to compare, then ✓ / ✗.
+              both   : trace first, then from memory.
+              The picture of his handwriting is sent with the homework (📥 Submissions).   Score: one point per ayah (≤ 1 mistake). */
+(function(){
+  const API = 'https://api.quran.com/api/v4/', WBW = 'https://audio.qurancdn.com/';
+  const FONT = '"Amiri Quran","Amiri",serif';
+  const CSS = `
+.qtool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:8px 0}
+.qtool button{font:inherit;font-weight:800;font-size:.92rem;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:42px;min-width:42px;padding:0 10px;cursor:pointer}
+.qtool button.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 25%,var(--card))}
+.qtool .sw{width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;padding:0;border:3px solid #fff}
+.qtool .sw.on{box-shadow:0 0 0 3px var(--gold)}
+.qpaper{background:#FFFBF0;color:#1d1d1d;border-radius:16px;border:3px double #C9A227;box-shadow:inset 0 0 0 6px #FFF3D6,inset 0 0 0 7px #E8D29A;padding:14px 16px;direction:rtl;overflow:auto;max-height:72vh}
+.qtext{font:400 calc(1.9rem * var(--qz,1))/2.35 ${FONT};text-align:center;word-spacing:.08em}
+.qam{color:#B8860B;font-size:.8em;white-space:nowrap;margin:0 .15em}
+.qay{display:inline}
+.qay .qsnd,.qay .qmn{font:inherit;font-size:.5em;vertical-align:middle;border:0;background:#F3E3B3;color:#6B4E00;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;margin:0 .1em;padding:0;line-height:1}
+.qw{cursor:pointer;border-radius:8px}
+.qb{display:inline-block;vertical-align:middle;min-width:2.4em;height:1.35em;border:0;border-bottom:3px solid #C9A227;background:#FFF0C2;border-radius:8px;margin:0 .12em;cursor:pointer;font:inherit;color:#1d6b3a;padding:0 .2em;line-height:1.2;transition:background .2s}
+.qb.sel{background:#FFE08A;box-shadow:0 0 0 3px #F5B942;animation:qpulse 1s infinite}
+.qb.ok{background:#DDF5E5;border-bottom-color:#2ECC71;cursor:default;animation:none}
+.qb.no{background:#FFD9D4;border-bottom-color:#E74C3C}
+@keyframes qpulse{50%{box-shadow:0 0 0 6px rgba(245,185,66,.35)}}
+.qpool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl;margin-top:12px;min-height:60px}
+.qchip{font:400 calc(1.55rem * var(--qz,1))/1.7 ${FONT};background:#FFFDF7;color:#13303F;border:3px solid #E2B85C;border-radius:14px;padding:0 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.qchip.used{visibility:hidden}
+.qghost{position:fixed;z-index:9999;pointer-events:none;opacity:.9;transform:translate(-50%,-60%) scale(1.08)}
+.qmean{font:500 .95rem/1.7 var(--f-ui);background:rgba(0,0,0,.18);border-radius:12px;padding:8px 12px;margin-top:8px;text-align:start}
+.qmean .en{direction:ltr;font-family:var(--f-en);display:block;margin-top:4px}
+.qboard{position:relative;margin:0 auto;touch-action:none}
+.qboard canvas{position:absolute;inset:0;display:block}
+.qwrap{background:#FFFBF0;border-radius:16px;border:3px double #C9A227;overflow:auto;max-height:70vh;direction:ltr;-webkit-overflow-scrolling:touch}
+.qhint{text-align:center;font-size:.9rem;color:var(--muted);margin-top:4px}
+.qfx{position:absolute;pointer-events:none}`;
+  const ZK = 'tq-qzoom';
+  let zoom = 1; try{ zoom = +localStorage.getItem(ZK) || 1; }catch(_){}
+  const setZoom = z => { zoom = Math.max(.7, Math.min(2.2, Math.round(z * 10) / 10)); try{ localStorage.setItem(ZK, zoom); }catch(_){} return zoom; };
+  const nameAr = s => (window.TQQ ? TQQ.nameOf(s, 'ar') : 'سورة ' + s), nameEn = s => (window.TQQ ? TQQ.nameOf(s, 'en') : 'Surah ' + s);
+  const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const letters = t => String(t).replace(/[^ء-يٱ]/g, '');
+  const bare = t => letters(t).replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
+
+  /* ---- the text (cached) ---- */
+  const cache = {};
+  function ayah(s, a){
+    const k = s + ':' + a;
+    if(!cache[k]) cache[k] = fetch(API + 'verses/by_key/' + k + '?words=true&word_fields=text_uthmani&translations=20').then(r => r.json()).then(j => {
+      const v = j.verse, W = [];
+      (v.words || []).forEach(w => {
+        if(w.char_type_name !== 'word') return;
+        const t = w.text_uthmani || w.text;
+        if(!letters(t) && W.length){ W[W.length - 1].t += ' ' + t; return; }   /* a pause sign on its own joins the word before it */
+        W.push({t, au: w.audio_url, m: (w.translation || {}).text || ''});
+      });
+      const tr = ((v.translations || [])[0] || {}).text || '';
+      return {s, n: a, words: W, en: tr.replace(/<sup[^>]*>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '')};
+    });
+    return cache[k];
+  }
+  const range = (s, from, to) => { const out = []; for(let a = from; a <= to; a++) out.push(ayah(s, a)); return Promise.all(out); };
+  const tafs = {};
+  const meaning = (s, a) => tafs[s + ':' + a] = tafs[s + ':' + a] || fetch(API + 'tafsirs/16/by_ayah/' + s + ':' + a).then(r => r.json()).then(j => String((j.tafsir || {}).text || '').replace(/<[^>]+>/g, ''));
+  const hasAyah = (s, a) => !window.TQQ || a <= TQQ.ayat[s - 1];
+
+  /* word audio / ayah audio, one at a time */
+  let au = null;
+  const sound = url => { try{ if(window.TQFX && TQFX.muted) return; if(au) au.pause(); au = new Audio(url); au.play().catch(() => {}); }catch(_){} };
+  const sayWord = w => w && w.au && sound(WBW + w.au);
+  const sayAyah = (s, a) => { if(window.TQFX && TQFX.ayah) TQFX.ayah(s, a); };
+  /* a sparkle at a place on the page (TQFX.ok needs an element) */
+  const fxAt = (fn, host, x, y, w, h) => { const d = document.createElement('div'); d.className = 'qfx'; d.style.cssText += 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+    host.appendChild(d); try{ fn(d); }catch(_){} setTimeout(() => d.remove(), 900); };
+
+  function ext(C){
+    const {g, T, L, E, ok, bad, shuffle} = C;
+    if(!document.getElementById('tqQuranCss')){ const st = document.createElement('style'); st.id = 'tqQuranCss'; st.textContent = CSS; document.head.appendChild(st); }
+    const loading = x => { g.innerHTML = '<div class="card">' + C.head(x) + '<div class="qhint">⏳ ' + L('بيجهّز الآيات…', 'Getting the ayat ready…') + '</div></div>'; };
+    const failed = x => { g.innerHTML = '<div class="card">' + C.head(x) + '<div class="qhint">⚠️ ' + L('الآيات ما اتحمّلتش. اتأكد من النت وجرّب تاني.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="row"><button class="btn" data-rt>' + L('جرّب تاني', 'Try again') + '</button></div></div>';
+      g.querySelector('[data-rt]').onclick = () => C.redraw(); };
+    const ref = x => '<div class="qhint" style="font-weight:800;color:var(--gold)">' + (E() ? 'Surah ' + nameEn(x.s) + ': ' + (x.to > x.from ? 'ayat ' + x.from + ' to ' + x.to : 'ayah ' + x.from) : 'سورة ' + nameAr(x.s) + ': ' + (x.to > x.from ? 'الآيات من ' + arNum(x.from) + ' إلى ' + arNum(x.to) : 'الآية ' + arNum(x.from))) + '</div>';
+    const zoomBtns = '<button type="button" data-z="-1" title="' + L('صغّر', 'Smaller') + '">🔍−</button><button type="button" data-z="1" title="' + L('كبّر', 'Bigger') + '">🔍+</button>';
+    const bindMeaning = (root, s) => root.querySelectorAll('[data-mn]').forEach(b => b.onclick = async () => {
+      const a = +b.dataset.mn, box = root.querySelector('[data-mbox="' + a + '"]'); if(!box) return;
+      if(!box.hidden){ box.hidden = true; return; }
+      box.hidden = false; box.innerHTML = '⏳';
+      let ar = ''; try{ ar = await meaning(s, a); }catch(_){}
+      const v = await ayah(s, a);
+      box.innerHTML = '<b>' + L('المعنى', 'Meaning') + ' (' + arNum(a) + '):</b> ' + (ar || '—') + (v.en ? '<span class="en">' + v.en + '</span>' : '');
+    });
+
+    /* ================= أكمل الآية ================= */
+    function qfill(x, i){
+      const my = C.state.gen, R = x.rounds || 3, PCT = [0, .2, .35, .5];
+      let r = 0, right = 0, A = null, extra = [], level = Math.max(1, Math.min(3, x.level || 1));
+      loading(x);
+      const lo = Math.max(1, x.from - 3), hi = x.to + 3;
+      Promise.all([range(x.s, x.from, x.to), Promise.all([...Array(hi - lo + 1)].map((_, k) => lo + k).filter(a => (a < x.from || a > x.to) && hasAyah(x.s, a)).map(a => ayah(x.s, a).catch(() => null)))])
+        .then(([a, o]) => { if(my !== C.state.gen) return; A = a; extra = [].concat(...o.filter(Boolean).map(v => v.words)); round(); })
+        .catch(() => { if(my === C.state.gen) failed(x); });
+      function round(){
+        if(my !== C.state.gen) return;
+        if(r >= R) return C.endCard(x, i, right, R);
+        const lv = Math.min(3, level + r);
+        /* blanks: words with 2+ letters, spread over the ayat */
+        const all = []; A.forEach((v, ai) => v.words.forEach((w, wi) => { if(letters(w.t).length >= 2) all.push([ai, wi]); }));
+        const n = Math.max(2, Math.min(12, Math.round(all.length * PCT[lv]))), pick = shuffle(all).slice(0, n);
+        const B = {}; pick.forEach(p => B[p[0] + ':' + p[1]] = {ai: p[0], wi: p[1], w: A[p[0]].words[p[1]], done: false});
+        const keys = Object.keys(B).sort((p, q) => { const a = p.split(':').map(Number), b = q.split(':').map(Number); return a[0] - b[0] || a[1] - b[1]; });
+        const ans = new Set(keys.map(k => bare(B[k].w.t))), seen = new Set();
+        const dis = shuffle(extra.filter(w => letters(w.t).length >= 2 && !ans.has(bare(w.t)) && !seen.has(bare(w.t)) && seen.add(bare(w.t)))).slice(0, x.distract == null ? Math.min(4, 1 + lv) : x.distract);
+        const cards = shuffle(keys.map(k => ({w: B[k].w, real: true})).concat(dis.map(w => ({w, real: false}))));
+        let sel = keys[0], miss = 0; const wrongs = [];
+        const draw = () => {
+          g.innerHTML = '<div class="card">' + C.head(x) + ref(x) +
+            '<div class="qtool">' + [1, 2, 3].map(l => '<button type="button" data-lv="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + [L('سهل', 'Easy'), L('متوسط', 'Medium'), L('صعب', 'Hard')][l - 1] + '</button>').join('') +
+            '<button type="button" data-new>🔀 ' + L('فراغات تانية', 'Other blanks') + '</button>' + zoomBtns + '</div>' +
+            '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + A.map((v, ai) => '<span class="qay">' + v.words.map((w, wi) => { const b = B[ai + ':' + wi];
+              return b ? '<button type="button" class="qb' + (b.done ? ' ok' : '') + (!b.done && sel === ai + ':' + wi ? ' sel' : '') + '" data-b="' + ai + ':' + wi + '" style="min-width:' + Math.max(2.2, letters(w.t).length * .62) + 'em">' + (b.done ? w.t : '') + '</button>'
+                : '<span class="qw" data-w="' + ai + ':' + wi + '">' + w.t + '</span>'; }).join(' ') +
+              ' <span class="qam">﴿' + arNum(v.n) + '﴾</span><button type="button" class="qsnd" data-sa="' + v.n + '" title="' + L('اسمع الآية', 'Listen') + '">🔊</button><button type="button" class="qmn" data-mn="' + v.n + '" title="' + L('المعنى', 'Meaning') + '">📖</button></span> ').join('') + '</div>' +
+              A.map(v => '<div class="qmean" data-mbox="' + v.n + '" hidden></div>').join('') + '</div>' +
+            C.help({ar: '👆 اضغط على الفراغ وبعدين على الكلمة المناسبة (أو اسحب الكلمة للفراغ). خلّي بالك: فيه كلمات مش من الآيات!', en: '👆 Tap a blank, then the right word (or drag the word to the blank). Careful: some words are NOT in the ayat!'}) +
+            '<div class="qpool" style="--qz:' + zoom + '">' + cards.map((c, k) => '<div class="qchip' + (c.used ? ' used' : '') + '" data-c="' + k + '">' + c.w.t + '</div>').join('') + '</div>' +
+            '<div class="fb" data-fb></div>' + C.meta(r, R, right) + '</div>';
+          bind();
+        };
+        const fb = t => { const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = t; };
+        function place(k, key){
+          const c = cards[k], b = B[key]; if(!c || c.used || !b || b.done) return;
+          const el = g.querySelector('[data-b="' + key + '"]'), ch = g.querySelector('[data-c="' + k + '"]');
+          if(bare(c.w.t) === bare(b.w.t)){
+            b.done = true; c.used = true; sel = keys.find(q => !B[q].done) || null;
+            draw(); const nb = g.querySelector('[data-b="' + key + '"]'); ok(nb); setTimeout(() => sayWord(b.w), 380);
+            fb('✅ ' + L('أحسنت!', 'Great job!'));
+            if(keys.every(q => B[q].done)){
+              if(!miss) right++;
+              C.mark('🧩 ' + L('أكمل', 'Fill') + ': ' + nameAr(x.s) + ' ' + x.from + '–' + x.to + ' (' + keys.length + ' ' + L('فراغ', 'blanks') + ')', miss ? 'غلط في: ' + wrongs.join('، ') : 'كله صح من أول مرة', !miss);
+              fb(miss ? '👍 ' + L('خلّصت! راجع الكلمات اللي غلطت فيها.', 'Done! Review the words you missed.') : '🌟 ' + L('ممتاز! من غير ولا غلطة', 'Excellent! No mistakes'));
+              setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1600);
+            }
+          } else {
+            miss++; wrongs.push(c.w.t + ' ← ' + b.w.t);
+            if(ch) bad(ch); if(el){ el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 700); }
+            fb('❌ ' + (c.real ? L('الكلمة دي من الآيات بس مش مكانها هنا. اسمع الآية 🔊 وجرّب.', 'This word is in the ayat, but not here. Listen 🔊 and try.') : L('الكلمة دي مش في الآيات خالص! 🙂', 'This word is not in the ayat at all! 🙂')));
+          }
+        }
+        function bind(){
+          g.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { level = +b.dataset.lv - r; level = Math.max(1 - r, level); round(); });
+          g.querySelector('[data-new]').onclick = () => round();
+          g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
+          g.querySelectorAll('[data-sa]').forEach(b => b.onclick = () => sayAyah(x.s, +b.dataset.sa));
+          bindMeaning(g, x.s);
+          g.querySelectorAll('[data-w]').forEach(s => s.onclick = () => { const p = s.dataset.w.split(':').map(Number); sayWord(A[p[0]].words[p[1]]); });
+          g.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const k = b.dataset.b; if(B[k].done){ sayWord(B[k].w); return; } sel = k; g.querySelectorAll('.qb.sel').forEach(y => y.classList.remove('sel')); b.classList.add('sel'); if(window.TQFX && TQFX.tap) TQFX.tap(); });
+          /* a card: tap = into the chosen blank; drag = into the blank it is dropped on */
+          g.querySelectorAll('[data-c]').forEach(ch => {
+            ch.onpointerdown = e => {
+              if(cards[+ch.dataset.c].used) return;
+              e.preventDefault(); const k = +ch.dataset.c, x0 = e.clientX, y0 = e.clientY; let gh = null;
+              const mv = ev => { if(!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8){ gh = ch.cloneNode(true); gh.classList.add('qghost'); document.body.appendChild(gh); ch.style.opacity = '.35'; }
+                if(gh){ gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px'; } };
+              const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+                if(gh){ gh.remove(); ch.style.opacity = ''; const t = document.elementFromPoint(ev.clientX, ev.clientY), b = t && t.closest && t.closest('[data-b]'); if(b && !B[b.dataset.b].done) place(k, b.dataset.b); }
+                else{ const tgt = sel && !B[sel].done ? sel : keys.find(q => !B[q].done); if(tgt) place(k, tgt); } };
+              addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+            };
+          });
+        }
+        draw();
+      }
+    }
+
+    /* ================= اكتب الآية ================= */
+    function qwrite(x, i){
+      const my = C.state.gen, mode = x.mode || 'trace';
+      const passes = mode === 'both' ? ['trace', 'memory'] : [mode];
+      let A = null, pi = 0, ai = 0, right = 0, color = '#C0392B', width = 1, finger = false, penSeen = false;
+      const total = passes.length * (x.to - x.from + 1);
+      loading(x);
+      range(x.s, x.from, x.to).then(a => { if(my !== C.state.gen) return; A = a; return (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('40px "Amiri Quran"', 'بِسْمِ'), document.fonts.load('40px "Amiri"', 'بِسْمِ')]) : null); })
+        .then(() => { if(my === C.state.gen && A) start(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      let W = [], cur = 0, strokes = [], miss = 0, lay = null, peek = false, wrongs = [];
+      function start(){
+        if(my !== C.state.gen) return;
+        if(pi >= passes.length) return C.endCard(x, i, right, total);
+        if(ai >= A.length){ pi++; ai = 0; return start(); }
+        W = A[ai].words.map(w => ({w, ink: null})); cur = 0; strokes = []; miss = 0; peek = false; wrongs = [];
+        shell();
+      }
+      const mem = () => passes[pi] === 'memory';
+      function shell(){
+        const v = A[ai];
+        g.innerHTML = '<div class="card">' + C.head(x) + ref(x) +
+          '<div class="qhint" style="font-size:1rem;color:var(--ink)">' + (mem() ? '🧠 ' + L('اكتب من حفظك', 'Write from memory') : '✍️ ' + L('اكتب فوق الكلمة الباهتة', 'Write over the faded word')) + ' — ' + L('آية', 'Ayah') + ' ' + (E() ? v.n : arNum(v.n)) +
+          ' <button type="button" class="play" style="min-height:36px;padding:2px 10px" data-sa>🔊</button> <button type="button" class="play" style="min-height:36px;padding:2px 10px" data-mn="' + v.n + '">📖</button></div>' +
+          '<div class="qmean" data-mbox="' + v.n + '" hidden></div>' +
+          '<div class="qtool">' + ['#C0392B', '#1F5FAD', '#1E8449', '#222'].map(c => '<button type="button" class="sw' + (c === color ? ' on' : '') + '" data-col="' + c + '" style="background:' + c + '" aria-label="color"></button>').join('') +
+            [[.7, '—'], [1, '━'], [1.5, '▬']].map(w => '<button type="button" data-wd="' + w[0] + '" class="' + (w[0] === width ? 'on' : '') + '">' + w[1] + '</button>').join('') +
+            '<button type="button" data-undo title="' + L('تراجع', 'Undo') + '">↶</button><button type="button" data-clr title="' + L('امسح الكلمة', 'Clear the word') + '">🧽</button>' + zoomBtns +
+            '<button type="button" data-fg class="' + (finger ? 'on' : '') + '">✋ ' + L('الكتابة بالصباع', 'Write with the finger') + '</button></div>' +
+          '<div class="qwrap" data-wrap><div class="qboard" data-board><canvas data-bg></canvas><canvas data-ink></canvas></div></div>' +
+          '<div class="qhint" data-pen>' + (penSeen && !finger ? L('القلم شغال، فإيدك لو سندت على الشاشة مش هتكتب.', 'A pen is in use, so a hand resting on the page does not write.') : '') + '</div>' +
+          '<div class="row" data-acts></div><div class="fb" data-fb></div>' + C.meta(pi * A.length + ai, total, right) + '</div>';
+        const $ = s => g.querySelector(s);
+        $('[data-sa]').onclick = () => sayAyah(x.s, v.n); bindMeaning(g, x.s);
+        g.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { color = b.dataset.col; g.querySelectorAll('[data-col]').forEach(y => y.classList.toggle('on', y === b)); paint(); });
+        g.querySelectorAll('[data-wd]').forEach(b => b.onclick = () => { width = +b.dataset.wd; g.querySelectorAll('[data-wd]').forEach(y => y.classList.toggle('on', y === b)); });
+        $('[data-undo]').onclick = () => { strokes.pop(); peek = false; paint(); acts(); };
+        $('[data-clr]').onclick = () => { strokes = []; peek = false; paint(); acts(); };
+        g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); layout(); });
+        $('[data-fg]').onclick = () => { finger = !finger; $('[data-fg]').classList.toggle('on', finger); penNote(); };
+        layout(); pen(); acts();
+      }
+      const penNote = () => { const p = g.querySelector('[data-pen]'); if(p) p.textContent = penSeen && !finger ? L('القلم شغال، فإيدك لو سندت على الشاشة مش هتكتب.', 'A pen is in use, so a hand resting on the page does not write.') : ''; };
+      const fb = t => { const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = t; };
+      function acts(){
+        const a = g.querySelector('[data-acts]'); if(!a) return;
+        if(mem()){
+          a.innerHTML = !peek ? '<button class="btn" data-peek>👁 ' + L('قارن بالمصحف', 'Compare') + '</button>' :
+            '<button class="btn" style="background:var(--ok);color:#073" data-yes>✓ ' + L('كتبتها صح', 'I got it right') + '</button><button class="btn" style="background:var(--bad);color:#4a0d06" data-no>✗ ' + L('غلطت', 'I got it wrong') + '</button>';
+          const p = a.querySelector('[data-peek]'); if(p) p.onclick = () => { if(!strokes.length){ fb(L('اكتب الكلمة الأول ✍️', 'Write the word first ✍️')); return; } peek = true; paint(); acts(); };
+          const y = a.querySelector('[data-yes]'); if(y) y.onclick = () => accept();
+          const n = a.querySelector('[data-no]'); if(n) n.onclick = () => { miss++; wrongs.push(W[cur].w.t); bad(n); strokes = []; peek = false; fb('💪 ' + L('بص على الكلمة واكتبها تاني', 'Look at the word and write it again')); W[cur].show = true; paint(); acts(); };
+        } else {
+          a.innerHTML = '<button class="btn" data-chk>✓ ' + L('خلّصت الكلمة', 'Word done') + '</button>';
+          a.querySelector('[data-chk]').onclick = () => check(true);
+        }
+      }
+      /* ---- layout: the ayah drawn on canvas, word by word, right to left ---- */
+      function layout(){
+        const wrap = g.querySelector('[data-wrap]'), board = g.querySelector('[data-board]'); if(!wrap) return;
+        const fs = Math.round(44 * zoom), lh = fs * 2.3, pad = fs * .5, Wd = Math.max(wrap.clientWidth - 6, 280) * Math.max(1, zoom * .9);
+        const c = document.createElement('canvas').getContext('2d'); c.font = fs + 'px ' + FONT; c.direction = 'rtl';
+        const gap = fs * .45; let xr = Wd - pad, line = 0; const pos = [];
+        W.forEach((o, k) => { const m = c.measureText(o.w.t), w = Math.ceil(m.width);
+          if(xr - w < pad && xr < Wd - pad - 1){ line++; xr = Wd - pad; }
+          pos.push({x: xr - w, y: pad + line * lh, w, h: lh}); xr -= w + gap; });
+        /* the ayah number after the last word */
+        const nm = '﴿' + arNum(A[ai].n) + '﴾', nw = c.measureText(nm).width;
+        if(xr - nw < pad){ line++; xr = Wd - pad; }
+        const H = pad * 2 + (line + 1) * lh;
+        lay = {fs, lh, pos, Wd, H, num: {t: nm, x: xr - nw, y: pad + line * lh}};
+        board.style.width = Wd + 'px'; board.style.height = H + 'px';
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        board.querySelectorAll('canvas').forEach(cv => { cv.width = Wd * dpr; cv.height = H * dpr; cv.style.width = Wd + 'px'; cv.style.height = H + 'px'; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+        paint();
+        const p = pos[cur]; if(p) wrap.scrollTo({left: Math.max(0, p.x - wrap.clientWidth / 2), top: Math.max(0, p.y - 20), behavior: 'smooth'});
+      }
+      const word = (ctx, o, p, fill, a) => { ctx.save(); ctx.globalAlpha = a == null ? 1 : a; ctx.font = lay.fs + 'px ' + FONT; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = fill; ctx.fillText(o.w.t, p.x + p.w, p.y + lay.lh * .62); ctx.restore(); };
+      /* his strokes are stored relative to the word's box and font size, so they survive a zoom */
+      const toAbs = (pt, p) => [p.x + p.w - pt[0] * lay.fs, p.y + pt[1] * lay.fs, pt[2]];
+      const drawStroke = (ctx, s, p) => { const pts = s.pts.map(q => toAbs(q, p)); ctx.save(); ctx.strokeStyle = s.c; ctx.lineCap = ctx.lineJoin = 'round';
+        for(let k = 1; k < pts.length; k++){ ctx.lineWidth = s.w / 10 * lay.fs * .075 * (.6 + .8 * (pts[k][2] == null ? .5 : pts[k][2])); ctx.beginPath(); ctx.moveTo(pts[k - 1][0], pts[k - 1][1]); ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); }
+        if(pts.length === 1){ ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], s.w / 10 * lay.fs * .05, 0, 7); ctx.fill(); }
+        ctx.restore(); };
+      function paint(){
+        if(!lay) return;
+        const bg = g.querySelector('[data-bg]'), ink = g.querySelector('[data-ink]'); if(!bg) return;
+        const b = bg.getContext('2d'), k = ink.getContext('2d');
+        b.clearRect(0, 0, lay.Wd, lay.H); k.clearRect(0, 0, lay.Wd, lay.H);
+        b.strokeStyle = '#EADBB0'; b.lineWidth = 1;   /* writing lines */
+        for(let y = lay.fs * .5 + lay.lh * .62 + lay.fs * .12; y < lay.H; y += lay.lh){ b.beginPath(); b.moveTo(lay.fs * .3, y); b.lineTo(lay.Wd - lay.fs * .3, y); b.stroke(); }
+        W.forEach((o, n) => { const p = lay.pos[n];
+          if(o.ink){ o.ink.forEach(s => drawStroke(b, s, p)); return; }
+          if(n === cur){ b.save(); b.fillStyle = 'rgba(245,185,66,.16)'; b.strokeStyle = '#F5B942'; b.lineWidth = 2; b.setLineDash([6, 5]);
+            const r = [p.x - lay.fs * .2, p.y + lay.fs * .15, p.w + lay.fs * .4, lay.lh - lay.fs * .3]; b.fillRect(...r); b.strokeRect(...r); b.restore(); }
+          if(!mem() || o.show) word(b, o, p, '#1d1d1d', n === cur ? .38 : .2);
+          else if(n === cur && peek) word(b, o, p, '#1E8449', .45);
+          else if(n !== cur){ b.save(); b.strokeStyle = '#D9C48A'; b.setLineDash([3, 4]); b.strokeRect(p.x, p.y + lay.lh * .3, p.w, lay.lh * .45); b.restore(); }
+        });
+        b.save(); b.font = Math.round(lay.fs * .8) + 'px ' + FONT; b.fillStyle = '#B8860B'; b.textAlign = 'left'; b.direction = 'rtl'; b.fillText(lay.num.t, lay.num.x, lay.num.y + lay.lh * .62); b.restore();
+        const p = lay.pos[cur]; if(p) strokes.forEach(s => drawStroke(k, s, p));
+      }
+      /* ---- the pen ---- */
+      function pen(){
+        const cv = g.querySelector('[data-ink]'), wrap = g.querySelector('[data-wrap]'); if(!cv) return;
+        let s = null, pan = null, tmr = null;
+        const local = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * lay.Wd / r.width, (e.clientY - r.top) * lay.H / r.height]; };
+        cv.onpointerdown = e => {
+          if(e.pointerType === 'pen' && !penSeen){ penSeen = true; penNote(); }
+          if(e.pointerType === 'touch' && penSeen && !finger){ pan = [e.clientX, e.clientY, wrap.scrollLeft, wrap.scrollTop]; return; }   /* the resting hand: move the page, do not write */
+          if(e.pointerType === 'touch' && !penSeen && !finger && !e.isPrimary) return;
+          if(cur >= W.length) return;
+          clearTimeout(tmr); e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+          const p = lay.pos[cur], q = local(e);
+          s = {c: color, w: width * 10, id: e.pointerId, pts: [[(p.x + p.w - q[0]) / lay.fs, (q[1] - p.y) / lay.fs, e.pressure || .5]]};
+          strokes.push(s); paint();
+        };
+        cv.onpointermove = e => {
+          if(pan && e.pointerType === 'touch'){ wrap.scrollLeft = pan[2] - (e.clientX - pan[0]); wrap.scrollTop = pan[3] - (e.clientY - pan[1]); return; }
+          if(!s || e.pointerId !== s.id) return; e.preventDefault();
+          const p = lay.pos[cur], ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+          (ev.length ? ev : [e]).forEach(x2 => { const q = local(x2); s.pts.push([(p.x + p.w - q[0]) / lay.fs, (q[1] - p.y) / lay.fs, x2.pressure || .5]); });
+          const k = cv.getContext('2d'); k.clearRect(0, 0, lay.Wd, lay.H); strokes.forEach(st => drawStroke(k, st, p));
+        };
+        const end = e => { if(pan && e.pointerType === 'touch'){ pan = null; return; } if(!s || e.pointerId !== s.id) return; s = null;
+          if(!mem()) tmr = setTimeout(() => check(false), 750); else acts(); };
+        cv.onpointerup = end; cv.onpointercancel = end;
+      }
+      /* ---- does the ink follow the letters? glyph and ink drawn small, then compared ---- */
+      function score(){
+        const p = lay.pos[cur], o = W[cur], sc = .5, mg = lay.fs * .7;
+        const w = Math.ceil((p.w + mg * 2) * sc), h = Math.ceil((lay.lh + mg) * sc), ox = p.x - mg, oy = p.y - mg / 2;
+        const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x2 = c.getContext('2d'); x2.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc); return [c, x2]; };
+        const [gc, gx] = mk(), [dc, dx] = mk(), [ic, ix] = mk(), [jc, jx] = mk();
+        word(gx, o, p, '#000');
+        dx.font = gx.font = lay.fs + 'px ' + FONT; word(dx, o, p, '#000');
+        dx.save(); dx.font = lay.fs + 'px ' + FONT; dx.direction = 'rtl'; dx.textAlign = 'right'; dx.lineWidth = lay.fs * .3; dx.lineJoin = 'round'; dx.strokeStyle = '#000'; dx.strokeText(o.w.t, p.x + p.w, p.y + lay.lh * .62); dx.restore();
+        const thick = lay.fs * .18;
+        const inkPath = (x2, lw) => strokes.forEach(st => { const pts = st.pts.map(q => toAbs(q, p)); x2.save(); x2.strokeStyle = '#000'; x2.fillStyle = '#000'; x2.lineCap = x2.lineJoin = 'round'; x2.lineWidth = lw;
+          x2.beginPath(); pts.forEach((q, k) => k ? x2.lineTo(q[0], q[1]) : x2.moveTo(q[0], q[1])); if(pts.length === 1) x2.arc(pts[0][0], pts[0][1], lw / 2, 0, 7); x2.stroke(); x2.restore(); });
+        inkPath(ix, lay.fs * .06); inkPath(jx, lay.fs * .06 + thick * 2);
+        const G = gx.getImageData(0, 0, w, h).data, D = dx.getImageData(0, 0, w, h).data, I = ix.getImageData(0, 0, w, h).data, J = jx.getImageData(0, 0, w, h).data;
+        let g1 = 0, cov = 0, i1 = 0, prec = 0;
+        for(let k = 3; k < G.length; k += 4){ if(G[k] > 110){ g1++; if(J[k] > 60) cov++; } if(I[k] > 60){ i1++; if(D[k] > 60) prec++; } }
+        /* ink far from the word (outside its box) also counts against him */
+        let all = 0, out = 0; strokes.forEach(st => st.pts.forEach(q => { const a = toAbs(q, p); all++; if(a[0] < ox || a[0] > ox + w / sc || a[1] < oy || a[1] > oy + h / sc) out++; }));
+        const o2 = all ? out / all : 0;
+        return {cov: g1 ? cov / g1 : 0, prec: (i1 ? prec / i1 : 0) * (1 - o2), ink: g1 ? i1 / g1 : 0, out: o2};
+      }
+      function check(force){
+        if(mem() || cur >= W.length || !strokes.length){ if(force && !strokes.length) fb(L('اكتب الكلمة الأول ✍️', 'Write the word first ✍️')); return; }
+        const r = score();
+        if(r.cov >= .55 && r.prec >= .6) return accept();
+        if(force || r.out > .4 || (r.prec < .5 && r.ink > .35) || r.ink > 2.6){
+          miss++; wrongs.push(W[cur].w.t);
+          const p = lay.pos[cur], b = g.querySelector('[data-board]');
+          fxAt(bad, b, p.x, p.y, p.w, lay.lh); strokes = []; paint();
+          fb('❌ ' + (r.prec < .5 ? L('امشي على حروف الكلمة الباهتة بالظبط 🙂', 'Follow the letters of the faded word 🙂') : L('كمّل حروف الكلمة كلها ونقطها', 'Finish all the letters and dots')));
+        }
+      }
+      function accept(){
+        const o = W[cur], p = lay.pos[cur], b = g.querySelector('[data-board]');
+        o.ink = strokes; strokes = []; peek = false;
+        fxAt(ok, b, p.x, p.y, p.w, lay.lh); setTimeout(() => sayWord(o.w), 380);
+        fb('✅ ' + L('أحسنت!', 'Great job!'));
+        cur++; paint(); acts();
+        const wrap = g.querySelector('[data-wrap]'), q = lay.pos[cur]; if(q && wrap) wrap.scrollTo({left: Math.max(0, q.x - wrap.clientWidth / 2), top: Math.max(0, q.y - 20), behavior: 'smooth'});
+        if(cur >= W.length) done();
+      }
+      function done(){
+        const v = A[ai], good = miss <= 1; if(good) right++;
+        C.mark((mem() ? '🧠 ' : '✍️ ') + L('كتابة', 'Writing') + ': ' + nameAr(x.s) + ' ' + v.n + (mem() ? ' (من الحفظ)' : ''), miss ? 'غلط في: ' + wrongs.join('، ') : 'كله صح', good);
+        /* the picture of his handwriting goes with the homework */
+        const bg = g.querySelector('[data-bg]');
+        try{ if(bg && TQHW.image) bg.toBlob(bl => bl && TQHW.image(bl, '✍️ ' + nameAr(x.s) + ' ' + v.n + (mem() ? ' (من الحفظ)' : '')), 'image/png'); }catch(_){}
+        fb(good ? '🌟 ' + L('ممتاز! خلّصت الآية', 'Excellent! Ayah done') : '👍 ' + L('خلّصت الآية', 'Ayah done'));
+        const a = g.querySelector('[data-acts]'); if(a) a.innerHTML = '<button class="btn" data-go>' + L('اللي بعدها ⬅', 'Next ➜') + '</button>';
+        a.querySelector('[data-go]').onclick = () => { ai++; start(); };
+        if(window.TQFX) TQFX.win();
+      }
+    }
+    return {qfill, qwrite};
+  }
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+})();

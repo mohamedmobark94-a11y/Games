@@ -15,6 +15,7 @@
    - record : {items:[{img?, clock?, label:'…', hint:'answer, hidden until tapped', audio:['example.mp3']?}],
                own:{title, help, qs:[{ar:'مَتَى تَنَامُ؟', en:'When do you sleep?'}], answerHelp}?}   (not scored)
    - reward : {n:15}
+   - qfill / qwrite : Qur'an «أكمل الآية» / «اكتب الآية» — see hw/quran.js
    Score = every listen/pick/build round (right on the first try). */
 (function(){
   const CSS = `
@@ -91,12 +92,12 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
     const txt = s => { const v = T(s); return isAr(v) ? '<span class="ar" dir="rtl">' + v + '</span>' : v; };
 
     const S = H.stations, state = {cur: 0, done: {}, score: 0, details: []};
-    const scored = x => ['listen', 'pick', 'build'].includes(x.t) ? (x.rounds || []).length : 0;
+    const scored = x => ['listen', 'pick', 'build'].includes(x.t) ? (x.rounds || []).length : window.TQQH ? TQQH.max(x) : 0;
     const max = S.reduce((n, x) => n + scored(x), 0);
     const report = () => TQHW.result({score: max ? state.score : null, max: max || null, done: S.every((x, i) => state.done[i]), details: state.details});
     const mark = (q, a, right) => { state.details.push({q: String(q).replace(/<[^>]+>/g, ''), a: String(a).replace(/<[^>]+>/g, ''), ok: right}); if(right) state.score++; report(); };
     const finish = i => { state.done[i] = true; bar(); report(); };
-    const ICON = {learn: '🧭', listen: '🎧', pick: '👆', build: '🧩', record: '🎙️', reward: '🌟'};
+    const ICON = Object.assign({learn: '🧭', listen: '🎧', pick: '👆', build: '🧩', record: '🎙️', reward: '🌟'}, window.TQQH ? TQQH.icons : {});
 
     const g = document.getElementById('game');
     const nav = document.createElement('div'); nav.className = 'stations'; g.parentNode.insertBefore(nav, g);
@@ -241,6 +242,8 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
         t = setInterval(spawn, 550); spawn();
       }
     };
+    /* Qur'an stations (qfill · qwrite) from hw/quran.js */
+    if(window.TQQH) Object.assign(V, TQQH.ext({g, T, L, E, ok, bad, shuffle, state, head, help, mark, finish, endCard, meta, nextBtn, bindNext, redraw: () => go(state.cur)}));
     return {
       draw(){ go(state.cur); },
       start(){ report(); go(0); }
