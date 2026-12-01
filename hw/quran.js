@@ -117,7 +117,7 @@
         const lv = Math.min(3, level + r);
         /* blanks: words with 2+ letters, spread over the ayat */
         const all = []; A.forEach((v, ai) => v.words.forEach((w, wi) => { if(letters(w.t).length >= 2) all.push([ai, wi]); }));
-        const n = Math.max(2, Math.min(12, Math.round(all.length * PCT[lv]))), pick = shuffle(all).slice(0, n);
+        const n = Math.max(2, Math.min([0, 6, 9, 12][lv], Math.round(all.length * PCT[lv]))), pick = shuffle(all).slice(0, n);
         const B = {}; pick.forEach(p => B[p[0] + ':' + p[1]] = {ai: p[0], wi: p[1], w: A[p[0]].words[p[1]], done: false});
         const keys = Object.keys(B).sort((p, q) => { const a = p.split(':').map(Number), b = q.split(':').map(Number); return a[0] - b[0] || a[1] - b[1]; });
         const ans = new Set(keys.map(k => bare(B[k].w.t))), seen = new Set();
