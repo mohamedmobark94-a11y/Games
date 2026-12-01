@@ -496,7 +496,7 @@
     const btn = 'padding:9px 14px;border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer';
     box.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
       '<button type="button" id="tqCalGo" style="' + btn + ';background:#177a5b;color:#fff">🔄 شوف تحديثات جدولي</button>' +
-      '<select id="tqCalDay" style="padding:8px;border:1px solid #9cc8b5;border-radius:10px;font:inherit;background:#fff"><option value="0">النهارده</option><option value="1">بكرة</option><option value="2">بعد بكرة</option></select>' +
+      '<select id="tqCalDay" style="padding:8px;border:1px solid #9cc8b5;border-radius:10px;font:inherit;background:#fff"><option value="0">النهارده</option><option value="1">بكرة</option><option value="2">بعد بكرة</option><option value="w">الأسبوع كله (٧ أيام)</option></select>' +
       '<span id="tqCalMsg" style="font-size:13px;color:#4d6459">بيقارن «دروس اليوم» بـ Google Calendar</span></div><div id="tqCalOut"></div>';
     host.insertBefore(box, chips && chips.parentNode === host ? chips : host.firstChild);
     const $ = id => document.getElementById(id), msg = (t, c) => { const m = $('tqCalMsg'); m.textContent = t; m.style.color = c || '#4d6459'; };
@@ -522,17 +522,21 @@
     const startOf = t => ordOf(t);
     let plan = [];
     $('tqCalGo').onclick = async () => {
-      const off = +$('tqCalDay').value, D = addDays(today(), off), out = $('tqCalOut');
+      const wk = $('tqCalDay').value === 'w', off = wk ? 0 : +$('tqCalDay').value, D0 = addDays(today(), off), nd = wk ? 7 : 1, out = $('tqCalOut');
       out.innerHTML = ''; msg('⏳ بيقرا الجدول…');
       try{
-        const r = await sb.functions.invoke('cal-sessions', {body: {from: D + 'T06:00', to: addDays(D, 1) + 'T06:00'}});
+        const r = await sb.functions.invoke('cal-sessions', {body: {from: D0 + 'T06:00', to: addDays(D0, nd) + 'T06:00'}});
         if(r.error) throw r.error;
         const res = r.data || {};
         if(res.need === 'ics') return askIcs(out);
         if(res.error) throw new Error(res.error);
-        const C = await K.load(true), day = await K.ensure(D);
-        const items = (day.items || []), evs = res.events || [], seen = new Set(), unknown = [];
-        plan = [];
+        const C = await K.load(true), all = res.events || [], unknown = [];
+        /* a teaching day runs 6 AM → 6 AM: an event before 6 AM belongs to the day before */
+        const dayOf = ev => hm(ev.time) < 360 ? addDays(ev.date, -1) : ev.date;
+        plan = []; let evN = 0;
+        for(let k = 0; k < nd; k++){
+        const D = addDays(D0, k), day = await K.ensure(D), lbl = wk ? K.labelOf(D).replace(/ \d{4}$/, '') + ' · ' : '';
+        const items = (day.items || []), evs = all.filter(ev => dayOf(ev) === D), seen = new Set(), n0 = plan.length; evN += evs.length;
         evs.forEach(ev => {
           const slugs = slugsOf(ev.summary, C); if(!slugs.length){ unknown.push(ev); return; }
           const s0 = (ev.date === D ? 0 : 1440) + hm(ev.time), len = (+ev.mins || 30) / slugs.length;
@@ -540,21 +544,22 @@
             seen.add(slug);
             const it = items.find(x => x.slug === slug || x.key === slug);
             const a = s0 + i * len, t = fmt(a), nm = (it && it.name) || ((C.S.find(s => s.slug === slug) || {}).name_ar) || slug;
-            if(!it) plan.push({op: 'add', slug, date: ev.date, time: t, mins: Math.round(len), text: '➕ ' + nm + ' · حصة ' + t + ' (مش في القايمة)'});
+            if(!it) plan.push({op: 'add', D, slug, date: ev.date, time: t, mins: Math.round(len), text: lbl + '➕ ' + nm + ' · حصة ' + t + ' (مش في القايمة)'});
             else{ const o = startOf(it.time); if(o < s0 || o >= s0 + (+ev.mins || 30)){
-              if(it.extra) plan.push({op: 'add', slug, date: ev.date, time: t, mins: Math.round(len), text: '⏰ ' + nm + ' · في الجدول ' + t + ' (في القايمة ' + it.time + ')'});
-              else plan.push({op: 'move', slug, date: ev.date, time: t, mins: Math.round(len), text: '⏰ ' + nm + ' · من ' + String(it.time).replace(/^غد\S*\s+\S+\s+/, '') + ' ← ' + t}); } }
+              if(it.extra) plan.push({op: 'add', D, slug, date: ev.date, time: t, mins: Math.round(len), text: lbl + '⏰ ' + nm + ' · في الجدول ' + t + ' (في القايمة ' + it.time + ')'});
+              else plan.push({op: 'move', D, slug, date: ev.date, time: t, mins: Math.round(len), text: lbl + '⏰ ' + nm + ' · من ' + String(it.time).replace(/^غد\S*\s+\S+\s+/, '') + ' ← ' + t}); } }
           });
         });
         items.forEach(it => { const sl = it.slug || it.key; if(!sl || seen.has(sl) || it.extra) return;
-          plan.push({op: 'cancel', slug: sl, text: '🚫 ' + it.name + ' · ' + String(it.time || '').replace(/^غد\S*\s+\S+\s+/, '') + ' (مش في الجدول)'}); });
-        const lbl = K.labelOf(D);
-        if(!plan.length){ msg('✓ ' + lbl + ': القايمة مطابقة للجدول (' + evs.length + ' موعد في الجدول)', '#177a5b');
-          if(unknown.length) out.innerHTML = '<div style="font-size:12.5px;color:#6b7c74;margin-top:6px">مواعيد تانية في الجدول اتسابت: ' + esc(unknown.map(e => e.summary + ' ' + e.time).join(' · ')) + '</div>';
+          plan.push({op: 'cancel', D, slug: sl, text: lbl + '🚫 ' + it.name + ' · ' + String(it.time || '').replace(/^غد\S*\s+\S+\s+/, '') + ' (مش في الجدول)'}); });
+        }
+        const lbl = wk ? 'الأسبوع (' + K.labelOf(D0) + ' ← ' + K.labelOf(addDays(D0, 6)) + ')' : K.labelOf(D0);
+        if(!plan.length){ msg('✓ ' + lbl + ': القايمة مطابقة للجدول (' + evN + ' موعد في الجدول)', '#177a5b');
+          if(unknown.length) out.innerHTML = '<div style="font-size:12.5px;color:#6b7c74;margin-top:6px">مواعيد تانية في الجدول اتسابت: ' + esc(wk ? [...new Set(unknown.map(e => e.summary))].join(' · ') : unknown.map(e => e.summary + ' ' + e.time).join(' · ')) + '</div>';
           return; }
         msg(lbl + ': فيه ' + plan.length + ' تغيير — علّم اللي عايزه ودوس «طبّق»', '#8a6d0b');
         out.innerHTML = '<div style="margin-top:8px">' + plan.map((p, i) => '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px dashed #cfe3d9;cursor:pointer"><input type="checkbox" data-cp="' + i + '" checked style="width:18px;height:18px;margin-top:2px"><span>' + esc(p.text) + '</span></label>').join('') +
-          (unknown.length ? '<div style="font-size:12.5px;color:#6b7c74;margin-top:6px">اتسابت (مش طلاب): ' + esc(unknown.map(e => e.summary + ' ' + e.time).join(' · ')) + '</div>' : '') +
+          (unknown.length ? '<div style="font-size:12.5px;color:#6b7c74;margin-top:6px">اتسابت (مش طلاب): ' + esc(wk ? [...new Set(unknown.map(e => e.summary))].join(' · ') : unknown.map(e => e.summary + ' ' + e.time).join(' · ')) + '</div>' : '') +
           '<button type="button" id="tqCalApply" style="' + btn + ';background:#8a6d0b;color:#fff;margin-top:10px;width:100%">✓ طبّق التغييرات المعلّمة</button></div>';
         $('tqCalApply').onclick = async () => {
           const pick = plan.filter((p, i) => { const c = out.querySelector('[data-cp="' + i + '"]'); return c && c.checked; });
@@ -563,8 +568,8 @@
           for(const p of pick){
             try{
               if(p.op === 'add') await K.extra(p.slug, p.date, p.time, p.mins);
-              else if(p.op === 'move') await K.move(D, p.slug, p.date, p.time, p.mins);
-              else if(p.op === 'cancel') await K.cancel(D, p.slug);
+              else if(p.op === 'move') await K.move(p.D, p.slug, p.date, p.time, p.mins);
+              else if(p.op === 'cancel') await K.cancel(p.D, p.slug);
               ok++;
             }catch(e){ bad.push(p.text + ': ' + (e.message || e)); }
           }
