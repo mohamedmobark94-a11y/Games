@@ -365,7 +365,87 @@
         if(window.TQFX) TQFX.win();
       }
     }
-    return {qfill, qwrite};
+
+    /* ================= رتّب الآية ================= */
+    /* {t:'qorder', s, from, to}: the words of each ayah (long ayat in parts of ≤ 8 words) are shuffled; tap them in order. */
+    function qorder(x, i){
+      const my = C.state.gen; let A = null, R = [], r = 0, right = 0;
+      loading(x);
+      range(x.s, x.from, x.to).then(a => { if(my !== C.state.gen) return; A = a;
+        /* short ayat are joined (≥ 5 words a round); long ones are cut in parts of ≤ 8 words */
+        let grp = [];
+        const flush = () => { if(!grp.length) return; const v = grp[grp.length - 1]; R.push({v, vs: grp.slice(), part: [].concat(...grp.map(g2 => g2.words)), pre: [], last: true}); grp = []; };
+        a.forEach(v => { const w = v.words;
+          if(w.length > 8){ flush(); const n = Math.ceil(w.length / 8), sz = Math.ceil(w.length / n); for(let k = 0; k < w.length; k += sz) R.push({v, part: w.slice(k, k + sz), pre: w.slice(0, k), last: k + sz >= w.length}); return; }
+          grp.push(v); if(grp.reduce((t, g2) => t + g2.words.length, 0) >= 5) flush(); });
+        flush();
+        round(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      function round(){
+        if(my !== C.state.gen) return;
+        if(r >= R.length) return C.endCard(x, i, right, R.length);
+        const it = R[r], cards = shuffle(it.part.map((w, k) => ({w, k}))); let got = 0, miss = 0;
+        const draw = () => {
+          g.innerHTML = '<div class="card">' + C.head(x) + ref(x) + '<div class="qtool">' + zoomBtns + '<button type="button" data-sa>🔊 ' + L('اسمع الآية', 'Listen') + '</button><button type="button" data-mn="' + it.v.n + '">📖</button></div>' +
+            '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + (it.pre.length ? '<span style="opacity:.45">' + it.pre.map(w => w.t).join(' ') + '</span> ' : '') +
+            it.part.slice(0, got).map((w, k) => { let t = '<span style="color:#1E8449">' + w.t + '</span>'; if(it.vs){ let c = 0; for(const v2 of it.vs){ c += v2.words.length; if(k === c - 1 && v2 !== it.v) t += ' <span class="qam">﴿' + arNum(v2.n) + '﴾</span>'; } } return t; }).join(' ') + (got < it.part.length ? ' <span class="qb sel" style="min-width:3em"></span>' : '') +
+            (got >= it.part.length && it.last ? ' <span class="qam">﴿' + arNum(it.v.n) + '﴾</span>' : '') + '</div><div class="qmean" data-mbox="' + it.v.n + '" hidden></div></div>' +
+            C.help({ar: '👆 اضغط على الكلمات بترتيب الآية.', en: '👆 Tap the words in the order of the ayah.'}) +
+            '<div class="qpool" style="--qz:' + zoom + '">' + cards.map((c, k) => '<div class="qchip' + (c.k < got ? ' used' : '') + '" data-c="' + k + '">' + c.w.t + '</div>').join('') + '</div>' +
+            '<div class="fb" data-fb></div>' + C.meta(r, R.length, right) + '</div>';
+          g.querySelector('[data-sa]').onclick = () => sayAyah(x.s, it.v.n); bindMeaning(g, x.s);
+          g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
+          g.querySelectorAll('[data-c]').forEach(ch => ch.onclick = () => {
+            const c = cards[+ch.dataset.c]; if(c.k < got) return;
+            if(bare(c.w.t) === bare(it.part[got].t)){
+              got++; draw(); ok(g.querySelector('.qtext')); setTimeout(() => sayWord(it.part[got - 1]), 300);
+              if(got >= it.part.length){ if(!miss) right++;
+                C.mark('🔀 ' + L('رتّب', 'Order') + ': ' + nameAr(x.s) + ' ' + (it.vs ? it.vs[0].n + (it.vs.length > 1 ? '–' + it.v.n : '') : it.v.n), miss ? miss + ' غلطة' : 'كله صح من أول مرة', !miss);
+                const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = miss ? '👍 ' + L('تمام!', 'Done!') : '🌟 ' + L('ممتاز!', 'Excellent!');
+                setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1500); }
+            } else { miss++; bad(ch); const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = '❌ ' + L('مش دي الكلمة اللي بعدها. اسمع الآية 🔊', 'Not the next word. Listen to the ayah 🔊'); }
+          });
+        };
+        draw();
+      }
+    }
+
+    /* ================= إيه الآية اللي بعدها؟ ================= */
+    /* {t:'qnext', s, from, to}: shows an ayah, he picks how the NEXT one starts (from 3 choices). */
+    function qnext(x, i){
+      const my = C.state.gen; let A = null, R = [], r = 0, right = 0;
+      loading(x);
+      const lo = Math.max(1, x.from - 2), hi = x.to + 2;
+      Promise.all([...Array(hi - lo + 1)].map((_, k) => lo + k).filter(a => hasAyah(x.s, a)).map(a => ayah(x.s, a).catch(() => null))).then(a => {
+        if(my !== C.state.gen) return; A = a.filter(Boolean);
+        const at = n => A.find(v => v.n === n);
+        for(let n = x.from; n <= x.to; n++){ const nx = at(n + 1); if(at(n) && nx && (n + 1 <= x.to || x.from === x.to)) R.push({v: at(n), nx}); }
+        if(!R.length && at(x.from - 1)) R.push({v: at(x.from - 1), nx: at(x.from)});
+        R = shuffle(R); round(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      const start = v => v.words.slice(0, Math.min(4, v.words.length)).map(w => w.t).join(' ') + ' …';
+      function round(){
+        if(my !== C.state.gen) return;
+        if(r >= R.length) return C.endCard(x, i, right, R.length);
+        const it = R[r], others = shuffle(A.filter(v => v.n !== it.nx.n && v.n !== it.v.n)).slice(0, 2);
+        const opts = shuffle([it.nx].concat(others)); let miss = 0;
+        g.innerHTML = '<div class="card">' + C.head(x) + ref(x) + '<div class="qtool">' + zoomBtns + '</div>' +
+          '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + it.v.words.map(w => w.t).join(' ') + ' <span class="qam">﴿' + arNum(it.v.n) + '﴾</span><button type="button" class="qsnd" data-sa="' + it.v.n + '">🔊</button></div></div>' +
+          C.help({ar: '🤔 الآية اللي بعدها بتبدأ إزاي؟', en: '🤔 How does the NEXT ayah start?'}) +
+          '<div class="qpool" style="flex-direction:column;--qz:' + zoom + '">' + opts.map((o, k) => '<div class="qchip" style="cursor:pointer" data-o="' + k + '">' + start(o) + '</div>').join('') + '</div>' +
+          '<div class="fb" data-fb></div>' + C.meta(r, R.length, right) + '</div>';
+        g.querySelector('[data-sa]').onclick = () => sayAyah(x.s, it.v.n);
+        g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); round(); });
+        g.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+          const o = opts[+b.dataset.o], f = g.querySelector('[data-fb]');
+          if(o.n === it.nx.n){ ok(b); b.style.borderColor = '#2ECC71'; b.style.background = '#DDF5E5'; if(!miss) right++;
+            C.mark('⏭ ' + L('الآية اللي بعدها', 'Next ayah') + ': ' + nameAr(x.s) + ' ' + it.v.n + ' ← ' + it.nx.n, miss ? 'غلط مرة' : 'صح', !miss);
+            if(f) f.innerHTML = '✅ ' + L('أحسنت! اسمعها 🔊', 'Great job! Listen 🔊'); setTimeout(() => sayAyah(x.s, it.nx.n), 400);
+            g.querySelectorAll('[data-o]').forEach(y => y.onclick = null);
+            setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 2600);
+          } else { miss++; bad(b); if(f) f.innerHTML = '❌ ' + L('جرّب تاني', 'Try again'); }
+        });
+      }
+    }
+    return {qfill, qwrite, qorder, qnext};
   }
-  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
 })();

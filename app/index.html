@@ -658,6 +658,17 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       let students = [], sid = '';
       const REC = [['Husary_Muallim_128kbps', 'الحصري المعلّم (بيقف عشان الطالب يردّد)'], ['Husary_128kbps', 'الحصري (مرتّل)'], ['Minshawy_Murattal_128kbps', 'المنشاوي (مرتّل)']];
       let reciter = REC[0][0], record = true;
+      /* interactive Qur'an practice on the same ayat (hw/quran.js stations) — one practice page per homework */
+      const EX = {fill: true, lvl: 1, write: true, wmode: 'trace', order: false, next: false};
+      const chip = (k, v, lab, on) => '<button type="button" data-ex="' + k + ':' + v + '" style="min-height:32px;padding:0 10px;border-radius:9px;cursor:pointer;font:700 13px inherit;font-family:inherit;border:1.5px solid #177a5b;background:' + (on ? '#177a5b;color:#fff' : '#fff;color:#177a5b') + '">' + lab + '</button>';
+      const exRow = (k, icon, t, d, extra) => '<div style="border:1.5px solid ' + (EX[k] ? '#177a5b' : '#dfe7e3') + ';border-radius:12px;padding:9px 12px;margin-bottom:7px;opacity:' + (EX[k] ? 1 : .6) + '">' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-exo="' + k + '"' + (EX[k] ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#177a5b"><b>' + icon + ' ' + t + '</b></label>' +
+        '<div style="font-size:12.5px;color:#6b7d74;margin:3px 26px 0 0">' + d + '</div>' + (EX[k] && extra ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:7px 26px 0 0">' + extra + '</div>' : '') + '</div>';
+      const exHtml = () => '<div style="margin-top:14px;font-weight:800;color:#0e4d3c">🎮 تمارين تفاعلية على نفس الآيات</div><div style="font-size:12.5px;color:#6b7d74;margin-bottom:8px">بتتعمل صفحة تمارين واحدة جنب الاستماع والتسجيل، والدرجة والغلطات وصورة خطه بتوصلك في «التسليمات».</div>' +
+        exRow('fill', '🧩', 'أكمل الآية', 'فراغات + بطاقات كلمات (فيها كلمات مش من الآيات)، ٣ جولات كل واحدة أصعب.', chip('lvl', 1, 'سهل', EX.lvl === 1) + chip('lvl', 2, 'متوسط', EX.lvl === 2) + chip('lvl', 3, 'صعب', EX.lvl === 3)) +
+        exRow('write', '✍️', 'اكتب الآية بإيده', 'بالقلم أو الصباع، كلمة كلمة (أول ٣ آيات)، وصورة خطه بتوصلك.', chip('wmode', 'trace', 'فوق الخط الباهت', EX.wmode === 'trace') + chip('wmode', 'memory', 'من حفظه', EX.wmode === 'memory') + chip('wmode', 'both', 'الاتنين', EX.wmode === 'both')) +
+        exRow('order', '🔀', 'رتّب كلمات الآية', 'الكلمات متلخبطة، يضغطها بترتيب الآية.') +
+        exRow('next', '⏭', 'إيه الآية اللي بعدها؟', 'يشوف آية ويختار بداية الآية اللي بعدها — تثبيت ترتيب الحفظ.');
       const draw = () => {
         box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:18px;color:#0e4d3c">📤 واجب القرآن للطالب</b><button type="button" data-x style="margin-inline-start:auto;border:0;background:#eef3f0;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px">✕</button></div>' +
           '<label style="display:block;font-size:13px;font-weight:700;color:#6b7d74;margin-bottom:4px">الطالب</label><select data-st style="width:100%;padding:9px;border:1.5px solid #cfe3d8;border-radius:9px;font:inherit;margin-bottom:12px">' +
@@ -671,7 +682,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
           '<label style="display:block;font-size:13px;font-weight:700;color:#6b7d74;margin:10px 0 4px">القارئ</label><select data-rc style="width:100%;padding:9px;border:1.5px solid #cfe3d8;border-radius:9px;font:inherit">' +
           REC.map(r => '<option value="' + r[0] + '"' + (r[0] === reciter ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>' +
           '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer"><input type="checkbox" data-rec' + (record ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#177a5b"> بعد الاستماع يسمّع بصوته ويسجّل (التسجيل يوصلك في «التسليمات»)</label>' +
-          '<div style="font-size:12.5px;color:#6b7d74;margin-top:6px">الطالب بيشوف نص الآيات، وكل كلمة بتنوّر وقت ما القارئ بيقولها.</div>' +
+          '<div style="font-size:12.5px;color:#6b7d74;margin-top:6px">الطالب بيشوف نص الآيات، وكل كلمة بتنوّر وقت ما القارئ بيقولها.</div>' + (parts.length ? exHtml() : '') +
           '<button type="button" data-go style="width:100%;margin-top:14px;min-height:50px;border:0;border-radius:12px;background:#177a5b;color:#fff;font:800 16px inherit;font-family:inherit;cursor:pointer"' + (parts.some(p => p.on) ? '' : ' disabled') + '>✅ ابعت الواجب للطالب</button><div data-out style="margin-top:12px"></div>';
         box.querySelector('[data-x]').onclick = () => ov.remove();
         box.querySelector('[data-st]').onchange = e => { sid = e.target.value; };
@@ -679,6 +690,8 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
         box.querySelector('[data-rec]').onchange = e => { record = e.target.checked; };
         box.querySelectorAll('[data-on]').forEach(c => c.onchange = () => { parts[+c.dataset.on].on = c.checked; draw(); });
         box.querySelectorAll('[data-r]').forEach(c => c.onclick = () => { const [k, r] = c.dataset.r.split(':'); parts[+k].reps = +r; draw(); });
+        box.querySelectorAll('[data-exo]').forEach(c => c.onchange = () => { EX[c.dataset.exo] = c.checked; draw(); });
+        box.querySelectorAll('[data-ex]').forEach(c => c.onclick = () => { const [k, v] = c.dataset.ex.split(':'); EX[k] = k === 'lvl' ? +v : v; draw(); });
         box.querySelector('[data-go]').onclick = send;
       };
       const send = async () => {
@@ -690,6 +703,22 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
           return {type: 'quran', surah: p.n, from: p.from, to: p.to, reps: p.reps, reciter, record, showtext: true, follow: true, part: p.type,
             say: (p.type === 'new' ? 'حفظ جديد: ' : 'مراجعة: ') + 'استمع ' + p.reps + ' مرات إلى سورة ' + p.ar + ' (' + rng + ')' + (record ? ' ثم سمّعها بصوتك' : ''),
             say_en: (p.type === 'new' ? 'New: ' : 'Review: ') + 'listen ' + p.reps + '× to Surah ' + p.en + ' (' + rng + ')' + (record ? ', then recite it' : '')}; });
+        /* the practice page (one hwpages doc) */
+        if(EX.fill || EX.write || EX.order || EX.next){
+          const st = [];
+          use.forEach(p => { const nm = {ar: 'سورة ' + p.ar, en: 'Surah ' + p.en}, rg = {s: p.n, from: p.from, to: p.to};
+            if(EX.fill) st.push(Object.assign({t: 'qfill', title: {ar: 'أكمل ' + nm.ar, en: 'Complete ' + nm.en}, rounds: 3, level: EX.lvl, distract: EX.lvl + 1}, rg));
+            if(EX.order) st.push(Object.assign({t: 'qorder', title: {ar: 'رتّب ' + nm.ar, en: 'Order ' + nm.en}}, rg));
+            if(EX.next && p.to > p.from) st.push(Object.assign({t: 'qnext', title: {ar: 'الآية اللي بعدها · ' + nm.ar, en: 'Next ayah · ' + nm.en}}, rg));
+            if(EX.write) st.push({t: 'qwrite', title: {ar: 'اكتب ' + nm.ar, en: 'Write ' + nm.en}, s: p.n, from: p.from, to: Math.min(p.to, p.from + 2), mode: EX.wmode}); });
+          st.push({t: 'reward', n: 10});
+          const hid = 'qhw-' + Date.now().toString(36), stu0 = students.find(x => x.id === sid) || {};
+          const hw = {title: {ar: 'تمارين القرآن: ' + use.map(p => p.ar).join(' + '), en: 'Qur\'an practice: ' + use.map(p => p.en).join(' + ')},
+            hi: {ar: 'يلا يا {n} نتمرّن على الآيات ✨', en: 'Let us practise the ayat, {n} ✨'}, theme: 'teen', stations: st};
+          const ins = await sb.from('docs').insert({collection: 'hwpages', id: hid, data: hw});
+          if(ins.error){ go.disabled = false; go.textContent = '✅ ابعت الواجب للطالب'; box.querySelector('[data-out]').innerHTML = '<div style="color:#b42318">صفحة التمارين ما اتعملتش: ' + esc(ins.error.message) + '</div>'; return; }
+          items.push({type: 'page', url: 'hw/play.html?h=' + hid, title: '🎮 تمارين القرآن (' + st.filter(x => x.t !== 'reward').length + ')', title_en: '🎮 Qur\'an practice (' + st.filter(x => x.t !== 'reward').length + ')'});
+        }
         const d = new Date(), MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
         const title = 'واجب القرآن · ' + d.getDate() + ' ' + MN[d.getMonth()] + ' · ' + use.map(p => p.ar + ' ' + (p.from === p.to ? p.from : p.from + '–' + p.to)).join(' + ');
         try{
