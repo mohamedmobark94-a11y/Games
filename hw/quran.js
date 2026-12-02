@@ -445,7 +445,41 @@
         });
       }
     }
-    return {qfill, qwrite, qorder, qnext};
+
+    /* ================= صيد الكلمات (للصغار) ================= */
+    /* {t:'qhunt', s, from, to, rounds:8}: a word is recited (quran.com word audio); the child taps it in the ayat. */
+    function qhunt(x, i){
+      const my = C.state.gen, N = x.rounds || 8; let A = null, P = [], r = 0, right = 0;
+      loading(x);
+      range(x.s, x.from, x.to).then(a => { if(my !== C.state.gen) return; A = a;
+        const all = []; a.forEach((v, ai) => v.words.forEach((w, wi) => { if(letters(w.t).length >= 2 && w.au) all.push([ai, wi]); }));
+        const seen = new Set(); P = shuffle(all).filter(p => { const k = bare(A[p[0]].words[p[1]].t); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0, N);
+        round(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      function round(){
+        if(my !== C.state.gen) return;
+        if(r >= P.length) return C.endCard(x, i, right, P.length);
+        const [ta, tw] = P[r], target = A[ta].words[tw]; let miss = 0;
+        g.innerHTML = '<div class="card">' + C.head(x) + ref(x) +
+          '<div class="qtool"><button type="button" data-say style="font-size:1.25rem;min-height:56px;padding:0 22px;background:var(--gold);color:#1b1b1b;border-color:var(--gold)">🔊 ' + L('اسمع الكلمة', 'Hear the word') + '</button>' + zoomBtns + '</div>' +
+          C.help({ar: '🎯 اسمع الكلمة ودوّر عليها في الآيات واضغط عليها!', en: '🎯 Listen to the word, find it in the ayat and tap it!'}) +
+          '<div class="qpaper"><div class="qtext" style="--qz:' + Math.max(zoom, 1.15) + '">' + A.map((v, ai) => v.words.map((w, wi) => '<span class="qw" data-h="' + ai + ':' + wi + '" style="padding:0 .08em">' + w.t + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span> ').join('') + '</div></div>' +
+          '<div class="fb" data-fb></div>' + C.meta(r, P.length, right) + '</div>';
+        const say = () => sayWord(target);
+        g.querySelector('[data-say]').onclick = say; setTimeout(say, 450);
+        g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); round(); });
+        g.querySelectorAll('[data-h]').forEach(el => el.onclick = () => {
+          const [a2, w2] = el.dataset.h.split(':').map(Number), f = g.querySelector('[data-fb]');
+          if(bare(A[a2].words[w2].t) === bare(target.t)){
+            el.style.background = '#CFF5DC'; el.style.color = '#1E8449'; ok(el); if(!miss) right++;
+            C.mark('🎯 ' + L('صيد', 'Hunt') + ': ' + target.t, miss ? 'بعد ' + miss + ' محاولة' : 'من أول مرة', !miss);
+            if(f) f.innerHTML = '🌟 ' + L('برافو! لقيتها', 'Bravo! You found it');
+            g.querySelectorAll('[data-h]').forEach(y => y.onclick = null);
+            setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1500);
+          } else { miss++; bad(el); if(f) f.innerHTML = '🙂 ' + L('مش دي. اسمع تاني 🔊', 'Not this one. Listen again 🔊'); setTimeout(say, 500); }
+        });
+      }
+    }
+    return {qfill, qwrite, qorder, qnext, qhunt};
   }
-  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
 })();

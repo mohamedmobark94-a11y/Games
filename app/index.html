@@ -646,12 +646,14 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
         let f = a ? +a : 1, t = b ? +b : su.v; if(whole){ f = 1; t = su.v; } f = Math.max(1, Math.min(f, su.v)); t = Math.max(f, Math.min(t, su.v));
         parts.push({type, n: su.n, ar: su.ar, en: su.en, from: f, to: t, reps: type === 'new' ? 5 : 3, on: true});
       });
-      const old = document.getElementById('tqQhw'); if(old) old.remove();
-      const ov = document.createElement('div'); ov.id = 'tqQhw';
+      /* the generator runs in a tall frame: show the popup on the top page so it fits the real screen */
+      let DOC = document; try{ if(window.parent && window.parent !== window && window.parent.document.body) DOC = window.parent.document; }catch(_){}
+      { const o1 = DOC.getElementById('tqQhw'); if(o1) o1.remove(); const o2 = document.getElementById('tqQhw'); if(o2) o2.remove(); }
+      const ov = DOC.createElement('div'); ov.id = 'tqQhw';
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,30,25,.55);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:Cairo,inherit';
-      const box = document.createElement('div');
-      box.style.cssText = 'background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#16241e';
-      ov.appendChild(box); document.body.appendChild(ov);
+      const box = DOC.createElement('div');
+      box.style.cssText = 'background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:14px 16px 0;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#16241e;font-size:14px';
+      ov.appendChild(box); DOC.body.appendChild(ov);
       ov.addEventListener('click', e => { if(e.target === ov) ov.remove(); });
       const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
       const stName = (document.getElementById('student') || {}).value || '';
@@ -659,16 +661,18 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       const REC = [['Husary_Muallim_128kbps', 'الحصري المعلّم (بيقف عشان الطالب يردّد)'], ['Husary_128kbps', 'الحصري (مرتّل)'], ['Minshawy_Murattal_128kbps', 'المنشاوي (مرتّل)']];
       let reciter = REC[0][0], record = true;
       /* interactive Qur'an practice on the same ayat (hw/quran.js stations) — one practice page per homework */
-      const EX = {fill: true, lvl: 1, write: true, wmode: 'trace', order: false, next: false};
-      const chip = (k, v, lab, on) => '<button type="button" data-ex="' + k + ':' + v + '" style="min-height:32px;padding:0 10px;border-radius:9px;cursor:pointer;font:700 13px inherit;font-family:inherit;border:1.5px solid #177a5b;background:' + (on ? '#177a5b;color:#fff' : '#fff;color:#177a5b') + '">' + lab + '</button>';
-      const exRow = (k, icon, t, d, extra) => '<div style="border:1.5px solid ' + (EX[k] ? '#177a5b' : '#dfe7e3') + ';border-radius:12px;padding:9px 12px;margin-bottom:7px;opacity:' + (EX[k] ? 1 : .6) + '">' +
-        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-exo="' + k + '"' + (EX[k] ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#177a5b"><b>' + icon + ' ' + t + '</b></label>' +
-        '<div style="font-size:12.5px;color:#6b7d74;margin:3px 26px 0 0">' + d + '</div>' + (EX[k] && extra ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:7px 26px 0 0">' + extra + '</div>' : '') + '</div>';
-      const exHtml = () => '<div style="margin-top:14px;font-weight:800;color:#0e4d3c">🎮 تمارين تفاعلية على نفس الآيات</div><div style="font-size:12.5px;color:#6b7d74;margin-bottom:8px">بتتعمل صفحة تمارين واحدة جنب الاستماع والتسجيل، والدرجة والغلطات وصورة خطه بتوصلك في «التسليمات».</div>' +
-        exRow('fill', '🧩', 'أكمل الآية', 'فراغات + بطاقات كلمات (فيها كلمات مش من الآيات)، ٣ جولات كل واحدة أصعب.', chip('lvl', 1, 'سهل', EX.lvl === 1) + chip('lvl', 2, 'متوسط', EX.lvl === 2) + chip('lvl', 3, 'صعب', EX.lvl === 3)) +
-        exRow('write', '✍️', 'اكتب الآية بإيده', 'بالقلم أو الصباع، كلمة كلمة (أول ٣ آيات)، وصورة خطه بتوصلك.', chip('wmode', 'trace', 'فوق الخط الباهت', EX.wmode === 'trace') + chip('wmode', 'memory', 'من حفظه', EX.wmode === 'memory') + chip('wmode', 'both', 'الاتنين', EX.wmode === 'both')) +
-        exRow('order', '🔀', 'رتّب كلمات الآية', 'الكلمات متلخبطة، يضغطها بترتيب الآية.') +
-        exRow('next', '⏭', 'إيه الآية اللي بعدها؟', 'يشوف آية ويختار بداية الآية اللي بعدها — تثبيت ترتيب الحفظ.');
+      const EX = {fill: true, lvl: 1, write: true, wmode: 'trace', order: false, next: false, hunt: false};
+      const chip = (k, v, lab, on) => '<button type="button" data-ex="' + k + ':' + v + '" style="min-height:28px;padding:0 8px;border-radius:9px;cursor:pointer;font:700 13px inherit;font-family:inherit;border:1.5px solid #177a5b;background:' + (on ? '#177a5b;color:#fff' : '#fff;color:#177a5b') + '">' + lab + '</button>';
+      const exRow = (k, icon, t, d, extra) => '<div title="' + d + '" style="border:1.5px solid ' + (EX[k] ? '#177a5b' : '#dfe7e3') + ';background:' + (EX[k] ? '#f3faf6' : '#fff') + ';border-radius:11px;padding:7px 9px;opacity:' + (EX[k] ? 1 : .7) + '">' +
+        '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px"><input type="checkbox" data-exo="' + k + '"' + (EX[k] ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#177a5b;flex:none"><b>' + icon + ' ' + t + '</b></label>' +
+        '<div style="font-size:11.5px;color:#6b7d74;margin-top:2px;line-height:1.45">' + d + '</div>' + (EX[k] && extra ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">' + extra + '</div>' : '') + '</div>';
+      const exHtml = () => '<div style="margin-top:10px;font-weight:800;color:#0e4d3c">🎮 تمارين تفاعلية على نفس الآيات <span style="font-weight:400;font-size:11.5px;color:#6b7d74">(النتيجة والغلطات وصورة خطه في «التسليمات»)</span></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:6px">' +
+        exRow('hunt', '🎯', 'صيد الكلمات 👶', 'للصغار: يسمع كلمة بصوت القارئ ويدوّر عليها في الآية ويضغطها.') +
+        exRow('fill', '🧩', 'أكمل الآية', 'فراغات + بطاقات كلمات (فيها كلمات مش من الآيات)، ٣ جولات.', chip('lvl', 1, 'سهل', EX.lvl === 1) + chip('lvl', 2, 'متوسط', EX.lvl === 2) + chip('lvl', 3, 'صعب', EX.lvl === 3)) +
+        exRow('write', '✍️', 'اكتب الآية بإيده', 'بالقلم أو الصباع كلمة كلمة (أول ٣ آيات).', chip('wmode', 'trace', 'فوق الخط', EX.wmode === 'trace') + chip('wmode', 'memory', 'من حفظه', EX.wmode === 'memory') + chip('wmode', 'both', 'الاتنين', EX.wmode === 'both')) +
+        exRow('order', '🔀', 'رتّب كلمات الآية', 'الكلمات متلخبطة، يضغطها بالترتيب.') +
+        exRow('next', '⏭', 'إيه الآية اللي بعدها؟', 'يختار بداية الآية اللي بعدها.') + '</div>';
       const draw = () => {
         box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:18px;color:#0e4d3c">📤 واجب القرآن للطالب</b><button type="button" data-x style="margin-inline-start:auto;border:0;background:#eef3f0;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px">✕</button></div>' +
           '<label style="display:block;font-size:13px;font-weight:700;color:#6b7d74;margin-bottom:4px">الطالب</label><select data-st style="width:100%;padding:9px;border:1.5px solid #cfe3d8;border-radius:9px;font:inherit;margin-bottom:12px">' +
@@ -683,7 +687,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
           REC.map(r => '<option value="' + r[0] + '"' + (r[0] === reciter ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select>' +
           '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer"><input type="checkbox" data-rec' + (record ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#177a5b"> بعد الاستماع يسمّع بصوته ويسجّل (التسجيل يوصلك في «التسليمات»)</label>' +
           '<div style="font-size:12.5px;color:#6b7d74;margin-top:6px">الطالب بيشوف نص الآيات، وكل كلمة بتنوّر وقت ما القارئ بيقولها.</div>' + (parts.length ? exHtml() : '') +
-          '<button type="button" data-go style="width:100%;margin-top:14px;min-height:50px;border:0;border-radius:12px;background:#177a5b;color:#fff;font:800 16px inherit;font-family:inherit;cursor:pointer"' + (parts.some(p => p.on) ? '' : ' disabled') + '>✅ ابعت الواجب للطالب</button><div data-out style="margin-top:12px"></div>';
+          '<div style="position:sticky;bottom:0;background:#fff;padding:10px 0 12px;margin-top:8px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.12)"><button type="button" data-go style="width:100%;min-height:48px;border:0;border-radius:12px;background:#177a5b;color:#fff;font:800 16px inherit;font-family:inherit;cursor:pointer"' + (parts.some(p => p.on) ? '' : ' disabled') + '>✅ ابعت الواجب للطالب</button><div data-out style="margin-top:8px"></div></div>';
         box.querySelector('[data-x]').onclick = () => ov.remove();
         box.querySelector('[data-st]').onchange = e => { sid = e.target.value; };
         box.querySelector('[data-rc]').onchange = e => { reciter = e.target.value; };
@@ -704,9 +708,10 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
             say: (p.type === 'new' ? 'حفظ جديد: ' : 'مراجعة: ') + 'استمع ' + p.reps + ' مرات إلى سورة ' + p.ar + ' (' + rng + ')' + (record ? ' ثم سمّعها بصوتك' : ''),
             say_en: (p.type === 'new' ? 'New: ' : 'Review: ') + 'listen ' + p.reps + '× to Surah ' + p.en + ' (' + rng + ')' + (record ? ', then recite it' : '')}; });
         /* the practice page (one hwpages doc) */
-        if(EX.fill || EX.write || EX.order || EX.next){
+        if(EX.fill || EX.write || EX.order || EX.next || EX.hunt){
           const st = [];
           use.forEach(p => { const nm = {ar: 'سورة ' + p.ar, en: 'Surah ' + p.en}, rg = {s: p.n, from: p.from, to: p.to};
+            if(EX.hunt) st.push(Object.assign({t: 'qhunt', title: {ar: 'صيد الكلمات · ' + nm.ar, en: 'Word hunt · ' + nm.en}, rounds: 8}, rg));
             if(EX.fill) st.push(Object.assign({t: 'qfill', title: {ar: 'أكمل ' + nm.ar, en: 'Complete ' + nm.en}, rounds: 3, level: EX.lvl, distract: EX.lvl + 1}, rg));
             if(EX.order) st.push(Object.assign({t: 'qorder', title: {ar: 'رتّب ' + nm.ar, en: 'Order ' + nm.en}}, rg));
             if(EX.next && p.to > p.from) st.push(Object.assign({t: 'qnext', title: {ar: 'الآية اللي بعدها · ' + nm.ar, en: 'Next ayah · ' + nm.en}}, rg));
