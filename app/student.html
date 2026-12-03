@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>صفحتي · My page — Mohamed Mubarak</title>
+<title>صفحتي · My page — Mohamed Mobark</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Amiri:wght@400;700&family=Inter:wght@400;600;800&display=swap">
 <style>
@@ -47,6 +47,35 @@ ul{margin:6px 0;padding-inline-start:22px}
 .bdg div i{display:block;font-style:normal;font-size:1.9rem;line-height:1.2}
 .bdg .off{opacity:.45;filter:grayscale(1)}
 .bdg .on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+
+/* ===== day theme (2026-12): journey banner, buddy (Omar / Maryam), my journey map, my album ===== */
+:root{color-scheme:light;--bg:#FFF8EC;--card:#FFFFFF;--card2:#F8F0E0;--ink:#173B2F;--muted:#5B6B63;--line:#E8DCC4;--gold:#C98F22;--ok:#1E9E5A;--bad:#D9534F}
+body{background:#FFF8EC}
+.brand{color:#0F5C45}.lang{background:#fff;color:var(--ink)}
+.btn{background:#0F6B4F;color:#fff;box-shadow:0 3px 0 #0A4A37}.btn.ghost{background:#fff;color:#0F5C45;border-color:#CFE3D8;box-shadow:none}
+.card{box-shadow:0 6px 18px rgba(60,40,0,.07)}
+.card.todo{border-color:#E2B85C;box-shadow:0 0 0 2px #F3DDA6,0 6px 18px rgba(60,40,0,.07)}
+.st.todo{background:#F3C969;color:#4A3300}.st.submitted{background:#BFE3F7;color:#0E3B57}.st.reviewed{background:#BDEBCF;color:#0D4D2A}.st.redo{background:#F8C9C6;color:#5A1512}
+.fb{background:#F2FAF5}
+.hd{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(255,248,236,.96) 0%,rgba(255,248,236,.86) 55%,rgba(255,248,236,.2) 100%),url(../assets/img/brand3d/journey-sm.webp) center 70%/cover;border:0;box-shadow:0 10px 26px rgba(60,40,0,.12);padding-inline-end:clamp(120px,30%,210px)}
+[dir=rtl] .hd{background:linear-gradient(270deg,rgba(255,248,236,.96) 0%,rgba(255,248,236,.86) 55%,rgba(255,248,236,.2) 100%),url(../assets/img/brand3d/journey-sm.webp) center 70%/cover}
+.hd h1{color:#123A2D}.stat{background:rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(0,0,0,.06)}.stat b{color:#0F6B4F}
+.bud{position:absolute;bottom:0;inset-inline-end:12px;width:clamp(96px,24%,170px);animation:bud 5s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.bud img{display:block;width:100%;border-radius:18px 18px 0 0;border:3px solid #fff;border-bottom:0}
+.say{display:inline-block;margin-top:8px;background:#fff;border-radius:14px;padding:6px 12px;font-weight:700;font-size:.95rem;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+@keyframes bud{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.map{position:relative;background:linear-gradient(#E9F6FF,#F5FBEF);border:1px solid #DCEBDD;border-radius:20px;padding:10px 6px;overflow-x:auto}
+.map svg{display:block;min-width:560px;width:100%;height:auto}
+.map a{cursor:pointer}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.alb div{aspect-ratio:1;border-radius:16px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;position:relative}
+.alb img{width:70%;height:70%;object-fit:contain}
+.alb .off img{filter:grayscale(1) brightness(1.4);opacity:.35}
+.alb .on{border-color:#F3C969;box-shadow:0 0 0 2px #FBE7B5;animation:pop .5s both}
+.alb .off::after{content:"?";position:absolute;font-weight:900;color:#B9AE98;font-size:1.2rem}
+@keyframes pop{from{transform:scale(.6)}}
+@media (max-width:600px){.hd{padding-inline-end:16px}.hd h1,.hd>.muted,.say{margin-inline-end:96px}.bud{top:14px;bottom:auto;width:84px}.bud img{border-radius:18px;border-bottom:3px solid #fff}.say{font-size:.88rem}}
+@media (prefers-reduced-motion:reduce){.bud,.alb .on{animation:none}}
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg"><link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 </head>
@@ -104,9 +133,13 @@ ul{margin:6px 0;padding-inline-start:22px}
     const scored = hw.filter(h => h.last && h.last.max_score), avg = scored.length ? Math.round(100 * scored.reduce((a, h) => a + h.last.score / h.last.max_score, 0) / scored.length) : null;
     const hwUrl = t => new URL('app/hw.html?t=' + t, TQ.site).href;
     const stLabel = h => h.group ? ['todo', '👥 ' + ((h.names || []).length ? T('سلّموا: ', 'Sent by: ') + (h.names || []).join('، ') : T('واجب جماعي', 'Group homework'))] : !h.last ? ['todo', T('لسه', 'To do')] : h.last.status === 'redo' ? ['redo', T('أعِد المحاولة', 'Try again')] : h.last.status === 'reviewed' ? ['reviewed', T('المعلم راجعه ✓', 'Checked ✓')] : ['submitted', T('اتبعت', 'Sent')];
-    let h = '<div class="hd"><div class="muted">' + T('صفحة', 'The page of') + '</div><h1>' + esc(name) + ' 🌱</h1><div class="stats">' +
+    const girl = s.gender === 'f', B = girl ? {img: 'maryam', ar: 'مريم', en: 'Maryam'} : {img: 'omar', ar: 'عمر', en: 'Omar'}, kid = !(s.age >= 13);
+    let h = '<div class="hd">' + (kid && s.gender ? '<div class="bud" aria-hidden="true"><img src="../assets/img/brand3d/' + B.img + '.webp" alt=""></div>' : '') +
+      '<div class="muted">' + T('صفحة', 'The page of') + '</div><h1>' + esc(name) + ' 🌱</h1>' +
+      (kid && s.gender ? '<div class="say">' + T('أهلًا يا ' + esc(name) + '! ' + (girl ? 'أنا مريم، رفيقتك' : 'أنا عمر، رفيقك') + ' في الرحلة 👋', 'Hi ' + esc(name) + '! I’m ' + B.en + ', your buddy on the journey 👋') + '</div>' : '') + '<div class="stats">' +
       '<div class="stat"><b>' + L.length + '</b>' + T('درس', 'lessons') + '</div><div class="stat"><b>' + todo.length + '</b>' + T('واجب مستني', 'homework to do') + '</div><div class="stat"><b>' + (avg != null ? avg + '%' : '—') + '</b>' + T('متوسط الدرجات', 'average score') + '</div></div>' + rewards(hw) + '</div>';
     if(todo.length) h += '<a class="btn" style="width:100%;justify-content:center;font-size:1.15rem;min-height:56px;margin-top:14px" href="' + hwUrl(todo[0].token) + '">▶ ' + T('ابدأ واجبك الحالي: ', 'Start your current homework: ') + esc(hwTitle(todo[0])) + '</a>';
+    h += journey(L) + album(hw);
     h += '<h2>📝 ' + T('الواجبات', 'Homework') + '</h2>' + (hw.length ? hw.map(x => { const st = stLabel(x);
       return '<div class="card' + (st[0] === 'todo' || st[0] === 'redo' ? ' todo' : '') + '"><div class="row"><b>' + esc(hwTitle(x)) + '</b><span class="st ' + st[0] + '">' + st[1] + '</span><span class="date">' + fmt(x.sent_at) + '</span></div>' +
         (x.due_date ? '<div class="small muted">' + T('آخر ميعاد: ', 'Due: ') + fmt(x.due_date) + '</div>' : '') +
@@ -135,10 +168,39 @@ ul{margin:6px 0;padding-inline-start:22px}
         '<div class="row" style="margin-top:8px">' + (l.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.url) + '">🎓 ' + T('الدرس', 'Lesson') + '</a>' : '') + (l.hw ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.hw) + '">🎨 ' + T('صفحة الواجب', 'Homework page') + '</a>' : '') + '</div></div>'; }).join('')
       : '<div class="card muted">' + T('لسه مفيش دروس متسجلة هنا.', 'No lessons here yet.') + '</div>');
     h += '<h2>🎮 ' + T('العب وراجع', 'Play and review') + '</h2><div class="card"><div>' + T('ألعاب القرآن والتجويد والعربي — كلها مجانية.', 'Qur’an, tajweed and Arabic games — all free.') + '</div><div class="row" style="margin-top:8px"><a class="btn" href="' + TQ.site + '" target="_blank" rel="noopener">' + T('افتح الألعاب ↗', 'Open the games ↗') + '</a></div></div>';
-    h += '<div class="foot">Mohamed Mubarak · ' + T('المعلم محمد مبارك', 'Teacher Mohamed Mubarak') + '</div>';
+    h += '<div class="foot">Mohamed Mobark · ' + T('المعلم محمد مبارك', 'Teacher Mohamed Mobark') + '</div>';
     app.innerHTML = h;
     app.querySelectorAll('[data-fbv]').forEach(a => db.storage.from('recordings').createSignedUrl(a.dataset.fbv, 21600).then(u => { if(u.data) a.src = u.data.signedUrl; }));
     app.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openCr(b.dataset.cr, b));
+  }
+
+  /* 🗺️ my journey: the last lessons as stations on a winding road, then the next (locked) one */
+  function journey(L){
+    const list = L.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).slice(-7);
+    if(!list.length) return '';
+    const n = list.length + 1, W = Math.max(560, n * 110), H = 190, xs = i => 90 + i * (W - 180) / Math.max(1, n - 1), ys = i => i % 2 ? 60 : 130;
+    let path = 'M' + xs(0) + ' ' + ys(0); for(let i = 1; i < n; i++){ const mx = (xs(i - 1) + xs(i)) / 2; path += ' C' + mx + ' ' + ys(i - 1) + ' ' + mx + ' ' + ys(i) + ' ' + xs(i) + ' ' + ys(i); }
+    const en = lang === 'en', short = t => { t = String(t || ''); return t.length > 22 ? t.slice(0, 21) + '…' : t; };
+    let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + T('رحلتي', 'My journey') + '"' + (en ? '' : ' style="transform:scaleX(-1)"') + '>' +
+      '<path d="' + path + '" fill="none" stroke="#E8CF94" stroke-width="16" stroke-linecap="round"/><path d="' + path + '" fill="none" stroke="#FFF3D6" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>';
+    list.forEach((l, i) => { const x = xs(i), y = ys(i), last = i === list.length - 1;
+      g += '<a href="' + esc(l.url || '#') + '" target="_blank" rel="noopener"><g' + (en ? '' : ' transform="translate(' + (2 * x) + ' 0) scale(-1 1)"') + '>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + (last ? 27 : 23) + '" fill="' + (last ? '#F3C969' : '#1E9E5A') + '" stroke="#fff" stroke-width="5"/>' +
+        '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">' + (last ? '⭐' : '✓') + '</text>' +
+        '<text x="' + x + '" y="' + (y + (y < 100 ? -36 : 46)) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#173B2F">' + esc(short((en && l.title_en) || l.title)) + '</text></g></a>'; });
+    const x = xs(n - 1), y = ys(n - 1);
+    g += '<g' + (en ? '' : ' transform="translate(' + (2 * x) + ' 0) scale(-1 1)"') + '><circle cx="' + x + '" cy="' + y + '" r="23" fill="#fff" stroke="#E8CF94" stroke-width="4" stroke-dasharray="5 5"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20">🔒</text>' +
+      '<text x="' + x + '" y="' + (y + (y < 100 ? -36 : 46)) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#8A7A5A">' + T('الدرس الجاي', 'Next lesson') + '</text></g></svg>';
+    return '<h2>🗺️ ' + T('رحلتي', 'My journey') + '</h2><div class="map">' + g + '</div>';
+  }
+  /* 🖼️ my album: one sticker for every homework handed in */
+  function album(hw){
+    const S = ['star_3d', 'seedling_3d', 'open_book_3d', 'crescent_moon_3d', 'mosque_3d', 'light_bulb_3d', 'owl_3d', 'palm_tree_3d', 'gem_stone_3d', 'rocket_3d', 'kaaba_3d', 'trophy_3d'];
+    const got = hw.filter(x => x.last).length, show = Math.max(12, Math.ceil((got + 1) / 6) * 6);
+    let a = '';
+    for(let i = 0; i < show; i++){ const on = i < got; a += '<div class="' + (on ? 'on' : 'off') + '" style="animation-delay:' + (i * .04) + 's"><img src="../assets/img/fluent/' + S[i % S.length] + '.png" alt=""></div>'; }
+    return '<h2>🖼️ ' + T('ألبومي', 'My album') + ' <span class="small muted">(' + got + ')</span></h2><div class="card"><div class="alb">' + a + '</div><div class="small muted" style="margin-top:8px;text-align:center">' +
+      T('كل واجب تسلّمه = ستيكر جديد في ألبومك ✨', 'Every homework you hand in = a new sticker in your album ✨') + '</div></div>';
   }
   /* ⭐ stars + 🔥 streak + badges at 3, 5 and 10 homework handed in one after another.
      Numbers come from get_portal (rewards); if it is not there, they are worked out from the homework list. */

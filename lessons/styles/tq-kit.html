@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>درس · Lesson — Mohamed Mubarak</title>
+<title>درس · Lesson — Mohamed Mobark</title>
 <!-- Lesson style tq-kit: one activity kit, four themes (kid-boy, kid-girl, teen, adult), image-first slides.
      A deck row {style:'tq-kit', theme, lang:'ar'|'en'|'both', title:{ar,en}, body} is shown by lessons/page.html:
      the DECK marker gets the deck settings, the LESSON marker gets the body (plain JavaScript calling the builders below).
@@ -677,7 +677,7 @@ stage.addEventListener('pointermove',e=>{if(RM||!W.gsap)return;const el=$$('.sli
 function render(){stopAud();const old=$$('.slide');old[cur]&&S[cur]&&S[cur].x.leave&&S[cur].x.leave(old[cur]);
  document.documentElement.dir=LANG==='en'?'ltr':'rtl';document.documentElement.lang=LANG==='en'?'en':'ar';
  slidesEl.innerHTML=S.map(frame).join('');const els=$$('.slide');els.forEach((el,i)=>{el.__d=S[i];el.__won=0;try{S[i].init&&S[i].init(el)}catch(e){console.error('slide',i+1,e)}});
- $('#ttl').innerHTML=L(CFG.title||'');document.title=L1(CFG.title||'')+' — Mohamed Mubarak';
+ $('#ttl').innerHTML=L(CFG.title||'');document.title=L1(CFG.title||'')+' — Mohamed Mobark';
  $$('#lseg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
  $('#bPrev').innerHTML=LANG==='en'?'← '+L1(UI.prev):'→ '+L1(UI.prev);$('#bNext').innerHTML=LANG==='en'?L1(UI.next)+' →':L1(UI.next)+' ←';
  $('#dots').innerHTML=S.map((_,i)=>`<i data-i="${i}"></i>`).join('');$$('#dots i').forEach(d=>d.onclick=()=>go(+d.dataset.i));

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>محمد مبارك | Mohamed Mubarak — Qur'an, Tajweed & Arabic</title>
+<title>محمد مبارك | Mohamed Mobark — Qur'an, Tajweed & Arabic</title>
 <meta name="description" content="Free interactive games and online classes for Qur'an, Tajweed and Arabic for non-Arabic speakers — kids, teens and adults. ألعاب تفاعلية مجانية وحصص أونلاين في القرآن والتجويد والعربية.">
-<meta property="og:title" content="محمد مبارك | Mohamed Mubarak">
+<meta property="og:title" content="محمد مبارك | Mohamed Mobark">
 <meta property="og:description" content="Free interactive games and online classes for Qur'an, Tajweed and Arabic — for kids, teens and adults.">
-<meta name="theme-color" content="#0B1E2D">
+<meta name="theme-color" content="#FFF8EC">
 <link rel="icon" type="image/svg+xml" href="assets/brand/emblem.svg"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <meta property="og:image" content="https://mohamedmobark94-a11y.github.io/Games/assets/brand/og.png">
 <link rel="manifest" href="assets/brand/manifest.json">
@@ -205,13 +205,45 @@ h2.sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(
 h3.grp{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin:14px 0 0;padding:8px 14px;border-inline-start:6px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent);border-radius:10px;font-size:1.25rem;line-height:1.3}
 h3.grp em{font-style:normal;font-size:.8rem;background:var(--c);color:var(--btn-ink);border-radius:999px;padding:0 9px;margin-inline-start:6px;vertical-align:middle}
 h3.grp small{font-weight:500;font-size:.85rem;color:var(--muted)}
+
+/* ===== day theme (2026-12): bright 3D journey hero + buddies Omar & Maryam ===== */
+:root{color-scheme:light;--bg:#FFF8EC;--card:#FFFFFF;--card2:#F8F0E0;--ink:#173B2F;--muted:#5B6B63;--line:#E8DCC4;--gold:#C98F22;--btn-ink:#FFFFFF;--accent:#0F6B4F}
+body[data-age=kids]{--accent:#E07A1F}body[data-age=teens]{--accent:#1F7FC4}body[data-age=adults]{--accent:#7A4FB0}
+body{background:#FFF8EC radial-gradient(circle at 20% 0%,#FFEFD2 0,transparent 40%) fixed;color:var(--ink)}
+.bar{background:rgba(255,248,236,.9);border-bottom:1px solid var(--line)}
+.brand{color:#0F5C45}
+.lang{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn{color:#fff}
+.btn.ghost{color:var(--ink);background:rgba(255,255,255,.75);border-color:var(--line)}
+.hero{background:linear-gradient(180deg,rgba(255,248,236,.97) 0%,rgba(255,248,236,.9) 46%,rgba(255,248,236,.35) 62%,rgba(255,248,236,0) 74%),url(assets/img/brand3d/journey.webp) center 62%/cover no-repeat;border-bottom:4px solid #E9D3A3;min-height:680px;padding-bottom:230px}
+.hero .sky,.hero .moon,.hero .skyline,.hero .orn{display:none}
+.hero h1{color:#123A2D;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.hero h1 em{background:linear-gradient(90deg,#0F6B4F,#C98F22 55%,#0F6B4F);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{color:#3E5248}.hint-tap{color:#6B7B73}
+.eyebrow{background:#fff;color:#0F5C45;border-color:#0F5C45}
+.trust{color:#2F453B;background:rgba(255,255,255,.85);border-radius:18px;padding:6px 16px;box-shadow:0 4px 14px rgba(0,0,0,.08)}.hint-tap{background:rgba(255,255,255,.8);border-radius:999px;padding:2px 12px}
+.lt{color:#7A5A12;background:rgba(255,255,255,.72);border-color:rgba(201,143,34,.55);box-shadow:0 4px 12px rgba(120,80,0,.15)}
+.hero>.buddy{position:absolute!important;z-index:4!important}.buddy{position:absolute;z-index:4;bottom:14px;width:clamp(110px,12vw,170px);border-radius:26px;background:#FFF8EC;border:4px solid #fff;box-shadow:0 14px 30px rgba(40,30,10,.28);overflow:visible;animation:bud 5s ease-in-out infinite}
+.buddy img{display:block;width:100%;border-radius:22px}
+.buddy.o{inset-inline-start:max(14px,4vw)}.buddy.m{inset-inline-end:max(14px,4vw);animation-delay:-2.5s}
+.buddy .say{position:absolute;top:-14px;inset-inline-start:50%;transform:translate(50%,-100%);white-space:nowrap;background:#fff;color:#173B2F;font-weight:800;font-size:.95rem;border-radius:16px;padding:6px 14px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+[dir=ltr] .buddy .say{transform:translate(-50%,-100%)}
+.buddy .say::after{content:"";position:absolute;bottom:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.buddy b.nm{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);background:#0F5C45;color:#fff;border-radius:999px;padding:0 14px;font-size:.95rem;white-space:nowrap}
+@keyframes bud{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+@media (max-width:760px){.hero{background:linear-gradient(180deg,rgba(255,248,236,.97) 0%,rgba(255,248,236,.92) 68%,rgba(255,248,236,0) 82%),url(assets/img/brand3d/journey.webp) center bottom/auto 46% no-repeat,#FFF8EC}.buddy{width:92px;border-width:3px;border-radius:18px;bottom:8px}.buddy .say{display:none}.hero{padding-bottom:170px;min-height:600px}}
+.stat{background:#fff;box-shadow:0 10px 24px rgba(60,40,0,.12)}
+.card,.path,.spot,.bow,.band{box-shadow:0 8px 22px rgba(60,40,0,.08)}
+h2.sec{color:#123A2D}
+.spot{background:linear-gradient(135deg,#E6F4EC,#FFFFFF)}
+@media (max-width:420px){.brand{font-size:1.05rem!important;gap:6px}.brand .bl{width:34px;height:34px}.bar .btn.sm{padding:4px 10px}}
 </style>
 <link rel="canonical" href="https://mohamedmobark94-a11y.github.io/Games/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Mohamed Mubarak","alternateName":"محمد مبارك","url":"https://mohamedmobark94-a11y.github.io/Games/","logo":"https://mohamedmobark94-a11y.github.io/Games/assets/brand/icon-512.png","image":"https://mohamedmobark94-a11y.github.io/Games/assets/brand/og.png","description":"Online Qur'an, Tajweed, Arabic and Islamic studies classes for non-Arabic speakers, with free interactive games.","knowsAbout":["Qur'an","Tajweed","Arabic language","Islamic studies"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Mohamed Mobark","alternateName":"محمد مبارك","url":"https://mohamedmobark94-a11y.github.io/Games/","logo":"https://mohamedmobark94-a11y.github.io/Games/assets/brand/icon-512.png","image":"https://mohamedmobark94-a11y.github.io/Games/assets/brand/og.png","description":"Online Qur'an, Tajweed, Arabic and Islamic studies classes for non-Arabic speakers, with free interactive games.","knowsAbout":["Qur'an","Tajweed","Arabic language","Islamic studies"]}</script>
 </head>
 <body>
 <div class="bar"><div class="in">
-  <a class="brand" href="./"><img src="assets/brand/emblem.svg" alt="" class="bl"><span class="ar">مُحَمَّد مُبَارَك</span><span class="en">Mohamed Mubarak</span></a>
+  <a class="brand" href="./"><img src="assets/brand/emblem.svg" alt="" class="bl"><span class="ar">مُحَمَّد مُبَارَك</span><span class="en">Mohamed Mobark</span></a>
   <button class="lang" id="lang" type="button" aria-label="Language / اللغة"></button>
   <a class="btn sm" href="about.html#book">🎁 <span class="ar">حصة مجانية</span><span class="en">Free trial</span></a>
 </div></div>
@@ -236,6 +268,8 @@ h3.grp small{font-weight:500;font-size:.85rem;color:var(--muted)}
       <li><span class="ar">كل لعبة تذكر مصدرها</span><span class="en">Every game cites its source</span></li>
     </ul>
     <p class="hint-tap fade d3"><span class="ar">👆 اضغط على الحروف الطائرة لتسمع اسمها</span><span class="en">👆 Tap the floating letters to hear their names</span></p>
+    <div class="buddy o" aria-hidden="true"><span class="say"><span class="ar">أنا عمر 👋 يلا نلعب!</span><span class="en">I’m Omar 👋 Let’s play!</span></span><img src="assets/img/brand3d/omar.webp" alt=""><b class="nm"><span class="ar">عمر</span><span class="en">Omar</span></b></div>
+    <div class="buddy m" aria-hidden="true"><span class="say"><span class="ar">وأنا مريم 📖 نتعلم سوا!</span><span class="en">I’m Maryam 📖 Let’s learn!</span></span><img src="assets/img/brand3d/maryam.webp" alt=""><b class="nm"><span class="ar">مريم</span><span class="en">Maryam</span></b></div>
     <svg class="skyline" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
       <path class="l1" d="M0 150V96h60V78h14V60l8-14 8 14v18h14v18h60V70c0-20 20-34 40-34s40 14 40 34v26h50V90h20V50l6-24 6 24v40h20v6h40v-38h14V40l6-18 6 18v18h14v38h70V66c0-28 28-48 60-48s60 20 60 48v30h40V84h16V54l6-22 6 22v30h16v12h60V74h12V60l6-12 6 12v14h12v22h80V80c0-18 16-30 34-30s34 12 34 30v16h46V70h14V46l7-26 7 26v24h14v26h40v-10h30V84h12V66l5-10 5 10v18h16v12h56V150z"/>
       <path class="l2" d="M0 150v-30h80v-14c0-14 12-24 24-24s24 10 24 24v14h90v-22h12V70l5-14 5 14v28h12v22h110v-18c0-22 18-38 40-38s40 16 40 38v18h120v-26h10V80l5-12 5 12v14h10v26h100v-16c0-20 16-34 34-34s34 14 34 34v16h130v-24h12V76l5-12 5 12v20h12v24h110v-14c0-16 12-26 26-26s26 10 26 26v14h110z"/>
@@ -273,7 +307,7 @@ h3.grp small{font-weight:500;font-size:.85rem;color:var(--muted)}
   </section>
 
   <footer>
-    <b>Mohamed Mubarak · محمد مبارك</b><br>
+    <b>Mohamed Mobark · محمد مبارك</b><br>
     <span class="ar">حصص أونلاين في القرآن والتجويد والعربية لغير الناطقين بها. لعبة جديدة تقريبًا كل يوم.</span><span class="en">Online classes in Qur'an, Tajweed and Arabic for non-Arabic speakers. A new game almost every day.</span><br>
     <a href="about.html"><span class="ar">عن المعلم والحجز</span><span class="en">About the teacher & booking</span></a>
     · <a href="app/"><span class="ar">🔐 دخول المعلم</span><span class="en">🔐 Teacher login</span></a> · <a href="teacher.html"><span class="ar">أدوات الحلقة</span><span class="en">Class toolkit</span></a>
@@ -341,7 +375,7 @@ function drawStatic(){
   if(B)$('bow').innerHTML=`<span class="lbl">📚 ${t('كتاب الأسبوع','Book of the week')} · ${fmt(B.since)}</span><b>«${B.ar}»</b><small>${B.by}</small><small>${B.note||''}</small>`;
 
   document.querySelectorAll('.tab').forEach(x=>{const selected=x.dataset.t===state.tab;x.setAttribute('aria-selected',selected);x.tabIndex=selected?0:-1});
-  if(waNum){const u='https://wa.me/'+waNum+'?text='+encodeURIComponent("Assalamu alaikum, I'd like to book a free trial class (Mohamed Mubarak).");
+  if(waNum){const u='https://wa.me/'+waNum+'?text='+encodeURIComponent("Assalamu alaikum, I'd like to book a free trial class (Mohamed Mobark).");
     $('fab').href=u;$('fab').target='_blank';$('fab').rel='noopener';$('fab').hidden=false}
 }
 
