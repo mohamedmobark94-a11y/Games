@@ -4,7 +4,8 @@
 <meta property="og:title" content="رهان الثقة">
 <meta name="description" content="رهان الثقة — free interactive Qur'an, Tajweed and Arabic activity by teacher Mohamed Mobark.">
 <link rel="canonical" href="https://mohamedmobark94-a11y.github.io/Games/games/confidence-bet.html">
-<meta name="theme-color" content="#0B1E2D">
+<meta name="theme-color" content="#FFF8EC">
+<link rel="stylesheet" href="../assets/brand/day.css">
 </head><body class="tq-i18n">
 <title>رهان الثقة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +16,8 @@
    Single dark theme on purpose (teen look, screen-share). */
 :root{
   color-scheme:dark;
-  --bg:#0E1F2E; --bg2:#13293C; --card:#173450; --card2:#1D4062;
-  --ink:#F3F6FA; --muted:#A9BBCC; --line:#2B5274;
+  --bg:#FFF8EC; --bg2:#F8F0E0; --card:#FFFFFF; --card2:#F8F0E0;
+  --ink:#173B2F; --muted:#A9BBCC; --line:#E8DCC4;
   --gold:#F2C14E; --gold2:#C99A2E; --teal:#2EC4B6; --coral:#FF6B6B; --sky:#4DA8FF; --lime:#7BD88F; --violet:#A98BFF;
   --teamA:#4DA8FF; --teamB:#FF8A5B;
   --f-ui:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;
@@ -48,7 +49,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-
 .team{flex:1 1 200px;display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:6px 14px;transition:transform .2s,border-color .2s}
 .team .nm{font-weight:800;font-size:1.1rem;color:var(--tc)}
 .team .coins{margin-inline-start:auto;font-weight:800;font-size:1.8rem;font-variant-numeric:tabular-nums;color:var(--gold);display:flex;align-items:center;gap:4px}
-.team .turn{font-size:.8rem;font-weight:700;background:var(--tc);color:#0E1F2E;border-radius:999px;padding:0 10px;visibility:hidden}
+.team .turn{font-size:.8rem;font-weight:700;background:var(--tc);color:#FFF8EC;border-radius:999px;padding:0 10px;visibility:hidden}
 .team.now{border-color:var(--tc);transform:scale(1.03)}
 .team.now .turn{visibility:visible}
 .team .coins.bump{animation:bump .5s}
@@ -61,7 +62,7 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-
 #s0{position:relative;background:var(--card);border-radius:26px;border:3px solid var(--line);padding:18px;min-height:420px}
 #qa{display:flex;flex-direction:column;gap:14px}
 .qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tag{font-weight:800;font-size:.9rem;border-radius:999px;padding:2px 14px;background:var(--tg,var(--teal));color:#0E1F2E}
+.tag{font-weight:800;font-size:.9rem;border-radius:999px;padding:2px 14px;background:var(--tg,var(--teal));color:#FFF8EC}
 .tag.again{background:var(--violet)}
 .q{font-family:var(--f-ar);font-weight:700;font-size:clamp(1.5rem,4.2vw,2.1rem);line-height:1.7;margin:0}
 .q .pic{font-family:var(--f-ui);margin-inline-end:6px}
@@ -95,7 +96,7 @@ body.show-en .opt .t .en{display:block}
 .bet.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card));transform:translateY(-2px)}
 .hint{font-family:var(--f-ar);font-size:1.15rem;background:color-mix(in srgb,var(--violet) 18%,var(--bg2));border-radius:14px;padding:6px 12px;border:1px solid var(--violet)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.big-btn{font:inherit;font-weight:800;font-size:1.15rem;border:0;border-radius:18px;padding:8px 24px;min-height:56px;cursor:pointer;color:#0E1F2E;background:var(--gold);box-shadow:0 5px 0 var(--gold2);transition:transform .08s}
+.big-btn{font:inherit;font-weight:800;font-size:1.15rem;border:0;border-radius:18px;padding:8px 24px;min-height:56px;cursor:pointer;color:#FFF8EC;background:var(--gold);box-shadow:0 5px 0 var(--gold2);transition:transform .08s}
 .big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold2)}
 .big-btn:disabled{opacity:.35;cursor:not-allowed}
 .big-btn.teal{background:var(--teal);box-shadow:0 5px 0 #1B8F85}
@@ -140,12 +141,12 @@ body.ink-laser .ink-cv{cursor:none!important}
 #wbBoard[hidden]{display:none!important}
 #wbBoard .bt{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font:700 18px/1 var(--f-ui);color:#86662A;background:#FBF3E1;border:1px solid #EBDDBB;border-radius:20px;padding:8px 16px;z-index:2;pointer-events:none;white-space:nowrap}
 #tools{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:5px;background:rgba(7,23,33,.95);border:1px solid #C9A35A;border-radius:16px;padding:7px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-#tools button{width:42px;height:42px;border-radius:10px;border:1px solid #24485A;background:#12303F;color:#E8F1F5;display:grid;place-items:center;padding:0;cursor:pointer}
+#tools button{width:42px;height:42px;border-radius:10px;border:1px solid #E8DCC4;background:#FFFFFF;color:#173B2F;display:grid;place-items:center;padding:0;cursor:pointer}
 #tools button svg{width:22px;height:22px}
 #tools button.on{background:#C9A35A;color:#0B2431;border-color:#C9A35A}
 #tools .sw i{width:22px;height:22px;border-radius:50%;display:block;border:2px solid rgba(255,255,255,.6)}
-#tools .sw.on{background:#24485A;border-color:#C9A35A}
-#tools .sz i{display:block;border-radius:50%;background:#E8F1F5}
+#tools .sw.on{background:#E8DCC4;border-color:#C9A35A}
+#tools .sz i{display:block;border-radius:50%;background:#173B2F}
 #tools .sep{height:1px;background:#2A5266;margin:2px 0}
 #tools[hidden]{display:none!important}
 @media (max-height:980px){#tools{gap:4px;padding:6px}#tools button{width:34px;height:34px}#tools button svg{width:18px;height:18px}#tools .sw i{width:18px;height:18px}}

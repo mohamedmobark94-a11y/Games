@@ -9,16 +9,16 @@
   var t=function(k){return T[k][lang==='ar'?0:1]};
 
   var css=document.createElement('style');
-  css.textContent='#tqBar{flex-wrap:wrap;position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:rgba(11,30,45,.94);backdrop-filter:blur(8px);border-bottom:2px solid #E2B85C;font:700 15px/1 "Baloo Bhaijaan 2","Segoe UI",system-ui,sans-serif;direction:ltr;box-shadow:0 2px 12px rgba(0,0,0,.25)}'+
-  '#tqBar a,#tqBar button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #2A5675;background:#12304A;color:#F4EBD6;text-decoration:none;font:inherit;cursor:pointer;white-space:nowrap}'+
-  '#tqBar a:hover,#tqBar button:hover{border-color:#E2B85C}'+
-  '#tqBar .home{background:#E2B85C;border-color:#E2B85C;color:#10263A}'+
+  css.textContent='#tqBar{flex-wrap:wrap;position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:rgba(255,248,236,.95);backdrop-filter:blur(8px);border-bottom:2px solid #E9D3A3;font:700 15px/1 "Baloo Bhaijaan 2","Segoe UI",system-ui,sans-serif;direction:ltr;box-shadow:0 2px 12px rgba(60,40,0,.08)}'+
+  '#tqBar a,#tqBar button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #E8DCC4;background:#fff;color:#173B2F;text-decoration:none;font:inherit;cursor:pointer;white-space:nowrap}'+
+  '#tqBar a:hover,#tqBar button:hover{border-color:#0F6B4F}'+
+  '#tqBar .home{background:#0F6B4F;border-color:#0F6B4F;color:#fff}'+
   '#tqBar .sp{flex:1}'+
   '#tqBar :focus-visible{outline:3px solid #E2B85C;outline-offset:2px}'+
   '@media (max-width:520px){#tqBar{gap:4px;padding-inline:6px}#tqBar a,#tqBar button{padding:0 10px}#tqBar .lbl{display:none}#tqBar .home .lbl{display:inline}}'+
-  '#tqFloat{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-start:8px;z-index:2147483000;display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(11,30,45,.92);border:2px solid #E2B85C;box-shadow:0 2px 12px rgba(0,0,0,.35);font:700 14px/1 "Baloo Bhaijaan 2","Segoe UI",system-ui,sans-serif;direction:ltr}'+
-  '#tqFloat a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;color:#F4EBD6;text-decoration:none;white-space:nowrap}'+
-  '#tqFloat a:first-child{background:#E2B85C;color:#10263A}#tqFloat a:hover{outline:2px solid #fff}'+
+  '#tqFloat{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-start:8px;z-index:2147483000;display:none;gap:4px;padding:4px;border-radius:999px;background:rgba(255,248,236,.95);border:2px solid #0F6B4F;box-shadow:0 2px 12px rgba(0,0,0,.15);font:700 14px/1 "Baloo Bhaijaan 2","Segoe UI",system-ui,sans-serif;direction:ltr}'+
+  '#tqFloat a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;color:#173B2F;text-decoration:none;white-space:nowrap}'+
+  '#tqFloat a:first-child{background:#0F6B4F;color:#fff}#tqFloat a:hover{outline:2px solid #0F6B4F}'+
   '@media print{#tqBar,#tqFloat{display:none!important}}';
   document.head.appendChild(css);
 

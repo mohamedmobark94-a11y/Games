@@ -1,0 +1,17 @@
+/* Mohamed Mobark — shared day theme (2026-12). Loaded by every public page so the whole site has one look:
+   cream background, white cards, green buttons, warm gold accents, journey picture in the hero. */
+:root{color-scheme:light!important;
+  --bg:#FFF8EC!important;--bg2:#F8F0E0!important;--card:#FFFFFF!important;--card2:#F8F0E0!important;
+  --ink:#173B2F!important;--muted:#5B6B63!important;--line:#E8DCC4!important;
+  --gold:#B97F14!important;--gold2:#C98F22!important;--btn-ink:#FFFFFF!important;--accent:#0F6B4F}
+html,body{background:#FFF8EC radial-gradient(circle at 20% 0%,#FFEFD2 0,transparent 40%) fixed!important;color:var(--ink)}
+.bar{background:rgba(255,248,236,.92)!important;border-bottom:1px solid var(--line)!important}
+.brand{color:#0F5C45!important}
+.lang{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important}
+.card,.item,.stat,.steps li,details,.age,.book,.panel,.box,.tile{box-shadow:0 6px 18px rgba(60,40,0,.07)}
+.stat{background:#fff!important}
+.hero .sky,.hero .moon,.hero .skyline,.hero .orn{display:none!important}
+.hero.day{background:linear-gradient(180deg,rgba(255,248,236,.97) 0%,rgba(255,248,236,.88) 55%,rgba(255,248,236,.25) 80%),url(../img/brand3d/journey.webp) center 70%/cover no-repeat;border-radius:28px;padding:34px 18px 130px;margin-top:14px;box-shadow:0 10px 26px rgba(60,40,0,.1)}
+.hero h1{color:#123A2D}
+.warn{background:#FFF1D6!important;color:#5A3D00}
+input,select,textarea{background:#fff!important;color:var(--ink)!important}
