@@ -72,9 +72,9 @@ ul{margin:6px 0;padding-inline-start:22px}
     const todo = hw.filter(h => !h.last || h.last.status === 'redo');
     const scored = hw.filter(h => h.last && h.last.max_score), avg = scored.length ? Math.round(100 * scored.reduce((a, h) => a + h.last.score / h.last.max_score, 0) / scored.length) : null;
     const hwUrl = t => new URL('app/hw.html?t=' + t, TQ.site).href;
-    const stLabel = h => !h.last ? ['todo', T('لسه', 'To do')] : h.last.status === 'redo' ? ['redo', T('أعِد المحاولة', 'Try again')] : h.last.status === 'reviewed' ? ['reviewed', T('المعلم راجعه ✓', 'Checked ✓')] : ['submitted', T('اتبعت', 'Sent')];
+    const stLabel = h => !h.last ? ['todo', T('لم يُحل', 'To do')] : h.last.status === 'redo' ? ['redo', T('أعِد المحاولة', 'Try again')] : h.last.status === 'reviewed' ? ['reviewed', T('المعلم راجعه ✓', 'Checked ✓')] : ['submitted', T('أُرسل', 'Sent')];
     let h = '<div class="hd"><div class="muted">' + T('صفحة', 'The page of') + '</div><h1>' + esc(name) + ' 🌱</h1><div class="stats">' +
-      '<div class="stat"><b>' + L.length + '</b>' + T('درس', 'lessons') + '</div><div class="stat"><b>' + todo.length + '</b>' + T('واجب مستني', 'homework to do') + '</div><div class="stat"><b>' + (avg != null ? avg + '%' : '—') + '</b>' + T('متوسط الدرجات', 'average score') + '</div></div></div>';
+      '<div class="stat"><b>' + L.length + '</b>' + T('درس', 'lessons') + '</div><div class="stat"><b>' + todo.length + '</b>' + T('واجب لم يُحل', 'homework to do') + '</div><div class="stat"><b>' + (avg != null ? avg + '%' : '—') + '</b>' + T('متوسط الدرجات', 'average score') + '</div></div></div>';
     if(todo.length) h += '<a class="btn" style="width:100%;justify-content:center;font-size:1.15rem;min-height:56px;margin-top:14px" href="' + hwUrl(todo[0].token) + '">▶ ' + T('ابدأ واجبك الحالي: ', 'Start your current homework: ') + esc(todo[0].title) + '</a>';
     h += '<h2>📝 ' + T('الواجبات', 'Homework') + '</h2>' + (hw.length ? hw.map(x => { const st = stLabel(x);
       return '<div class="card' + (st[0] === 'todo' || st[0] === 'redo' ? ' todo' : '') + '"><div class="row"><b>' + esc(x.title) + '</b><span class="st ' + st[0] + '">' + st[1] + '</span><span class="date">' + fmt(x.sent_at) + '</span></div>' +
@@ -82,14 +82,14 @@ ul{margin:6px 0;padding-inline-start:22px}
         (x.last && x.last.max_score ? '<div><b style="color:var(--ok);font-size:1.2rem">' + x.last.score + ' / ' + x.last.max_score + '</b></div>' : '') +
         (x.last && x.last.feedback ? '<div class="fb">💬 ' + esc(x.last.feedback) + '</div>' : '') +
         '<div class="row" style="margin-top:8px"><a class="btn' + (st[0] === 'todo' || st[0] === 'redo' ? '' : ' ghost') + '" href="' + hwUrl(x.token) + '">' + (st[0] === 'todo' ? T('ابدأ الواجب ▶', 'Start ▶') : T('افتح', 'Open')) + '</a></div></div>'; }).join('')
-      : '<div class="card muted">' + T('مفيش واجبات لسه.', 'No homework yet.') + '</div>');
+      : '<div class="card muted">' + T('لا توجد واجبات بعد.', 'No homework yet.') + '</div>');
     const C = P.corrections || [];
     h += '<h2 id="corrections">🎧 ' + T('تقارير التلاوة', 'Recitation corrections') + '</h2>' + (C.length ? C.map((c, i) => {
         const su = [...new Set((c.items || []).map(x => lang === 'en' ? ('Surah ' + (SEN[x.surah] || x.surah)) : ('سورة ' + (x.surahName || x.surah))))].join(' · ');
         return '<div class="card' + (i === 0 ? ' new' : '') + '"><div class="row"><b>' + esc(su || T('تصحيح التلاوة', 'Recitation correction')) + '</b><span class="date">' + fmt(c.date) + '</span></div>' +
           '<div class="small muted">' + c.n + ' ' + T(c.n === 1 ? 'تصحيح' : 'تصحيحات', c.n === 1 ? 'correction' : 'corrections') + ' — ' + T('اسمع صوت المعلم، سجّل صوتك وقارن', 'listen to the teacher, record yourself and compare') + '</div>' +
           '<div class="row" style="margin-top:8px"><button class="btn' + (i === 0 ? '' : ' ghost') + '" type="button" data-cr="' + esc(c.id) + '">▶ ' + T('افتح التقرير', 'Open the report') + '</button></div></div>'; }).join('')
-      : '<div class="card muted">' + T('مفيش تقارير تصحيح لسه.', 'No correction reports yet.') + '</div>');
+      : '<div class="card muted">' + T('لا توجد تقارير تصحيح بعد.', 'No correction reports yet.') + '</div>');
     if(r){
       const sec = (ic, ar, en, a) => Array.isArray(a) && a.length ? '<div style="margin-top:6px"><b>' + ic + ' ' + T(ar, en) + '</b><ul>' + a.map(x => '<li dir="auto">' + esc(x) + '</li>').join('') + '</ul></div>' : '';
       h += '<h2>📄 ' + T('آخر تقرير', 'Latest report') + '</h2><div class="card"><div class="row"><b>' + esc(r.subject || '') + '</b>' + (r.session ? '<span class="muted small">' + T('الحصة ', 'Session ') + esc(r.session) + '</span>' : '') + '<span class="date">' + fmt(r.date) + '</span></div>' +
@@ -100,8 +100,8 @@ ul{margin:6px 0;padding-inline-start:22px}
         (Array.isArray(l.summary) && l.summary.length ? '<ul class="small">' + l.summary.map(x => '<li dir="auto">' + esc(x) + '</li>').join('') + '</ul>' : '') +
         (l.homework ? '<div class="small muted" dir="auto">📝 ' + esc(l.homework) + '</div>' : '') +
         '<div class="row" style="margin-top:8px">' + (l.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.url) + '">🎓 ' + T('الدرس', 'Lesson') + '</a>' : '') + (l.hw ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.hw) + '">🎨 ' + T('صفحة الواجب', 'Homework page') + '</a>' : '') + '</div></div>').join('')
-      : '<div class="card muted">' + T('لسه مفيش دروس متسجلة هنا.', 'No lessons here yet.') + '</div>');
-    h += '<h2>🎮 ' + T('العب وراجع', 'Play and review') + '</h2><div class="card"><div>' + T('ألعاب القرآن والتجويد والعربي — كلها مجانية.', 'Qur’an, tajweed and Arabic games — all free.') + '</div><div class="row" style="margin-top:8px"><a class="btn" href="' + TQ.site + '" target="_blank" rel="noopener">' + T('افتح الألعاب ↗', 'Open the games ↗') + '</a></div></div>';
+      : '<div class="card muted">' + T('لا توجد دروس مسجلة بعد.', 'No lessons here yet.') + '</div>');
+    h += '<h2>🎮 ' + T('العب وراجع', 'Play and review') + '</h2><div class="card"><div>' + T('ألعاب القرآن والتجويد والعربية — كلها مجانية.', 'Qur’an, tajweed and Arabic games — all free.') + '</div><div class="row" style="margin-top:8px"><a class="btn" href="' + TQ.site + '" target="_blank" rel="noopener">' + T('افتح الألعاب ↗', 'Open the games ↗') + '</a></div></div>';
     h += '<div class="foot">Mohamed Mobark · ' + T('المعلم محمد مبارك', 'Teacher Mohamed Mobark') + '</div>';
     app.innerHTML = h;
     app.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openCr(b.dataset.cr, b));
@@ -110,9 +110,9 @@ ul{margin:6px 0;padding-inline-start:22px}
     const old = b ? b.innerHTML : ''; if(b){ b.disabled = true; b.textContent = '⏳ …'; }
     const r = await db.rpc('get_correction_report', {p_token: k, p_id: id});
     if(b){ b.disabled = false; b.innerHTML = old; }
-    if(r.error || !r.data){ alertBox(T('معرفتش أفتح التقرير — جرّب تاني.', 'Could not open the report — try again.')); return; }
+    if(r.error || !r.data){ alertBox(T('لم نستطع فتح التقرير — حاول مرة أخرى.', 'Could not open the report — try again.')); return; }
     const ov = document.createElement('div'); ov.className = 'ov';
-    ov.innerHTML = '<div class="bar"><button class="btn" type="button">✕ ' + T('رجوع لصفحتي', 'Back to my page') + '</button></div>';
+    ov.innerHTML = '<div class="bar"><button class="btn" type="button">✕ ' + T('العودة إلى صفحتي', 'Back to my page') + '</button></div>';
     const f = document.createElement('iframe'); f.setAttribute('allow', 'microphone; autoplay'); f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-modals');
     f.srcdoc = r.data; ov.appendChild(f); document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     ov.querySelector('button').onclick = () => { ov.remove(); document.body.style.overflow = ''; };
@@ -120,9 +120,9 @@ ul{margin:6px 0;padding-inline-start:22px}
   function alertBox(t){ const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'position:fixed;bottom:16px;inset-inline:16px;z-index:60;border-color:var(--bad)'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
 
   (async () => {
-    if(k.length < 24){ app.innerHTML = '<div class="msg">' + 'اللينك ناقص — اطلب اللينك من المعلم.<br>This link is incomplete — ask your teacher for the link.' + '</div>'; return; }
+    if(k.length < 24){ app.innerHTML = '<div class="msg">' + 'الرابط ناقص — اطلب الرابط من المعلم.<br>This link is incomplete — ask your teacher for the link.' + '</div>'; return; }
     const r = await db.rpc('get_portal', {p_token: k});
-    if(r.error || !r.data){ app.innerHTML = '<div class="msg">' + 'اللينك ده مش شغال — اطلب لينك جديد من المعلم.<br>This link does not work — ask your teacher for a new one.' + '</div>'; return; }
+    if(r.error || !r.data){ app.innerHTML = '<div class="msg">' + 'هذا الرابط لا يعمل — اطلب رابطًا جديدًا من المعلم.<br>This link does not work — ask your teacher for a new one.' + '</div>'; return; }
     P = r.data; lang = ls('tq-lang') || (P.student.lang === 'ar' ? 'ar' : 'en'); draw();
     if(location.hash === '#corrections'){ const el = document.getElementById('corrections'); if(el) el.scrollIntoView({block: 'start'});
       const c = (P.corrections || [])[0]; if(c) openCr(c.id, app.querySelector('[data-cr]')); }

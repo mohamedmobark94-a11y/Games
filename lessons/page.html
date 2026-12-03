@@ -19,7 +19,7 @@
 <script>
 (async function(){
   const id = new URLSearchParams(location.search).get('d') || decodeURIComponent(location.hash.replace(/^#(d=)?/,'')) || '', ld = document.getElementById('ld');
-  const fail = () => { ld.innerHTML = 'الدرس ده مش موجود أو اللينك ناقص.<br>This lesson link does not work.'; };
+  const fail = () => { ld.innerHTML = 'هذا الدرس غير موجود أو الرابط ناقص.<br>This lesson link does not work.'; };
   if(!id) return fail();
   let db, data = null;
   try{ db = supabase.createClient(TQ.url, TQ.key, {auth: {persistSession: false}}); data = (await db.rpc('get_deck', {p_id: id})).data; }catch(_){}

@@ -89,7 +89,7 @@
     const {g, T, L, E, ok, bad, shuffle} = C;
     if(!document.getElementById('tqQuranCss')){ const st = document.createElement('style'); st.id = 'tqQuranCss'; st.textContent = CSS; document.head.appendChild(st); }
     const loading = x => { g.innerHTML = '<div class="card">' + C.head(x) + '<div class="qhint">⏳ ' + L('بيجهّز الآيات…', 'Getting the ayat ready…') + '</div></div>'; };
-    const failed = x => { g.innerHTML = '<div class="card">' + C.head(x) + '<div class="qhint">⚠️ ' + L('الآيات ما اتحمّلتش. اتأكد من النت وجرّب تاني.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="row"><button class="btn" data-rt>' + L('جرّب تاني', 'Try again') + '</button></div></div>';
+    const failed = x => { g.innerHTML = '<div class="card">' + C.head(x) + '<div class="qhint">⚠️ ' + L('لم تُحمَّل الآيات. تأكد من الإنترنت وحاول مرة أخرى.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="row"><button class="btn" data-rt>' + L('حاول مرة أخرى', 'Try again') + '</button></div></div>';
       g.querySelector('[data-rt]').onclick = () => C.redraw(); };
     const ref = x => '<div class="qhint" style="font-weight:800;color:var(--gold)">' + (E() ? 'Surah ' + nameEn(x.s) + ': ' + (x.to > x.from ? 'ayat ' + x.from + ' to ' + x.to : 'ayah ' + x.from) : 'سورة ' + nameAr(x.s) + ': ' + (x.to > x.from ? 'الآيات من ' + arNum(x.from) + ' إلى ' + arNum(x.to) : 'الآية ' + arNum(x.from))) + '</div>';
     const zoomBtns = '<button type="button" data-z="-1" title="' + L('صغّر', 'Smaller') + '">🔍−</button><button type="button" data-z="1" title="' + L('كبّر', 'Bigger') + '">🔍+</button>';
@@ -127,13 +127,13 @@
         const draw = () => {
           g.innerHTML = '<div class="card">' + C.head(x) + ref(x) +
             '<div class="qtool">' + [1, 2, 3].map(l => '<button type="button" data-lv="' + l + '" class="' + (l === lv ? 'on' : '') + '">' + [L('سهل', 'Easy'), L('متوسط', 'Medium'), L('صعب', 'Hard')][l - 1] + '</button>').join('') +
-            '<button type="button" data-new>🔀 ' + L('فراغات تانية', 'Other blanks') + '</button>' + zoomBtns + '</div>' +
+            '<button type="button" data-new>🔀 ' + L('فراغات أخرى', 'Other blanks') + '</button>' + zoomBtns + '</div>' +
             '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + A.map((v, ai) => '<span class="qay">' + v.words.map((w, wi) => { const b = B[ai + ':' + wi];
               return b ? '<button type="button" class="qb' + (b.done ? ' ok' : '') + (!b.done && sel === ai + ':' + wi ? ' sel' : '') + '" data-b="' + ai + ':' + wi + '" style="min-width:' + Math.max(2.2, letters(w.t).length * .62) + 'em">' + (b.done ? w.t : '') + '</button>'
                 : '<span class="qw" data-w="' + ai + ':' + wi + '">' + w.t + '</span>'; }).join(' ') +
               ' <span class="qam">﴿' + arNum(v.n) + '﴾</span><button type="button" class="qsnd" data-sa="' + v.n + '" title="' + L('اسمع الآية', 'Listen') + '">🔊</button><button type="button" class="qmn" data-mn="' + v.n + '" title="' + L('المعنى', 'Meaning') + '">📖</button></span> ').join('') + '</div>' +
               A.map(v => '<div class="qmean" data-mbox="' + v.n + '" hidden></div>').join('') + '</div>' +
-            C.help({ar: '👆 اضغط على الفراغ وبعدين على الكلمة المناسبة (أو اسحب الكلمة للفراغ). خلّي بالك: فيه كلمات مش من الآيات!', en: '👆 Tap a blank, then the right word (or drag the word to the blank). Careful: some words are NOT in the ayat!'}) +
+            C.help({ar: '👆 اضغط على الفراغ ثم على الكلمة المناسبة (أو اسحب الكلمة إلى الفراغ). انتبه: هناك كلمات ليست من الآيات!', en: '👆 Tap a blank, then the right word (or drag the word to the blank). Careful: some words are NOT in the ayat!'}) +
             '<div class="qpool" style="--qz:' + zoom + '">' + cards.map((c, k) => '<div class="qchip' + (c.used ? ' used' : '') + '" data-c="' + k + '">' + c.w.t + '</div>').join('') + '</div>' +
             '<div class="fb" data-fb></div>' + C.meta(r, R, right) + '</div>';
           bind();
@@ -149,13 +149,13 @@
             if(keys.every(q => B[q].done)){
               if(!miss) right++;
               C.mark('🧩 ' + L('أكمل', 'Fill') + ': ' + nameAr(x.s) + ' ' + x.from + '–' + x.to + ' (' + keys.length + ' ' + L('فراغ', 'blanks') + ')', miss ? 'غلط في: ' + wrongs.join('، ') : 'كله صح من أول مرة', !miss);
-              fb(miss ? '👍 ' + L('خلّصت! راجع الكلمات اللي غلطت فيها.', 'Done! Review the words you missed.') : '🌟 ' + L('ممتاز! من غير ولا غلطة', 'Excellent! No mistakes'));
+              fb(miss ? '👍 ' + L('انتهيت! راجع الكلمات التي أخطأت فيها.', 'Done! Review the words you missed.') : '🌟 ' + L('ممتاز! من غير ولا غلطة', 'Excellent! No mistakes'));
               setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1600);
             }
           } else {
             miss++; wrongs.push(c.w.t + ' ← ' + b.w.t);
             if(ch) bad(ch); if(el){ el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 700); }
-            fb('❌ ' + (c.real ? L('الكلمة دي من الآيات بس مش مكانها هنا. اسمع الآية 🔊 وجرّب.', 'This word is in the ayat, but not here. Listen 🔊 and try.') : L('الكلمة دي مش في الآيات خالص! 🙂', 'This word is not in the ayat at all! 🙂')));
+            fb('❌ ' + (c.real ? L('هذه الكلمة من الآيات لكن مكانها ليس هنا. استمع إلى الآية 🔊 وحاول.', 'This word is in the ayat, but not here. Listen 🔊 and try.') : L('هذه الكلمة ليست في الآيات أبدًا! 🙂', 'This word is not in the ayat at all! 🙂')));
           }
         }
         function bind(){
@@ -213,7 +213,7 @@
             '<button type="button" data-undo title="' + L('تراجع', 'Undo') + '">↶</button><button type="button" data-clr title="' + L('امسح الكلمة', 'Clear the word') + '">🧽</button>' + zoomBtns +
             '<button type="button" data-fg class="' + (finger ? 'on' : '') + '">✋ ' + L('الكتابة بالصباع', 'Write with the finger') + '</button></div>' +
           '<div class="qwrap" data-wrap><div class="qboard" data-board><canvas data-bg></canvas><canvas data-ink></canvas></div></div>' +
-          '<div class="qhint" data-pen>' + (penSeen && !finger ? L('القلم شغال، فإيدك لو سندت على الشاشة مش هتكتب.', 'A pen is in use, so a hand resting on the page does not write.') : '') + '</div>' +
+          '<div class="qhint" data-pen>' + (penSeen && !finger ? L('وضع القلم يعمل، فإذا استندت يدك على الشاشة فلن تكتب.', 'A pen is in use, so a hand resting on the page does not write.') : '') + '</div>' +
           '<div class="row" data-acts></div><div class="fb" data-fb></div>' + C.meta(pi * A.length + ai, total, right) + '</div>';
         const $ = s => g.querySelector(s);
         $('[data-sa]').onclick = () => sayAyah(x.s, v.n); bindMeaning(g, x.s);
@@ -225,7 +225,7 @@
         $('[data-fg]').onclick = () => { finger = !finger; $('[data-fg]').classList.toggle('on', finger); penNote(); };
         layout(); pen(); acts();
       }
-      const penNote = () => { const p = g.querySelector('[data-pen]'); if(p) p.textContent = penSeen && !finger ? L('القلم شغال، فإيدك لو سندت على الشاشة مش هتكتب.', 'A pen is in use, so a hand resting on the page does not write.') : ''; };
+      const penNote = () => { const p = g.querySelector('[data-pen]'); if(p) p.textContent = penSeen && !finger ? L('وضع القلم يعمل، فإذا استندت يدك على الشاشة فلن تكتب.', 'A pen is in use, so a hand resting on the page does not write.') : ''; };
       const fb = t => { const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = t; };
       function acts(){
         const a = g.querySelector('[data-acts]'); if(!a) return;
@@ -234,9 +234,9 @@
             '<button class="btn" style="background:var(--ok);color:#073" data-yes>✓ ' + L('كتبتها صح', 'I got it right') + '</button><button class="btn" style="background:var(--bad);color:#4a0d06" data-no>✗ ' + L('غلطت', 'I got it wrong') + '</button>';
           const p = a.querySelector('[data-peek]'); if(p) p.onclick = () => { if(!strokes.length){ fb(L('اكتب الكلمة الأول ✍️', 'Write the word first ✍️')); return; } peek = true; paint(); acts(); };
           const y = a.querySelector('[data-yes]'); if(y) y.onclick = () => accept();
-          const n = a.querySelector('[data-no]'); if(n) n.onclick = () => { miss++; wrongs.push(W[cur].w.t); bad(n); strokes = []; peek = false; fb('💪 ' + L('بص على الكلمة واكتبها تاني', 'Look at the word and write it again')); W[cur].show = true; paint(); acts(); };
+          const n = a.querySelector('[data-no]'); if(n) n.onclick = () => { miss++; wrongs.push(W[cur].w.t); bad(n); strokes = []; peek = false; fb('💪 ' + L('انظر إلى الكلمة واكتبها مرة أخرى', 'Look at the word and write it again')); W[cur].show = true; paint(); acts(); };
         } else {
-          a.innerHTML = '<button class="btn" data-chk>✓ ' + L('خلّصت الكلمة', 'Word done') + '</button>';
+          a.innerHTML = '<button class="btn" data-chk>✓ ' + L('أكملت الكلمة', 'Word done') + '</button>';
           a.querySelector('[data-chk]').onclick = () => check(true);
         }
       }
@@ -341,7 +341,7 @@
           miss++; wrongs.push(W[cur].w.t);
           const p = lay.pos[cur], b = g.querySelector('[data-board]');
           fxAt(bad, b, p.x, p.y, p.w, lay.lh); strokes = []; paint();
-          fb('❌ ' + (r.prec < .5 ? L('امشي على حروف الكلمة الباهتة بالظبط 🙂', 'Follow the letters of the faded word 🙂') : L('كمّل حروف الكلمة كلها ونقطها', 'Finish all the letters and dots')));
+          fb('❌ ' + (r.prec < .5 ? L('امشِ على حروف الكلمة الباهتة تمامًا 🙂', 'Follow the letters of the faded word 🙂') : L('أكمل حروف الكلمة كلها ونقاطها', 'Finish all the letters and dots')));
         }
       }
       function accept(){
@@ -359,8 +359,8 @@
         /* the picture of his handwriting goes with the homework */
         const bg = g.querySelector('[data-bg]');
         try{ if(bg && TQHW.image) bg.toBlob(bl => bl && TQHW.image(bl, '✍️ ' + nameAr(x.s) + ' ' + v.n + (mem() ? ' (من الحفظ)' : '')), 'image/png'); }catch(_){}
-        fb(good ? '🌟 ' + L('ممتاز! خلّصت الآية', 'Excellent! Ayah done') : '👍 ' + L('خلّصت الآية', 'Ayah done'));
-        const a = g.querySelector('[data-acts]'); if(a) a.innerHTML = '<button class="btn" data-go>' + L('اللي بعدها ⬅', 'Next ➜') + '</button>';
+        fb(good ? '🌟 ' + L('ممتاز! أكملت الآية', 'Excellent! Ayah done') : '👍 ' + L('أكملت الآية', 'Ayah done'));
+        const a = g.querySelector('[data-acts]'); if(a) a.innerHTML = '<button class="btn" data-go>' + L('التالية ⬅', 'Next ➜') + '</button>';
         a.querySelector('[data-go]').onclick = () => { ai++; start(); };
         if(window.TQFX) TQFX.win();
       }
@@ -402,7 +402,7 @@
                 C.mark('🔀 ' + L('رتّب', 'Order') + ': ' + nameAr(x.s) + ' ' + (it.vs ? it.vs[0].n + (it.vs.length > 1 ? '–' + it.v.n : '') : it.v.n), miss ? miss + ' غلطة' : 'كله صح من أول مرة', !miss);
                 const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = miss ? '👍 ' + L('تمام!', 'Done!') : '🌟 ' + L('ممتاز!', 'Excellent!');
                 setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1500); }
-            } else { miss++; bad(ch); const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = '❌ ' + L('مش دي الكلمة اللي بعدها. اسمع الآية 🔊', 'Not the next word. Listen to the ayah 🔊'); }
+            } else { miss++; bad(ch); const f = g.querySelector('[data-fb]'); if(f) f.innerHTML = '❌ ' + L('ليست هذه الكلمة التالية. استمع إلى الآية 🔊', 'Not the next word. Listen to the ayah 🔊'); }
           });
         };
         draw();
@@ -429,7 +429,7 @@
         const opts = shuffle([it.nx].concat(others)); let miss = 0;
         g.innerHTML = '<div class="card">' + C.head(x) + ref(x) + '<div class="qtool">' + zoomBtns + '</div>' +
           '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + it.v.words.map(w => w.t).join(' ') + ' <span class="qam">﴿' + arNum(it.v.n) + '﴾</span><button type="button" class="qsnd" data-sa="' + it.v.n + '">🔊</button></div></div>' +
-          C.help({ar: '🤔 الآية اللي بعدها بتبدأ إزاي؟', en: '🤔 How does the NEXT ayah start?'}) +
+          C.help({ar: '🤔 بماذا تبدأ الآية التالية؟', en: '🤔 How does the NEXT ayah start?'}) +
           '<div class="qpool" style="flex-direction:column;--qz:' + zoom + '">' + opts.map((o, k) => '<div class="qchip" style="cursor:pointer" data-o="' + k + '">' + start(o) + '</div>').join('') + '</div>' +
           '<div class="fb" data-fb></div>' + C.meta(r, R.length, right) + '</div>';
         g.querySelector('[data-sa]').onclick = () => sayAyah(x.s, it.v.n);
@@ -437,11 +437,11 @@
         g.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
           const o = opts[+b.dataset.o], f = g.querySelector('[data-fb]');
           if(o.n === it.nx.n){ ok(b); b.style.borderColor = '#2ECC71'; b.style.background = '#DDF5E5'; if(!miss) right++;
-            C.mark('⏭ ' + L('الآية اللي بعدها', 'Next ayah') + ': ' + nameAr(x.s) + ' ' + it.v.n + ' ← ' + it.nx.n, miss ? 'غلط مرة' : 'صح', !miss);
+            C.mark('⏭ ' + L('الآية التالية', 'Next ayah') + ': ' + nameAr(x.s) + ' ' + it.v.n + ' ← ' + it.nx.n, miss ? 'غلط مرة' : 'صح', !miss);
             if(f) f.innerHTML = '✅ ' + L('أحسنت! اسمعها 🔊', 'Great job! Listen 🔊'); setTimeout(() => sayAyah(x.s, it.nx.n), 400);
             g.querySelectorAll('[data-o]').forEach(y => y.onclick = null);
             setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 2600);
-          } else { miss++; bad(b); if(f) f.innerHTML = '❌ ' + L('جرّب تاني', 'Try again'); }
+          } else { miss++; bad(b); if(f) f.innerHTML = '❌ ' + L('حاول مرة أخرى', 'Try again'); }
         });
       }
     }
@@ -461,7 +461,7 @@
         const [ta, tw] = P[r], target = A[ta].words[tw]; let miss = 0;
         g.innerHTML = '<div class="card">' + C.head(x) + ref(x) +
           '<div class="qtool"><button type="button" data-say style="font-size:1.25rem;min-height:56px;padding:0 22px;background:var(--gold);color:#1b1b1b;border-color:var(--gold)">🔊 ' + L('اسمع الكلمة', 'Hear the word') + '</button>' + zoomBtns + '</div>' +
-          C.help({ar: '🎯 اسمع الكلمة ودوّر عليها في الآيات واضغط عليها!', en: '🎯 Listen to the word, find it in the ayat and tap it!'}) +
+          C.help({ar: '🎯 استمع إلى الكلمة وابحث عنها في الآيات واضغط عليها!', en: '🎯 Listen to the word, find it in the ayat and tap it!'}) +
           '<div class="qpaper"><div class="qtext" style="--qz:' + Math.max(zoom, 1.15) + '">' + A.map((v, ai) => v.words.map((w, wi) => '<span class="qw" data-h="' + ai + ':' + wi + '" style="padding:0 .08em">' + w.t + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span> ').join('') + '</div></div>' +
           '<div class="fb" data-fb></div>' + C.meta(r, P.length, right) + '</div>';
         const say = () => sayWord(target);
@@ -472,10 +472,10 @@
           if(bare(A[a2].words[w2].t) === bare(target.t)){
             el.style.background = '#CFF5DC'; el.style.color = '#1E8449'; ok(el); if(!miss) right++;
             C.mark('🎯 ' + L('صيد', 'Hunt') + ': ' + target.t, miss ? 'بعد ' + miss + ' محاولة' : 'من أول مرة', !miss);
-            if(f) f.innerHTML = '🌟 ' + L('برافو! لقيتها', 'Bravo! You found it');
+            if(f) f.innerHTML = '🌟 ' + L('أحسنت! وجدتها', 'Bravo! You found it');
             g.querySelectorAll('[data-h]').forEach(y => y.onclick = null);
             setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, 1500);
-          } else { miss++; bad(el); if(f) f.innerHTML = '🙂 ' + L('مش دي. اسمع تاني 🔊', 'Not this one. Listen again 🔊'); setTimeout(say, 500); }
+          } else { miss++; bad(el); if(f) f.innerHTML = '🙂 ' + L('ليست هذه. استمع مرة أخرى 🔊', 'Not this one. Listen again 🔊'); setTimeout(say, 500); }
         });
       }
     }

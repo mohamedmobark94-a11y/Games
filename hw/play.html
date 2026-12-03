@@ -58,7 +58,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
   const id = new URLSearchParams(location.search).get('h') || '';
   let H = null;
   try{ const db = supabase.createClient(TQ.url, TQ.key, {auth: {persistSession: false}}); const r = await db.rpc('get_hwpage', {p_id: id}); H = r.data; }catch(_){}
-  if(!H || !(Array.isArray(H.tasks) || Array.isArray(H.stations))){ document.getElementById('t').textContent = 'الواجب ده مش موجود · Homework not found'; return; }
+  if(!H || !(Array.isArray(H.tasks) || Array.isArray(H.stations))){ document.getElementById('t').textContent = 'هذا الواجب غير موجود · Homework not found'; return; }
   const E = () => TQHW.lang === 'en' ? 1 : 0, T = x => x == null ? '' : typeof x === 'string' ? x : (E() ? (x.en || x.ar) : (x.ar || x.en)) || '';
   /* station homework (pictures, book audio, build-the-sentence, recording, reward): see hw/stations.js */
   if(Array.isArray(H.stations)){
@@ -81,7 +81,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
     const hi = T(H.hi); document.getElementById('hi').textContent = TQHW.name && hi ? hi.replace('{n}', TQHW.name) : hi.replace(/\s*\{n\}\s*!?/, ' ').trim();
     document.getElementById('prog').style.width = (steps.length ? qi / steps.length * 100 : 100) + '%';
     const g = document.getElementById('game');
-    if(qi >= steps.length){ g.innerHTML = steps.length ? '<div class="card end">' + (E() ? 'Well done! Finished 🌟' : 'أحسنت! خلّصت 🌟') + '<div style="margin-top:6px"><b dir="ltr">' + right + ' / ' + steps.length + '</b></div></div>' : ''; return; }
+    if(qi >= steps.length){ g.innerHTML = steps.length ? '<div class="card end">' + (E() ? 'Well done! Finished 🌟' : 'أحسنت! انتهيت 🌟') + '<div style="margin-top:6px"><b dir="ltr">' + right + ' / ' + steps.length + '</b></div></div>' : ''; return; }
     const s = steps[qi], k = s.k, opts = k.t === 'classify' ? k.options : k.opts, a = k.t === 'classify' ? s.it.a : k.a, why = k.t === 'classify' ? s.it.why : k.why;
     g.innerHTML = '<div class="card"><div class="small">' + (qi + 1) + ' / ' + steps.length + (k.ask ? ' · ' + T(k.ask) : '') + '</div>' +
       (k.t === 'classify' ? '<div class="word"' + (typeof s.it.w === 'object' && E() ? ' dir="ltr" style="font-family:var(--f-en);font-size:1.4em"' : '') + '>' + T(s.it.w) + (s.it.ref ? '<small>' + T(s.it.ref) + '</small>' : '') + '</div>' : '<div class="q">' + T(k.q) + '</div>') +

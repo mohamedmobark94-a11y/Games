@@ -132,7 +132,7 @@
      The phrase never repeats twice in a row. No name clip → the phrase alone. Arabic students (lang 'ar'):
      the Arabic line on screen («ممتاز يا …!») and the sound effect only, never spoken (Mohamed 2026-11-12). */
   const PHRASES = [['excellent', 'Excellent', 'ممتاز'], ['great_job', 'Great job', 'شغل عظيم'], ['well_done', 'Well done', 'أحسنت'],
-    ['masha_allah', 'MashaAllah', 'ما شاء الله'], ['beautiful_recitation', 'Beautiful recitation', 'تلاوة جميلة'], ['keep_going', 'Keep going', 'كمّل كده'], ['you_did_it', 'You did it', 'عملتها']];
+    ['masha_allah', 'MashaAllah', 'ما شاء الله'], ['beautiful_recitation', 'Beautiful recitation', 'تلاوة جميلة'], ['keep_going', 'Keep going', 'استمرّ هكذا'], ['you_did_it', 'You did it', 'أنجزتها']];
   const LEVELS = {small: 1, mid: 1, big: 1};
   const PEOPLE = {};
   function person(slug, p){ if(!slug) return null; if(p === undefined) return PEOPLE[String(slug).toLowerCase()] || null;

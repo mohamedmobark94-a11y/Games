@@ -149,7 +149,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
             if(b.dataset.k === q.a){ done = true; b.classList.add('right'); ok(b); if(!miss) right++; mark('🎧 ' + (q.show || q.a), ans ? (ans.w || q.a) : q.a, !miss);
               if(q.show) g.querySelector('[data-fb]').innerHTML = '<span class="ar" style="font-size:1.5rem">' + q.show + '</span>';
               const nx = () => { r++; setTimeout(draw, 500); }; q.after ? play(q.after, nx) : setTimeout(nx, 900);
-            } else { miss = true; b.classList.add('wrong'); bad(b); g.querySelector('[data-fb]').textContent = T(q.tip || x.tip || {ar: 'اسمع مرة تانية وحاول.', en: 'Listen again and try.'}); }
+            } else { miss = true; b.classList.add('wrong'); bad(b); g.querySelector('[data-fb]').textContent = T(q.tip || x.tip || {ar: 'استمع مرة أخرى وحاول.', en: 'Listen again and try.'}); }
           });
         };
         draw();
@@ -174,7 +174,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
               const o = q.opts[q.a]; mark('👆 ' + T(q.q || ''), o && o.img ? (o.w || '') : T(o), !miss);
               const fb = g.querySelector('[data-fb]'); if(q.why) fb.innerHTML = T(q.why);
               const nx = () => { r++; setTimeout(draw, q.why ? 1200 : 400); }; q.after ? play(q.after, nx) : setTimeout(nx, 700);
-            } else { miss = true; b.classList.add('wrong'); bad(b); g.querySelector('[data-fb]').innerHTML = T(q.tip || x.tip || {ar: 'حاول مرة تانية 💪', en: 'Try again 💪'}); }
+            } else { miss = true; b.classList.add('wrong'); bad(b); g.querySelector('[data-fb]').innerHTML = T(q.tip || x.tip || {ar: 'حاول مرة أخرى 💪', en: 'Try again 💪'}); }
           });
         };
         draw();
@@ -194,7 +194,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
             const j = +c.dataset.j;
             if(W[j] === W[nx]){ g.querySelector('[data-line]').appendChild(c); c.onclick = null; c.style.borderColor = 'var(--ok)'; nx++;
               if(nx === W.length){ ok(c); if(!miss) right++; mark('🧩 ' + W.join(' '), W.join(' '), !miss); const n2 = () => { r++; setTimeout(draw, 500); }; q.audio ? play(q.audio, n2) : setTimeout(n2, 900); }
-            } else { miss = true; bad(c); g.querySelector('[data-fb]').textContent = T(q.tip || x.tip || {ar: 'مش دي. أي كلمة بعدها؟', en: 'Not this one. Which word comes next?'}); }
+            } else { miss = true; bad(c); g.querySelector('[data-fb]').textContent = T(q.tip || x.tip || {ar: 'ليست هذه. ما الكلمة التالية؟', en: 'Not this one. Which word comes next?'}); }
           });
         };
         draw();
@@ -204,7 +204,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
         g.innerHTML = '<div class="card">' + head(x) +
           (x.items || []).map((it, j) => '<div class="recItem' + (it.img || it.clock != null ? '' : ' noimg') + '">' + (it.img || it.clock != null ? '<div>' + (it.img ? '<img src="' + U(it.img) + '" alt="">' : '') + '<div style="text-align:center;margin-top:4px">' + clock(it.clock, 70) + '</div></div>' : '') + '<div>' +
             (it.say || it.label ? '<div style="font-weight:800;font-size:1.15rem;margin-bottom:6px">' + txt(it.say || it.label) + '</div>' : '') +
-            (it.hint ? '<div class="hint hide' + (isAr(T(it.hint)) ? '' : ' en') + '" data-h title="' + L('اضغط لو محتاج مساعدة', 'Tap if you need help') + '">' + T(it.hint) + '</div>' : '') +
+            (it.hint ? '<div class="hint hide' + (isAr(T(it.hint)) ? '' : ' en') + '" data-h title="' + L('اضغط إذا احتجت مساعدة', 'Tap if you need help') + '">' + T(it.hint) + '</div>' : '') +
             '<div class="row" style="justify-content:flex-start">' + (it.audio ? '<button class="play" data-ex="' + j + '">🔊 ' + L('مثال', 'Example') + '</button>' : '') + '<span data-r="' + j + '"></span></div></div></div>').join('') +
           (own ? '<h3 style="margin-top:14px">' + T(own.title || {ar: '👨‍👩‍👦 سؤالك أنت', en: '👨‍👩‍👦 Your own question'}) + '</h3>' + help(own.help) +
             '<div class="sopts">' + (own.qs || []).map((m, j) => '<button class="opt arx" data-m="' + j + '">' + (m.ar || m) + (E() && m.en ? '<small dir="ltr" style="display:block;font:600 .8rem var(--f-en);opacity:.8">' + m.en + '</small>' : '') + '</button>').join('') + '</div><div data-own style="margin-top:10px"></div>' : '') +
@@ -257,8 +257,8 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
             '<div class="stars">' + '⭐'.repeat(starsN) + '<span style="opacity:.25">' + '⭐'.repeat(3 - starsN) + '</span></div>' +
             (max ? '<div dir="ltr" style="font-weight:800">' + state.score + ' / ' + max + ' · ' + pct + '%</div>' : '') +
             '<ul>' + S.map((s2, j) => s2.t === 'reward' ? '' : '<li' + (state.done[j] ? '' : ' style="opacity:.55"') + '>' + (state.done[j] ? '✅ ' : '⬜ ') + T(s2.title || {ar: '', en: ''}) + '</li>').join('') + '</ul>' +
-            (!state.details.length ? '' : wrong.length ? '<div class="rv">📌 <b>' + L('راجع دول:', 'Review these:') + '</b> ' + wrong.map(d => d.q).join(' · ') + '</div>' : '<div class="rv">🌟 ' + L('ولا غلطة! ممتاز', 'No mistakes! Excellent') + '</div>') +
-            '<div style="margin-top:10px">' + (x.thanks ? T(x.thanks).replace('{n}', nm) : L('المعلم هيشوف شغلك وتسجيلاتك ويرد عليك 💚', 'Your teacher will see your work and recordings and reply 💚')) + '</div></div>';
+            (!state.details.length ? '' : wrong.length ? '<div class="rv">📌 <b>' + L('راجع هذه:', 'Review these:') + '</b> ' + wrong.map(d => d.q).join(' · ') + '</div>' : '<div class="rv">🌟 ' + L('ولا غلطة! ممتاز', 'No mistakes! Excellent') + '</div>') +
+            '<div style="margin-top:10px">' + (x.thanks ? T(x.thanks).replace('{n}', nm) : L('سيرى المعلم عملك وتسجيلاتك ويرد عليك 💚', 'Your teacher will see your work and recordings and reply 💚')) + '</div></div>';
         };
         const done = () => { if(state.done[i]) return; finish(i); if(window.TQFX) TQFX.win(); };
         if(kind === 'badge'){
@@ -271,7 +271,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
           requestAnimationFrame(tick); return;
         }
         const prize = kind === 'gift' ? (pct >= 60 ? 'gem_stone_3d.png' : 'sparkles_3d.png') : (pct >= 60 ? 'trophy_3d.png' : 'star_3d.png');
-        g.innerHTML = '<div class="card">' + head(Object.assign({title: kind === 'gift' ? {ar: '🎁 هديتك مستنياكي!', en: '🎁 Your gift is waiting!'} : {ar: '🧰 افتح الكنز!', en: '🧰 Open the treasure!'}}, x)) +
+        g.innerHTML = '<div class="card">' + head(Object.assign({title: kind === 'gift' ? {ar: '🎁 هديتكِ في انتظاركِ!', en: '🎁 Your gift is waiting!'} : {ar: '🧰 افتح الكنز!', en: '🧰 Open the treasure!'}}, x)) +
           '<div class="rw"><div class="help">' + L('اضغط ' + (kind === 'gift' ? 'على الهدية' : 'على الصندوق') + ' ٣ مرات 👆', 'Tap the ' + (kind === 'gift' ? 'gift' : 'chest') + ' 3 times 👆') + '</div>' +
           '<div class="box3" data-box><img class="prize" src="' + F + prize + '" alt=""><div class="bs" style="background:linear-gradient(' + C1[0] + ',' + C1[1] + ')"></div><div class="rb" style="background:' + C1[2] + '"></div>' +
           '<div class="ld" style="background:linear-gradient(' + C1[0] + ',' + C1[1] + ')"></div>' + (kind === 'gift' ? '<div class="lk" style="background:' + C1[2] + ';box-shadow:none;border-radius:50%">🎀</div>' : '<div class="lk">🔒</div>') + '</div>' +

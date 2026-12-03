@@ -799,7 +799,7 @@ W.TQKIT={add,L,IMG,pic,fx,win,go,toast,hear,ayah,
   let on = false; const cache = new Map(); let aud = null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   function set(v){ on = v; btn.classList.toggle('on', on); document.body.classList.toggle('dict', on);
-    if(on){ box.hidden = false; box.innerHTML = '<button class="dx" data-x>✕</button><div class="dh">📖 Dictionary is ON</div>Tap any English word to hear it and see its meaning.<div class="da">اضغط على أي كلمة إنجليزي: تسمع نطقها وتعرف معناها. دوس 📖 تاني عشان تقفل.</div>'; }
+    if(on){ box.hidden = false; box.innerHTML = '<button class="dx" data-x>✕</button><div class="dh">📖 Dictionary is ON</div>Tap any English word to hear it and see its meaning.<div class="da">اضغط على أي كلمة إنجليزية: تسمع نطقها وتعرف معناها. اضغط 📖 مرة أخرى للإغلاق.</div>'; }
     else{ box.hidden = true; } }
   btn.onclick = () => set(!on);
   addEventListener('keydown', e => { if(/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key === 'm' || e.key === 'M') set(!on); if(e.key === 'Escape' && on) set(false); });

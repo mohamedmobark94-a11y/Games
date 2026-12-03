@@ -34,8 +34,8 @@
     image(blob, label){ if(blob) send({kind: 'rec', blob, type: (blob.type || 'image/png').split(';')[0], label: String(label || '').slice(0, 120)}); },
     recording(blob, label){ if(blob) send({kind: 'rec', blob, type: (blob.type || 'audio/webm').split(';')[0], label: String(label || '').slice(0, 120)}); },
     recordButton(el, label){
-      const T = {rec: ['🎙️ سجّل صوتك', '🎙️ Record your voice'], stop: ['⏹ إيقاف', '⏹ Stop'], again: ['🔁 سجّل تاني', '🔁 Record again'],
-        nomic: ['المتصفح ما سمحش بالميكروفون. اسمح بالميكروفون وجرّب تاني.', 'The browser did not allow the microphone. Please allow it and try again.']};
+      const T = {rec: ['🎙️ سجّل صوتك', '🎙️ Record your voice'], stop: ['⏹ إيقاف', '⏹ Stop'], again: ['🔁 سجّل مرة أخرى', '🔁 Record again'],
+        nomic: ['المتصفح لم يسمح باستخدام الميكروفون. اسمح به وحاول مرة أخرى.', 'The browser did not allow the microphone. Please allow it and try again.']};
       const L = k => T[k][lang === 'en' ? 1 : 0];
       const b = document.createElement('button'), au = document.createElement('audio');
       b.type = 'button'; b.className = 'tqhw-rec'; au.controls = true; au.hidden = true;
