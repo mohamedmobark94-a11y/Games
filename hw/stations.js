@@ -57,6 +57,10 @@
 .recItem{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-top:10px}
 .recItem.noimg{grid-template-columns:1fr}
 .recItem img{width:100%;border-radius:10px}
+.arpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,20,30,.35);backdrop-filter:blur(2px);animation:apIn .25s ease-out}
+.arpop b{font-family:var(--f-ar);font-size:min(34vw,200px);line-height:1.3;padding:.1em .45em;border-radius:36px;background:#fff;color:#0F6B4F;border:6px solid #F3C969;box-shadow:0 18px 50px rgba(0,0,0,.3);direction:rtl}
+.arpop.out{opacity:0;transition:opacity .35s}
+@keyframes apIn{from{opacity:0;transform:scale(.6)}}
 .hint{font-weight:700;font-size:1.3rem;line-height:1.5;direction:rtl;opacity:.9}
 .hint.hide{filter:blur(6px);cursor:pointer}
 .hint.en{direction:ltr;font-family:var(--f-en);font-size:1.05rem}
@@ -83,6 +87,11 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
     let audio = null;
     const play = (keys, done) => { keys = [].concat(keys || []).filter(Boolean); if(audio) audio.pause(); const go = i => { if(i >= keys.length){ if(done) done(); return; } audio = new Audio(U(keys[i])); audio.onended = () => setTimeout(() => go(i + 1), 350); audio.onerror = () => go(i + 1); audio.play().catch(() => { if(done && i === keys.length - 1) setTimeout(done, 1200); }); }; go(0); };
     const ok = el => { if(window.TQFX) TQFX.ok(el); }, bad = el => { if(window.TQFX) TQFX.bad(el); };
+    /* 🔍 big pop-up of a short Arabic answer (a letter or a word) so young readers see it clearly */
+    const popAr = t => { t = String(t || '').replace(/<[^>]+>/g, '').trim();
+      if(!/[ء-ي]/.test(t) || /[A-Za-z]/.test(t) || t.replace(/[\sً-ْٰ]/g, '').length > 10) return false;
+      const d = document.createElement('div'); d.className = 'arpop'; d.innerHTML = '<b>' + t + '</b>'; document.body.appendChild(d);
+      d.onclick = () => d.remove(); setTimeout(() => d.classList.add('out'), 1300); setTimeout(() => d.remove(), 1700); return true; };
     const clock = (h, size) => { if(h == null || h === '') return ''; const a = (h % 12) * 30 * Math.PI / 180, s = size || 90;
       return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#2EC4B6" stroke-width="6"/>' +
         Array.from({length: 12}, (_, i) => { const b = (i + 1) * 30 * Math.PI / 180; return '<circle cx="' + (50 + Math.sin(b) * 37) + '" cy="' + (50 - Math.cos(b) * 37) + '" r="2.4" fill="#0F3148"/>'; }).join('') +
@@ -171,9 +180,9 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
           g.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
             if(done) return;
             if(+b.dataset.j === q.a){ done = true; b.classList.add('right'); ok(b); if(!miss) right++;
-              const o = q.opts[q.a]; mark('👆 ' + T(q.q || ''), o && o.img ? (o.w || '') : T(o), !miss);
+              const o = q.opts[q.a]; const popped = !(o && o.img) && popAr(T(o)); mark('👆 ' + T(q.q || ''), o && o.img ? (o.w || '') : T(o), !miss);
               const fb = g.querySelector('[data-fb]'); if(q.why) fb.innerHTML = T(q.why);
-              const nx = () => { r++; setTimeout(draw, q.why ? 1200 : 400); }; q.after ? play(q.after, nx) : setTimeout(nx, 700);
+              const nx = () => { r++; setTimeout(draw, q.why ? 1200 : 400); }; q.after ? play(q.after, nx) : setTimeout(nx, popped ? 1500 : 700);
             } else { miss = true; b.classList.add('wrong'); bad(b); g.querySelector('[data-fb]').innerHTML = T(q.tip || x.tip || {ar: 'حاول مرة أخرى 💪', en: 'Try again 💪'}); }
           });
         };
@@ -193,7 +202,7 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
           g.querySelectorAll('[data-j]').forEach(c => c.onclick = () => {
             const j = +c.dataset.j;
             if(W[j] === W[nx]){ g.querySelector('[data-line]').appendChild(c); c.onclick = null; c.style.borderColor = 'var(--ok)'; nx++;
-              if(nx === W.length){ ok(c); if(!miss) right++; mark('🧩 ' + W.join(' '), W.join(' '), !miss); const n2 = () => { r++; setTimeout(draw, 500); }; q.audio ? play(q.audio, n2) : setTimeout(n2, 900); }
+              if(nx === W.length){ ok(c); if(!miss) right++; popAr(W.join(W.every(w => w.replace(/[\u064B-\u0652\u0670]/g, '').length <= 2) ? '' : ' ')); mark('🧩 ' + W.join(' '), W.join(' '), !miss); const n2 = () => { r++; setTimeout(draw, 500); }; q.audio ? play(q.audio, n2) : setTimeout(n2, 900); }
             } else { miss = true; bad(c); g.querySelector('[data-fb]').textContent = T(q.tip || x.tip || {ar: 'ليست هذه. ما الكلمة التالية؟', en: 'Not this one. Which word comes next?'}); }
           });
         };

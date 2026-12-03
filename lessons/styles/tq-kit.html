@@ -524,7 +524,7 @@ W.text=o=>add(o,()=>`${o.big?`<div class="big q" style="text-align:center;font-s
 
 W.cards=o=>add(o,()=>{const n=o.items.length,c=o.cols||(n<=4?n:n<=6?3:4);return `<div class="cgrid" style="grid-template-columns:repeat(${c},1fr)">${o.items.map((x,i)=>`<button class="ccard" data-i="${i}">
  ${x.img?pic(x.img,'sq'):x.e?`<div class="ce">${x.e}</div>`:''}${x.w?`<div class="cw q">${x.w}</div>`:''}${x.t?`<div class="ct">${L(x.t)}</div>`:''}${x.m?`<div class="cm">${L(x.m)}</div><span class="tap">👆</span>`:''}</button>`).join('')}</div>${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`},
- el=>{const seen=new Set();$$('.ccard',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i];b.classList.add('open');if(x.ay||x.src)hear(x.ay||x.src);if(!seen.has(i)){seen.add(i);fx.tap();anim(b,'bounce')}if(seen.size===o.items.length)win(el)})});
+ el=>{const seen=new Set();$$('.ccard',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i];b.classList.add('open');const zt=ZT(x.w||L1(x.t||''));if(o.zoom!==false&&zt)zoom(zt,zt);if(x.ay||x.src)hear(x.ay||x.src);if(!seen.has(i)){seen.add(i);fx.tap();anim(b,'bounce')}if(seen.size===o.items.length)win(el)})});
 
 W.orderSteps=o=>add(o,()=>`<div class="chip" style="align-self:center">${L(o.sub||UI.tapOrder)}</div><div class="ord"><div class="oslots">${o.items.map((_,i)=>`<div class="oslot"><b>${AN(i+1)}</b><span></span></div>`).join('')}</div><div class="opool"></div></div>`,
  el=>{let pos=0;const sl=$$('.oslot',el),pool=$('.opool',el);pool.innerHTML=shuffle(o.items.map((t,i)=>[t,i])).map(([t,i])=>`<button class="tile ${qc(t)}" data-i="${i}">${L(t)}</button>`).join('');
@@ -547,6 +547,8 @@ function zoom(a,w,btns){const z=ZM();if(!z)return;const zs=$('[data-zs]',z),zw=$
  const parts=SYL(a&&a.indexOf(' ')<0?a:String(a||'').replace(/\s+/g,''));zs.innerHTML=parts.map(x=>'<b>'+x+'</b>').join('');zw.innerHTML='';zb.innerHTML='';
  (btns||[]).forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.c||'');e.style.fontSize='34px';e.style.minHeight='72px';e.style.padding='0 40px';e.textContent=b.t;e.onclick=ev=>{ev.stopPropagation();b.f()};zb.appendChild(e)});
  z.classList.add('on');let k=0;const bs=$$('b',zs);z._t=setInterval(()=>{if(k<bs.length){bs.forEach(x=>x.classList.remove('lit'));bs[k++].classList.add('lit');snd('tick')}else{clearInterval(z._t);bs.forEach(x=>x.classList.remove('lit'));if(w)zw.innerHTML=w}},700)}
+/* short Arabic text (a letter or a word) → worth a big zoom popup; '' otherwise */
+const ZT=h=>{const t=String(h||'').replace(/<[^>]+>/g,'').trim();return /[\u0621-\u064A]/.test(t)&&!/[A-Za-z]/.test(t)&&t.replace(/[\s\u064B-\u0652\u0670]/g,'').length<=8?t:''};
 function unzoom(){const z=ZM();if(z){clearInterval(z._t);z.classList.remove('on')}}
 document.addEventListener('click',e=>{const z=ZM();if(!z||!z.classList.contains('on'))return;if(e.target===z||e.target.closest('[data-zx]'))unzoom()});
 document.addEventListener('tqkit:slide',unzoom);
@@ -624,7 +626,7 @@ W.listenPick=o=>add(o,()=>`<div class="hq" data-q style="text-align:center"></di
   const round=()=>{p.innerHTML=R.map((_,k)=>`<i class="${k<r?'d':''}"></i>`).join('');if(r>=R.length){q.innerHTML=T('score',{r:right,n:R.length});oo.innerHTML='';$('[data-pl]',el).hidden=true;if(right>=Math.ceil(R.length*.7))win(el);return}
    lock=false;const x=R[r];q.innerHTML=L(x.q||o.ask||{ar:'استمع جيدًا… ماذا سمعت؟',en:'Listen carefully… what did you hear?'});
    oo.innerHTML=shuffle(x.opts.map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt ${qc(t)}" data-i="${i}" style="${hasAr(L1(t))?'font-size:40px':''}">${L(t)}</button>`).join('');
-   $$('.opt',oo).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=+b.dataset.i===x.a;if(ok){right++;b.classList.add('right');fx.ok(b)}else{b.classList.add('wrong');fx.bad(b);$(`[data-i="${x.a}"]`,oo).classList.add('right')}setTimeout(()=>{r++;round()},1500)})};
+   $$('.opt',oo).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=+b.dataset.i===x.a;if(ok){right++;b.classList.add('right');fx.ok(b);const zt=ZT(L1(x.opts[x.a]));if(o.zoom!==false&&zt)zoom(zt,zt)}else{b.classList.add('wrong');fx.bad(b);$(`[data-i="${x.a}"]`,oo).classList.add('right')}setTimeout(()=>{unzoom();r++;round()},ok?2400:1500)})};
   $('[data-pl]',el).onclick=()=>{const x=R[r];x&&hear(x.ay||x.src)};round()},{center:true});
 
 W.timerChallenge=o=>add(o,()=>`<div class="row" style="gap:40px"><div class="tmr"><svg width="150" height="150"><circle cx="75" cy="75" r="66" fill="none" stroke="var(--line)" stroke-width="12"/><circle data-ring cx="75" cy="75" r="66" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/></svg><b data-t>${AN(o.secs||60)}</b></div><div class="tscore" data-sc>★ ${AN(0)}</div></div>
