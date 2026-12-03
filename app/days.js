@@ -412,11 +412,29 @@
     const st = document.createElement('style');
     st.textContent = '#tdList>.td-chips-h{display:none}#tdList{margin-top:12px}' +
       '#tqTools{margin-top:12px;font-weight:800;color:#0e4d3c;font-size:15px}#tqTools[hidden]{display:none}' +
-      '.td-chip.on{box-shadow:0 0 0 2px #c9a227}';
+      '.td-chip.on{box-shadow:0 0 0 2px #c9a227}' +
+      /* only the last tapped student is lit; the others go grey, and only his tools show below */
+      '#tdChips.has-cur .td-chip:not(.cur){opacity:.45;filter:grayscale(.7);box-shadow:none}' +
+      '#tdChips .td-chip.cur{opacity:1;filter:none;box-shadow:0 0 0 3px #c9a227,0 4px 12px rgba(0,0,0,.18);transform:scale(1.06)}' +
+      '#tdList.has-cur .td-row:not(.cur){display:none}';
     document.head.appendChild(st);
     const hd = document.createElement('div'); hd.id = 'tqTools'; hd.textContent = '🧰 أدوات الطالب المختار';
     after.after(hd); hd.after(L);
+    const nameOf = el => ((el && el.firstChild && el.firstChild.textContent) || (el && el.textContent) || '').replace(/^[+✓\s]+/, '').replace(/\d\d:\d\d.*$/, '').trim();
+    const same = (a, b) => { if(!a || !b) return false; const r = window.__tqSame ? window.__tqSame(a, b) : null; return r === true || (r === null && a === b); };
+    let cur = ''; try{ cur = localStorage.getItem('tqCurChip') || ''; }catch(_){}
+    const paint = () => {
+      const chips = [...document.querySelectorAll('#tdChips .td-chip')], box = document.getElementById('tdChips');
+      const hit = cur && chips.find(c => same(nameOf(c), cur));
+      chips.forEach(c => c.classList.toggle('cur', c === hit));
+      if(box) box.classList.toggle('has-cur', !!hit);
+      const rows = [...L.querySelectorAll('.td-row')], rhit = hit && rows.filter(r => same(nameOf(r.querySelector('.td-nm')), cur));
+      rows.forEach(r => r.classList.toggle('cur', !!rhit && rhit.includes(r)));
+      L.classList.toggle('has-cur', !!(rhit && rhit.length));
+    };
+    const setCur = n => { cur = n; try{ localStorage.setItem('tqCurChip', n); }catch(_){} paint(); };
     const fix = () => {
+      paint();
       hd.hidden = !L.querySelector('.td-row');
       const h = document.querySelector('#tdChips .td-chips-h');
       if(h && !/تقريره/.test(h.textContent)) h.textContent = '١. اختار الطالب ← يفتح تقريره في الفورم (الحصة الجاية +1)';
@@ -471,14 +489,16 @@
     /* on the window, in the capture phase: before the generator's own click handler turns the chip on/off */
     window.addEventListener('click', e => {
       const c = e.target.closest && e.target.closest('#tdChips .td-chip'); if(!c) return;
-      const i = c.dataset.ch, name = (c.firstChild && c.firstChild.textContent || c.textContent).replace(/^[+✓\s]+/, '').replace(/\d\d:\d\d.*$/, '').trim();
+      const i = c.dataset.ch, name = nameOf(c);
+      setCur(name);
       if(c.classList.contains('on')){
         /* already picked (the generator also auto-picks students who need work): if the form shows someone else,
            this tap opens HIS report and keeps him picked; a tap on the student already in the form un-picks him */
         const cur = (($i('student') || {}).value || '').trim();
         const same = cur && window.__tqSame ? window.__tqSame(cur, name) : null;
-        if(same === true || (same === null && cur === name)) return;
+        /* one lit student at a time: a tap on the one already in the form just keeps him lit (no un-pick) */
         e.preventDefault(); e.stopImmediatePropagation();
+        if(same === true || (same === null && cur === name)) return;
         open(i, name, 0); return;
       }
       setTimeout(() => open(i, name, 0), 120);
