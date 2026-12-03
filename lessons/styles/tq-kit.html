@@ -354,6 +354,7 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
    trueFalse({qs:[{t, v:true|false, why}]})
    pairRead({pairs:[['بَ','بَا'],…], cols, sub})                        read pairs; 🎯 teacher marks ✓/✗
    quiz({qs:[{q, opts:[…], a:index, why, ay:[s,a]}]})                    options are shuffled
+   quiz({explain:true, qs:[{q, opts, a, why (right), no:{i: why wrong}}]}) — explain waits for Next
    matchPairs({pairs:[[left, right],…]})
    countBeats({items:[{t, n, l}], ms})                                   beads light one per beat
    discuss({q, hints:[…], a})                                           older students: think, hints, answer
@@ -567,7 +568,10 @@ W.quiz=o=>add(o,()=>`<div class="cq" data-q></div><div class="row" data-sp></div
    lock=false;const x=Q[r];q.innerHTML=L(x.q);sp.innerHTML=x.ay?`<button class="btn sm ghost" data-pl>${L(UI.listen)}</button>`:'';if(x.ay)$('[data-pl]',el).onclick=()=>hear(x.ay);
    oo.innerHTML=shuffle(x.opts.map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt ${qc(t)}" data-i="${i}">${L(t)}</button>`).join('');
    $$('.opt',oo).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=+b.dataset.i===x.a;if(ok){right++;b.classList.add('right');fx.ok(b)}else{b.classList.add('wrong');fx.bad(b);const c=$(`[data-i="${x.a}"]`,oo);c&&c.classList.add('right')}
-    fb.className='fb '+(ok?'ok':'no');fb.innerHTML=x.why?L(x.why):'';setTimeout(()=>{r++;round()},x.why?2400:1300)})};round()},{center:true});
+    fb.className='fb '+(ok?'ok':'no');const msg=ok?x.why:((x.no&&x.no[b.dataset.i])||x.why);fb.innerHTML=msg?L(msg):'';
+    /* o.explain: the reason (why right / why wrong) stays until "Next" is tapped */
+    if(o.explain&&msg){fb.innerHTML+=`<div style="margin-top:8px"><button class="btn sm" data-nx>${L({ar:'التالي ⬅',en:'Next ➜'})}</button></div>`;$('[data-nx]',fb).onclick=()=>{r++;round()}}
+    else setTimeout(()=>{r++;round()},x.why?2400:1300)})};round()},{center:true});
 
 W.matchPairs=o=>add(o,()=>`<div class="chip" style="align-self:center">${L(o.sub||UI.tapPair)}</div><div class="mp"><div class="mpc" data-l></div><div class="mpc" data-r></div></div><div class="pbar" data-p></div>`,
  el=>{const P=o.pairs,l=$('[data-l]',el),r=$('[data-r]',el),p=$('[data-p]',el);let sel=null,done=0;

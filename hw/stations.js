@@ -14,7 +14,7 @@
    - build  : {rounds:[{img?, clock?, words:['مَتَى','تَذْهَبُ',…], audio:['…']?, help?}]}   words in the right order; shown shuffled
    - record : {items:[{img?, clock?, label:'…', hint:'answer, hidden until tapped', audio:['example.mp3']?}],
                own:{title, help, qs:[{ar:'مَتَى تَنَامُ؟', en:'When do you sleep?'}], answerHelp}?}   (not scored)
-   - reward : {n:15}
+   - reward : {kind?:'chest'|'gift'|'badge', thanks?} — chest for boys, gift for girls, badge for teens/adults (by theme)
    - qfill / qwrite : Qur'an «أكمل الآية» / «اكتب الآية» — see hw/quran.js
    Score = every listen/pick/build round (right on the first try). */
 (function(){
@@ -223,23 +223,64 @@ body{--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}`;
         });
         bindNext();
       },
+      /* reward — fits the student (theme): boys open a treasure chest, girls a gift box, teens/adults get an achievement badge.
+         Then a certificate: name, stars, every station ✓, and up to 4 things to review (from the wrong answers). x.kind = 'chest'|'gift'|'badge' to force one. */
       reward(x, i){
-        const N = x.n || 15;
-        g.innerHTML = '<div class="card">' + head(Object.assign({title: {ar: 'المكافأة: امسك ' + N + ' نجمة!', en: 'Reward: catch ' + N + ' stars!'}}, x)) + '<div class="sky" data-sky></div><div class="fb" data-fb></div></div>';
-        const sky = g.querySelector('[data-sky]'); let got = 0, t;
-        const my = state.gen; const spawn = () => {
-          if(my !== state.gen){ clearInterval(t); return; }
-          if(got >= N) return;
-          const s = document.createElement('div'); s.className = 'star'; s.textContent = (x.items && Math.random() < .25) ? x.items[Math.random() * x.items.length | 0] : '⭐';
-          s.style.left = (5 + Math.random() * 85) + '%'; s.style.top = (5 + Math.random() * 75) + '%';
-          s.onclick = () => { got++; s.style.transform = 'scale(1.8)'; ok(s); setTimeout(() => s.remove(), 150); g.querySelector('[data-fb]').textContent = '⭐ ' + got + ' / ' + N;
-            if(got >= N){ clearInterval(t); sky.innerHTML = ''; finish(i); if(window.TQFX) TQFX.win();
-              const nm = TQHW.name;
-              g.querySelector('.card').insertAdjacentHTML('beforeend', '<div class="end" style="margin-top:10px">🏆 ' + (x.thanks ? T(x.thanks).replace('{n}', nm || '') : L('شكرًا ' + (nm || 'يا بطل') + '! المعلم هيسمع تسجيلاتك ويرد عليك. 🌟', 'Thank you' + (nm ? ', ' + nm : '') + '! Your teacher will listen to your recordings and reply. 🌟')) +
-                (max ? '<div style="margin-top:6px"><b dir="ltr">⭐ ' + state.score + ' / ' + max + '</b></div>' : '') + '</div>'); } };
-          sky.appendChild(s); setTimeout(() => s.remove(), 1700);
+        const th = String(H.theme || 'boy'), kind = x.kind || (/girl/.test(th) ? 'gift' : /teen|adult/.test(th) ? 'badge' : 'chest');
+        const F = 'https://mohamedmobark94-a11y.github.io/Games/assets/img/fluent/', nm = TQHW.name || '';
+        const pct = max ? Math.round(state.score * 100 / max) : 100;
+        const C1 = kind === 'gift' ? ['#FF7BB5', '#C2185B', '#FFD6E8'] : ['#C98A3D', '#7A4A1C', '#F5B942'];
+        if(!document.getElementById('tqRwCss')){ const st2 = document.createElement('style'); st2.id = 'tqRwCss'; st2.textContent =
+          '.rw{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 4px}' +
+          '.box3{position:relative;margin-top:110px;width:min(240px,62vw);height:min(190px,48vw);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
+          '.box3 .bs{position:absolute;left:4%;right:4%;bottom:0;height:62%;border-radius:12px 12px 16px 16px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.35)}' +
+          '.box3 .ld{position:absolute;left:0;right:0;top:8%;height:34%;border-radius:18px 18px 8px 8px;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.6,.5,1);box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}' +
+          '.box3 .rb{position:absolute;left:50%;width:16%;transform:translateX(-50%);top:8%;bottom:0;border-radius:4px}' +
+          '.box3 .lk{position:absolute;left:50%;top:36%;width:22%;height:22%;transform:translateX(-50%);border-radius:8px;background:#FFD54A;box-shadow:inset 0 -4px 0 #C99A00;display:grid;place-items:center;font-size:1.3rem}' +
+          '.box3.shake{animation:rwShake .45s}.box3.open .ld{transform:rotate(-28deg) translate(-8%,-38%)}' +
+          '.box3 .prize{position:absolute;left:50%;top:30%;width:62%;transform:translate(-50%,0) scale(.2);opacity:0;transition:all .8s cubic-bezier(.3,1.6,.5,1) .25s;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}' +
+          '.box3.open .prize{transform:translate(-50%,-92%) scale(1);opacity:1}' +
+          '@keyframes rwShake{20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}' +
+          '.taps{display:flex;gap:8px}.taps i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}.taps i.on{background:var(--gold)}' +
+          '.cert{width:100%;max-width:560px;border-radius:20px;padding:18px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:2px solid var(--gold);text-align:center;animation:rwIn .6s both}' +
+          '.cert h3{margin:4px 0;font-size:1.45rem}.cert .nm{font-size:1.9rem;font-weight:900;color:var(--gold)}' +
+          '.cert .stars{font-size:1.7rem;letter-spacing:4px;margin:6px 0}.cert ul{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;text-align:start}' +
+          '.cert li{background:rgba(255,255,255,.07);border-radius:10px;padding:6px 10px;font-size:.92rem}.cert .rv{background:rgba(245,185,66,.12);border-radius:12px;padding:8px 12px;margin-top:8px;text-align:start;font-size:.95rem}' +
+          '.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative}.ring img{width:84px;height:84px}.ring b{position:absolute;bottom:-6px;background:var(--gold);color:#1b1b1b;border-radius:999px;padding:2px 12px;font-weight:900}' +
+          '@keyframes rwIn{from{opacity:0;transform:translateY(20px) scale(.96)}}';
+          document.head.appendChild(st2); }
+        const starsN = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+        const cert = () => {
+          const wrong = state.details.filter(d => !d.ok).slice(-4);
+          return '<div class="cert"><div style="font-size:.95rem;opacity:.85">' + L('شهادة إنجاز', 'Certificate of achievement') + '</div>' +
+            '<div class="nm">' + (nm || L('يا بطل', 'Champion')) + '</div><h3>' + T(H.title) + '</h3>' +
+            '<div class="stars">' + '⭐'.repeat(starsN) + '<span style="opacity:.25">' + '⭐'.repeat(3 - starsN) + '</span></div>' +
+            (max ? '<div dir="ltr" style="font-weight:800">' + state.score + ' / ' + max + ' · ' + pct + '%</div>' : '') +
+            '<ul>' + S.map((s2, j) => s2.t === 'reward' ? '' : '<li' + (state.done[j] ? '' : ' style="opacity:.55"') + '>' + (state.done[j] ? '✅ ' : '⬜ ') + T(s2.title || {ar: '', en: ''}) + '</li>').join('') + '</ul>' +
+            (!state.details.length ? '' : wrong.length ? '<div class="rv">📌 <b>' + L('راجع دول:', 'Review these:') + '</b> ' + wrong.map(d => d.q).join(' · ') + '</div>' : '<div class="rv">🌟 ' + L('ولا غلطة! ممتاز', 'No mistakes! Excellent') + '</div>') +
+            '<div style="margin-top:10px">' + (x.thanks ? T(x.thanks).replace('{n}', nm) : L('المعلم هيشوف شغلك وتسجيلاتك ويرد عليك 💚', 'Your teacher will see your work and recordings and reply 💚')) + '</div></div>';
         };
-        t = setInterval(spawn, 550); spawn();
+        const done = () => { if(state.done[i]) return; finish(i); if(window.TQFX) TQFX.win(); };
+        if(kind === 'badge'){
+          const medal = pct >= 100 ? 'hundred_points_3d.png' : pct >= 60 ? 'trophy_3d.png' : 'glowing_star_3d.png';
+          g.innerHTML = '<div class="card">' + head(Object.assign({title: {ar: '🏅 إنجازك', en: '🏅 Your achievement'}}, x)) + '<div class="rw">' +
+            '<div class="ring" data-ring style="background:conic-gradient(var(--gold) 0deg,rgba(255,255,255,.12) 0deg)"><div style="width:122px;height:122px;border-radius:50%;background:var(--card,#13263a);display:grid;place-items:center"><img src="' + F + medal + '" alt=""></div><b dir="ltr" data-pc>0%</b></div>' +
+            cert() + '</div></div>';
+          const ring = g.querySelector('[data-ring]'), pc = g.querySelector('[data-pc]'); let k = 0;
+          const tick = () => { k = Math.min(pct, k + 2); ring.style.background = 'conic-gradient(var(--gold) ' + (k * 3.6) + 'deg,rgba(255,255,255,.12) 0deg)'; pc.textContent = k + '%'; if(k < pct) requestAnimationFrame(tick); else done(); };
+          requestAnimationFrame(tick); return;
+        }
+        const prize = kind === 'gift' ? (pct >= 60 ? 'gem_stone_3d.png' : 'sparkles_3d.png') : (pct >= 60 ? 'trophy_3d.png' : 'star_3d.png');
+        g.innerHTML = '<div class="card">' + head(Object.assign({title: kind === 'gift' ? {ar: '🎁 هديتك مستنياكي!', en: '🎁 Your gift is waiting!'} : {ar: '🧰 افتح الكنز!', en: '🧰 Open the treasure!'}}, x)) +
+          '<div class="rw"><div class="help">' + L('اضغط ' + (kind === 'gift' ? 'على الهدية' : 'على الصندوق') + ' ٣ مرات 👆', 'Tap the ' + (kind === 'gift' ? 'gift' : 'chest') + ' 3 times 👆') + '</div>' +
+          '<div class="box3" data-box><img class="prize" src="' + F + prize + '" alt=""><div class="bs" style="background:linear-gradient(' + C1[0] + ',' + C1[1] + ')"></div><div class="rb" style="background:' + C1[2] + '"></div>' +
+          '<div class="ld" style="background:linear-gradient(' + C1[0] + ',' + C1[1] + ')"></div>' + (kind === 'gift' ? '<div class="lk" style="background:' + C1[2] + ';box-shadow:none;border-radius:50%">🎀</div>' : '<div class="lk">🔒</div>') + '</div>' +
+          '<div class="taps"><i></i><i></i><i></i></div><div data-cert></div></div></div>';
+        const box = g.querySelector('[data-box]'), dots = g.querySelectorAll('.taps i'); let taps = 0;
+        box.onclick = () => { if(taps >= 3) return; taps++; dots[taps - 1].classList.add('on');
+          box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); if(window.TQFX && TQFX.tap) TQFX.tap();
+          if(taps >= 3){ setTimeout(() => { box.classList.add('open'); const lk = box.querySelector('.lk'); if(lk) lk.style.opacity = 0; ok(box); done();
+            setTimeout(() => { const c = g.querySelector('[data-cert]'); if(c) c.innerHTML = cert(); }, 900); }, 350); } };
       }
     };
     /* Qur'an stations (qfill · qwrite) from hw/quran.js */
