@@ -187,6 +187,15 @@
         || rows.find(x => call('sameStudent', x.data.student, name))
         || rows.find(x => st && [st.name_en, st.name_ar].some(n => n && fold(n) === fold(x.data.student))) || null;
     }
+    /* no lesson on that day: the student's last lesson before it (the newest one up to that day) */
+    async function findLast(name, st, day){
+      const r = await sb.from('docs').select('id,data').eq('collection', 'lessons').lte('id', day + '-\uffff').order('id', {ascending: false}).limit(120);
+      const rows = (r.data || []).filter(x => x.data && /^\d{4}-\d\d-\d\d-/.test(x.id));
+      const keys = [call('studentIdOf', name)].concat(st ? [st.slug].concat(st.keys || []) : []).filter(Boolean);
+      const key = x => x.id.slice(11).replace(/-\d+$/, '');
+      return rows.find(x => keys.indexOf(key(x)) >= 0 || call('sameStudent', x.data.student, name)
+        || (st && [st.name_en, st.name_ar].some(n => n && fold(n) === fold(x.data.student)))) || null;
+    }
     /* the lesson's points in the report's language only (an Arabic report never gets English lines, and back) */
     function contentOf(L){
       const ar = (call('effectiveLang') || 'en') === 'ar';
@@ -267,10 +276,12 @@
       try{
         await ready;
         if(!students){ const r = await sb.from('students').select('id,slug,keys,name_ar,name_en,portal_token'); students = r.data || []; }
-        const st = findStudent(name), row = await findLesson(name, st, day);
+        const st = findStudent(name); let row = await findLesson(name, st, day), last = false;
+        if(!row){ row = await findLast(name, st, day); last = !!row; }
         if(k !== String($g('student').value || '').trim() + '|' + reportDay()){ lastKey = ''; return; }   // changed meanwhile: look again
         if(!row){ say('<span style="color:#8a978f">مفيش درس متسجّل لـ' + esc(name) + ' يوم ' + esc(day) + ' — التقرير ماتغيّرش.</span>', false); return; }
-        current = {id: row.id, day, lesson: row.data, st};
+        current = {id: row.id, day: last ? row.id.slice(0, 10) : day, lesson: row.data, st};
+        if(last){ say('📚 مفيش درس يوم ' + esc(day) + ' — آخر درس لـ' + esc(name) + ': <b>' + esc(row.data.title || row.id) + '</b> (' + esc(row.id.slice(0, 10)) + ')<br><span style="color:#8a978f">اضغط «⬇ املأ من الدرس» لو عايز تحطه في التقرير.</span>' + linksOf(row.data, st), true); return; }
         /* no auto fill: the last report stays on screen (where the student stopped, Quran review…) until the teacher asks */
         say('📚 فيه درس جاهز ' + esc(day) + ': <b>' + esc(row.data.title || row.id) + '</b><br><span style="color:#8a978f">التقرير اللي قدامك هو القديم — اضغط «⬇ املأ من الدرس» لما تحب تحط ملخص الدرس الجديد والواجب ولينك صفحة الطالب.</span>' + linksOf(row.data, st), true);
       }catch(e){ console.warn('lessonFill', e); }

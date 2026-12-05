@@ -82,14 +82,14 @@
 .tk-float.dock-bottom #tkTitle{flex:none}
 .tk-tabs button{background:#fff!important;color:#0e4d3c!important;font:800 15px 'Cairo',sans-serif!important;padding:6px 14px!important;border-radius:999px!important;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .tk-tabs button.on{background:#0e4d3c!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
-.tk-float.dock-bottom .tk{display:none;position:fixed;left:calc((var(--dock-l,0px) + 100vw - var(--dock-r,0px)) / 2);transform:translateX(-50%);bottom:calc(var(--dock-b,70px) + 14px);width:min(430px,92vw);max-height:calc(100vh - var(--dock-b,70px) - 40px);overflow:auto;
-  background:#f5f3ec;border:3px solid #c99a3f;border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.35);padding:12px;zoom:1.25;animation:tkPop .28s cubic-bezier(.3,1.4,.5,1)}
+.tk-float.dock-bottom .tk{display:none;position:fixed;right:calc(var(--dock-r,0px) + 10px);left:auto;bottom:calc(var(--dock-b,58px) + 8px);width:min(290px,80vw);max-height:min(360px,calc(100vh - var(--dock-b,58px) - 30px));overflow:auto;
+  background:#f5f3ec;border:2px solid #c99a3f;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.28);padding:6px;zoom:.85;animation:tkPop .22s ease-out}/*tk-small*/
 .tk-float.dock-bottom.popon .tk{display:flex}
 .tk-float.dock-bottom .tk-c{display:none}
 .tk-float.dock-bottom .tk-c.pop{display:block}
 .tk-float.dock-bottom .tk-c.pop .tk-b{display:block!important}
 .tk-float.dock-bottom .tk-c.pop .tk-fold{font-size:0}.tk-float.dock-bottom .tk-c.pop .tk-fold::before{content:'✕';font-size:16px;color:#0e4d3c}
-@keyframes tkPop{from{opacity:0;transform:translateX(-50%) translateY(30px) scale(.85)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes tkPop{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
 .tk-float.min{width:auto!important;padding:0;max-height:none!important;overflow:visible}
 .tk-float.min .tk-fh{flex-direction:column;gap:6px;padding:9px 6px;border-radius:16px}
 .tk-float.min #tkTitle{font-size:0;line-height:1}.tk-float.min #tkTitle::before{content:'🧰';font-size:20px}
