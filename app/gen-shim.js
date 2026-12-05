@@ -218,10 +218,16 @@
     top.addEventListener('click', e => { const b = e.target.closest('[data-tqcopy]'); if(!b) return;
       const u = b.dataset.tqcopy, ok = () => { b.textContent = '✅'; setTimeout(() => b.textContent = '📋', 1200); };
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok, () => { window.prompt('انسخ اللينك:', u); }); });
-    const placeTop = () => { const pr = $g('page-report') || document.body; if(pr.firstChild !== top) pr.insertBefore(top, pr.firstChild); };
+    /* inside the green «دروس اليوم» bar (its empty middle) when it is there; else at the top of the page */
+    const placeTop = () => { const card = document.querySelector('#tqToday .tq-card');
+      if(card){ card.style.position = 'relative';
+        top.style.cssText = 'position:absolute;top:5px;left:120px;z-index:3;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;direction:rtl;font-size:12.5px;max-width:calc(100% - 520px);overflow:hidden';
+        if(top.parentNode !== card) card.appendChild(top); return; }
+      const pr = $g('page-report') || document.body; if(pr.firstChild !== top) pr.insertBefore(top, pr.firstChild); };
     const say = (html, can) => { bar.style.display = html ? 'flex' : 'none'; $g('tqFlMsg').innerHTML = html; $g('tqFlGo').disabled = !can; $g('tqFlGo').style.opacity = can ? 1 : .45;
       const lk = $g('tqFlMsg').querySelector('[data-tqcopy]'), box = lk && lk.closest('div'), who = String(($g('student') || {}).value || '').trim();
-      if(box){ top.innerHTML = '<b style="color:#0e4d3c">🔗 ' + esc(who) + '</b>' + box.outerHTML.replace('margin-top:6px', 'margin:0'); top.style.display = 'flex'; placeTop(); }
+      if(box){ const inBar = !!document.querySelector('#tqToday .tq-card');
+        top.innerHTML = '<b style="color:' + (inBar ? '#fff' : '#0e4d3c') + ';white-space:nowrap">🔗 ' + esc(who) + '</b>' + box.outerHTML.replace('margin-top:6px', 'margin:0;flex-wrap:nowrap'); placeTop(); top.style.display = 'flex'; }
       else top.style.display = 'none'; };
 
     function put(force){
