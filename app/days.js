@@ -438,6 +438,10 @@
     const fix = () => {
       paint();
       hd.hidden = !L.querySelector('.td-row');
+      /* Mohamed: only the summary (homework · last lesson · last report), first thing on top — no action buttons, notes or ▲▼✕ */
+      const tdBox = L.closest('.td'); if(tdBox && tdBox.firstElementChild !== hd){ tdBox.insertBefore(L, tdBox.firstChild); tdBox.insertBefore(hd, L); }
+      L.querySelectorAll('.td-row button, .td-row details').forEach(el => { const t = (el.tagName === 'DETAILS' ? (el.querySelector('summary') || el) : el).textContent.trim();
+        if(/اعمل درس جديد|هكمل بآخر درس|ضيف ملخص|ملاحظات ولغة الدرس/.test(t) || /^[▲▼×✕✖]$/.test(t)) el.style.display = 'none'; });
       const h = document.querySelector('#tdChips .td-chips-h');
       if(h && !/تقريره/.test(h.textContent)) h.textContent = '١. اختار الطالب ← يفتح تقريره في الفورم (الحصة الجاية +1)';
       const sub = document.getElementById('tdSub');
