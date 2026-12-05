@@ -279,8 +279,9 @@
   function float(){
     if(document.getElementById('tkFloat')) return;
     const f = document.createElement('div'); f.id = 'tkFloat'; f.className = 'tk-float'; f.dir = 'rtl';
-    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><span class="tk-tabs" id="tkTabs"></span><button id="tkActB" title="أنشطة الحلقة (G4) · Class activities">🧩</button><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkPos" title="تحت / جنب · Bottom / side"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
+    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><span class="tk-tabs" id="tkTabs"></span><button id="tkActB" title="أنشطة الحلقة (G4) · Class activities">🧩</button><button id="tkMagB" title="المكبّر (G5) · Magnifier">🔍</button><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkPos" title="تحت / جنب · Bottom / side"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
     document.body.appendChild(f); mount(f);
+    f.querySelector('#tkMagB').onclick = e => { e.stopPropagation(); if(window.TQGkeys) TQGkeys.g5(); };
     f.querySelector('#tkActB').onclick = e => { e.stopPropagation(); if(window.TQGkeys) TQGkeys.g4(); else window.open('https://mohamedmobark94-a11y.github.io/Games/hw/halaqa.html', '_blank'); };
     const paintMin = m => { f.classList.toggle('min', m); f.querySelector('#tkMin').textContent = m ? '▢' : '—'; };
     let dock = null, hidden = false, lastMode = 'bottom';
