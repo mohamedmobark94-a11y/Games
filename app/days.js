@@ -355,7 +355,7 @@
       '#tqToday .tq-arr{font-size:16px;transition:transform .2s}#tqToday.shut .tq-arr{transform:rotate(-90deg)}' +
       '#tqToday .tq-names{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;background:#f3faf6;border-bottom:1px solid #d7ebe1;direction:rtl}#tqToday .tq-names:empty{display:none}' +
       '#tqToday .tq-nm{border:1.5px solid #cfe3d8;background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:13.5px;font-weight:700;color:#0e4d3c;cursor:pointer}' +
-      '#tqToday .tq-nm small{opacity:.65;font-weight:600;margin-inline-start:5px}#tqToday .tq-nm.on{background:#177a5b;color:#fff;border-color:#c9a227}' +
+      '#tqToday .tq-nm small{opacity:.65;font-weight:600;margin-inline-start:5px}#tqToday .tq-nm.cur{background:#177a5b;color:#fff;border-color:#c9a227;box-shadow:0 0 0 3px #f3c969;transform:scale(1.06)}#tqToday .tq-names.has-cur .tq-nm:not(.cur){opacity:.45;filter:grayscale(.6)}' +
       '#tqToday .tq-in{padding:6px 14px 14px}#tqToday.shut .tq-in{display:none}' +
       '#tqToday .td-head h2{display:none}#tqToday .td{max-width:none;margin:0}#tqToday #page-today{display:block!important;padding:0;margin:0;max-width:none}';
     document.head.appendChild(st);
@@ -378,11 +378,13 @@
       pill.hidden = !picked; pill.textContent = picked + ' مختار';
       const html = [...td.querySelectorAll('#tdChips .td-chip')].map(c => {
         const tm = c.querySelector('small'), nm = [...c.childNodes].filter(n => n !== tm).map(n => n.textContent).join('').replace(/^[+✓\s]+/, '').trim();
-        return '<button type="button" class="tq-nm' + (c.classList.contains('on') ? ' on' : '') + '" data-nm="' + c.dataset.ch + '">' + (c.classList.contains('on') ? '✓ ' : '') + nm.replace(/[&<>"]/g, '') + (tm ? '<small>' + tm.textContent + '</small>' : '') + '</button>';
+        /* only the student tapped last is lit (pickOpens marks his chip .cur); the others go pale */
+        return '<button type="button" class="tq-nm' + (c.classList.contains('cur') ? ' cur' : '') + '" data-nm="' + c.dataset.ch + '">' + nm.replace(/[&<>"]/g, '') + (tm ? '<small>' + tm.textContent + '</small>' : '') + '</button>';
       }).join('');
       if(names.innerHTML !== html) names.innerHTML = html;
+      names.classList.toggle('has-cur', !!td.querySelector('#tdChips .td-chip.cur'));
     };
-    new MutationObserver(paint).observe(td, {childList: true, subtree: true, characterData: true}); paint();
+    new MutationObserver(paint).observe(td, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class']}); paint();
     /* «افتحه في الفورم»: the generator fills the form below the card — take the eye there and show it worked */
     box.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-lr]'); if(!b) return;

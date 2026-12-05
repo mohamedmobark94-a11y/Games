@@ -47,10 +47,19 @@ audio{width:100%;margin-top:6px}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}
 .link{direction:ltr;unicode-bidi:isolate;font-size:.85rem;word-break:break-all;color:var(--muted)}
 .full .wrap{max-width:none;padding:0}
+/* report / mushaf: a slim one-line top so the report starts high on the screen */
+.full .top .in{max-width:none;flex-wrap:nowrap;padding:4px 12px;gap:6px}
+.full .brand{font-size:1rem;margin-inline-end:0;white-space:nowrap}.full .brand img{width:26px!important;height:26px!important}
+.full .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1}.full .tabs::-webkit-scrollbar{display:none}
+.full .tab{min-height:32px;padding:0 11px;font-size:.86rem;white-space:nowrap}
+.full .top .in{padding-left:200px}
+.full .genbar{position:absolute;top:0;left:10px;z-index:11;min-height:0;padding:0;border:0;background:none}.full .genbar>.muted{display:none}.full .genbar .btn{min-height:30px;padding:0 10px;font-size:.8rem}
+#genUpSt:empty{display:none}#genUpSt{position:absolute;top:36px;left:0;white-space:nowrap;background:#fff;padding:2px 8px;border-radius:8px}
 @keyframes subIn{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 #genFrame{display:block;width:100%;height:calc(100vh - 58px);border:0;background:#fff}
 .genbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding:4px 12px;min-height:34px;border-bottom:1px solid var(--line)}
 .genbar+#genFrame{height:calc(100vh - 58px - 54px)}
+#genFrame.fit{height:calc(100vh - var(--genTop,112px))!important}
 .genbar label{white-space:nowrap}.genbar .btn{min-height:0;padding:3px 12px;font-size:.85rem}
 @media(max-width:760px){.genbar>.muted{display:none}}
 .md h2,.md h3,.md h4,.md h5{margin:14px 0 6px;color:var(--gold)}.md p{margin:4px 0}.md .mdq{border-inline-start:3px solid var(--gold);padding:2px 10px;color:var(--muted);margin:6px 0}
@@ -96,6 +105,11 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 (function(){
   const esc = TQ.esc, $ = id => document.getElementById(id), app = $('app');
   const db = supabase.createClient(TQ.url, TQ.key);
+  /* the report / mushaf frame fills the screen right under the (slim) top bar */
+  const fitGen = () => { const f = document.getElementById('genFrame'); if(!f) return; f.classList.add('fit');
+    document.documentElement.style.setProperty('--genTop', Math.round(f.getBoundingClientRect().top + window.scrollY) + 'px'); };
+  addEventListener('resize', fitGen);
+  new MutationObserver(() => setTimeout(fitGen, 30)).observe(document.getElementById('app'), {childList: true});
   const HW = new URL('app/hw.html', TQ.site).href;
   let view = 'report', students = [], draft = null;   // the teacher opens straight on the report generator
   const flash = t => { const f = $('flash'); f.textContent = t; f.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => f.hidden = true, 1800); };
@@ -545,6 +559,12 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
      Below: the form on the left (Qur'an bar first, rarely used parts folded), the final report fixed on the right. */
   function genLayout(){
     if(window.__tqFix3) return; window.__tqFix3 = true;
+    /* the generator's big green title bar: one slim line (the site's top bar already says where we are) */
+    try{ const t = [...document.querySelectorAll('header,body>div,body>section')].find(el => /Report Generator/.test(el.textContent) && el.offsetHeight > 50 && el.offsetHeight < 200);
+      if(t){ t.style.padding = '4px 14px'; t.style.minHeight = '0';
+        [...t.querySelectorAll('*')].forEach(el => { if(/Generate, preview/.test(el.textContent) && !el.children.length) el.style.display = 'none';
+          if(el.tagName === 'IMG' || (el.offsetWidth > 40 && el.offsetWidth < 70 && el.offsetHeight > 40 && el.offsetHeight < 70 && !el.textContent.trim())){ el.style.width = el.style.height = '28px'; el.style.minWidth = '0'; } });
+        t.querySelectorAll('h1,h2,.title').forEach(h => { h.style.fontSize = '15px'; h.style.margin = '0'; }); } }catch(_){}
     const $g = id => document.getElementById(id);
     const page = $g('page-report'), wrap = page && page.querySelector('.wrap'), form = wrap && wrap.querySelector('.form-side');
     if(!form) return;
