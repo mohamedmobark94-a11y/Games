@@ -4,7 +4,8 @@
      G2 = F14  next pen tool (pen → highlighter → laser/eraser)
      G3 = F15  the class-tools panel «إدارة الحصة» (traffic light, timer, stars, encouragement): show / fold
      G4 = F16  «🧩 أنشطة الحلقة»: open / close the Qur'an class activities (hw/halaqa.html)
-   Also Ctrl+Shift+1…4 (for a keyboard without G keys). Test page: app/keys.html.
+     G5 = F17, or F5   🔍 the detective's magnifying glass over the word under the mouse (Ctrl+F5 still reloads the page)
+   Also Ctrl+Shift+1…5 (for a keyboard without G keys). Test page: app/keys.html.
    A page may give its own handlers: window.TQG = {g1(){}, g2(){}, g3(){}, g4(){}, ctx(){ return {s, from, to, name} }, wrap(url){ return frameUrl }}. */
 (function(){
   if(window.__tqG) return; window.__tqG = true;
@@ -61,17 +62,94 @@
     ov.querySelector('button').onclick = g4;
     document.body.appendChild(ov);
   }
-  const ACT = [g1, g2, g3, g4];
+
+  /* G5 / F5 — 🔍 «عدسة المحقق»: a big magnifying glass that follows the mouse or pen; the word under it shows very large.
+     A copy of the page (redrawn when the page changes) is shown enlarged inside the round lens; outside the lens the screen dims
+     a little so the child looks at the word. + / − (or Shift + wheel) change the zoom, Esc or F5 again closes it. */
+  let mg = null;
+  function g5(){
+    if(mg){ mg.close(); return; }
+    const D = Math.round(Math.min(380, Math.max(240, innerWidth * .24))), R = D / 2;
+    let Z = 2.6, x = innerWidth / 2, y = innerHeight / 2, dirty = true, raf = 0;
+    const root = document.createElement('div'); root.id = 'tqMag';
+    root.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none';
+    root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 7px #E2B85C,0 0 0 12px #8a5a1c,0 14px 40px rgba(0,0,0,.45),inset 0 0 30px rgba(0,0,0,.25);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
+      '#tqMag .view{position:absolute;left:0;top:0;transform-origin:0 0}' +
+      '#tqMag .glint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 28%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.18),rgba(255,255,255,0) 22%);pointer-events:none}' +
+      '#tqMag .handle{position:absolute;width:' + Math.round(D * .62) + 'px;height:' + Math.round(D * .62) + 'px;pointer-events:none;animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
+      '#tqMag .zl{position:absolute;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
+      '#tqMag .spark{position:absolute;width:10px;height:10px;pointer-events:none;animation:tqSpark 1s ease-out forwards}' +
+      '@keyframes tqMagIn{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}' +
+      '@keyframes tqSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}</style>' +
+      '<div class="dim"></div><svg class="handle" viewBox="0 0 100 100"><defs><linearGradient id="tqMagW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a3d"/><stop offset="1" stop-color="#6e4214"/></linearGradient></defs>' +
+      '<rect x="6" y="40" width="22" height="16" rx="4" transform="rotate(45 17 48)" fill="#E2B85C" stroke="#8a5a1c" stroke-width="3"/>' +
+      '<rect x="22" y="38" width="76" height="22" rx="11" transform="rotate(45 60 49)" fill="url(#tqMagW)" stroke="#5b3a0c" stroke-width="3"/>' +
+      '<circle cx="80" cy="80" r="4" fill="#FFE7A3"/></svg><div class="lens"><div class="view"></div><div class="glint"></div></div><div class="zl"></div>';
+    const dim = root.querySelector('.dim'), lens = root.querySelector('.lens'), view = root.querySelector('.view'), hd = root.querySelector('.handle'), zl = root.querySelector('.zl');
+    document.documentElement.appendChild(root);
+    /* a copy of the page without scripts, sounds, frames or form names; drawings (canvas) are copied as pictures */
+    function snap(){
+      dirty = false;
+      const c = document.body.cloneNode(true);
+      c.querySelectorAll('script,audio,video,iframe,#tqMag,#tqTaught').forEach(n => n.remove());
+      c.querySelectorAll('[name]').forEach(n => n.removeAttribute('name'));
+      c.querySelectorAll('[autofocus]').forEach(n => n.removeAttribute('autofocus'));
+      const src = [...document.body.querySelectorAll('canvas')], dst = [...c.querySelectorAll('canvas')];
+      src.forEach((cv, i) => { const d = dst[i]; if(!d) return; try{ d.width = cv.width; d.height = cv.height; d.getContext('2d').drawImage(cv, 0, 0); }catch(_){} });
+      const br = document.body.getBoundingClientRect();   // where the page really is (side panels push it with padding on <html>)
+      c.style.cssText += ';position:absolute;left:' + br.left + 'px;top:' + br.top + 'px;width:' + br.width + 'px;margin:0;pointer-events:none';
+      c.removeAttribute('id');
+      view.style.width = innerWidth + 'px'; view.style.height = innerHeight + 'px';
+      view.replaceChildren(c);
+      /* elements inside the page that scroll on their own keep their place */
+      const sa = [...document.body.querySelectorAll('*')].filter(n => n.scrollTop || n.scrollLeft), all = [...document.body.querySelectorAll('*')];
+      if(sa.length){ const ca = [...c.querySelectorAll('*')]; sa.forEach(n => { const k = all.indexOf(n), m = ca[k]; if(m){ m.scrollTop = n.scrollTop; m.scrollLeft = n.scrollLeft; } }); }
+      draw();
+    }
+    function draw(){
+      raf = 0;
+      lens.style.left = (x - R) + 'px'; lens.style.top = (y - R) + 'px';
+      hd.style.left = (x + R * .55) + 'px'; hd.style.top = (y + R * .55) + 'px';
+      zl.style.left = (x - 22) + 'px'; zl.style.top = (y - R - 34) + 'px'; zl.textContent = '×' + Z.toFixed(1).replace('.0', '');
+      view.style.transform = 'translate(' + (R - x * Z) + 'px,' + (R - y * Z) + 'px) scale(' + Z + ')';
+      dim.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + (R + 10) + 'px, rgba(10,20,30,.28) ' + (R + 14) + 'px)';
+    }
+    const req = () => { if(!raf) raf = requestAnimationFrame(draw); };
+    const mv = e => { x = e.clientX; y = e.clientY; req(); };
+    const mo = new MutationObserver(ms => { if(ms.some(m => !root.contains(m.target))) dirty = true; });
+    mo.observe(document.body, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'src']});
+    let st = 0; const sc = () => { clearTimeout(st); st = setTimeout(() => { dirty = true; }, 120); };
+    const tick = setInterval(() => { if(dirty) snap(); }, 400);
+    const zoom = d => { Z = Math.max(1.5, Math.min(6, Z + d)); req(); };
+    const key = e => { if(e.key === 'Escape'){ e.preventDefault(); close(); } else if(e.key === '+' || e.key === '=' ){ e.preventDefault(); zoom(.4); } else if(e.key === '-' || e.key === '_'){ e.preventDefault(); zoom(-.4); } };
+    const wh = e => { if(!e.shiftKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? .3 : -.3); };
+    addEventListener('pointermove', mv, true); addEventListener('scroll', sc, true); addEventListener('resize', sc);
+    addEventListener('keydown', key, true); addEventListener('wheel', wh, {capture: true, passive: false});
+    function sparkle(){ for(let i = 0; i < 10; i++){ const sp = document.createElement('div'), a = i / 10 * Math.PI * 2; sp.className = 'spark';
+        sp.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M5 0L6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8z" fill="#FFD84D"/></svg>';
+        sp.style.left = (x - 5 + Math.cos(a) * R) + 'px'; sp.style.top = (y - 5 + Math.sin(a) * R) + 'px'; sp.style.setProperty('--dx', Math.cos(a) * 40 + 'px'); sp.style.setProperty('--dy', Math.sin(a) * 40 + 'px');
+        root.appendChild(sp); setTimeout(() => sp.remove(), 1000); } }
+    function close(){ mo.disconnect(); clearInterval(tick); removeEventListener('pointermove', mv, true); removeEventListener('scroll', sc, true); removeEventListener('resize', sc);
+      removeEventListener('keydown', key, true); removeEventListener('wheel', wh, {capture: true});
+      root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(() => root.remove(), 220); mg = null; }
+    mg = {close};
+    if(window.__tqLastXY){ x = __tqLastXY[0]; y = __tqLastXY[1]; }
+    snap(); sparkle();
+    try{ if(window.TQFX && TQFX.tap) TQFX.tap(); }catch(_){}
+  }
+  addEventListener('pointermove', e => { window.__tqLastXY = [e.clientX, e.clientY]; }, true);
+  const ACT = [g1, g2, g3, g4, g5];
   document.addEventListener('keydown', e => {
     let n = 0;
-    const m = /^F1([3-6])$/.exec(e.key || '') || /^F1([3-6])$/.exec(e.code || ''); if(m) n = +m[1] - 2;
-    else if(e.ctrlKey && e.shiftKey && !e.altKey && /^Digit[1-4]$/.test(e.code)) n = +e.code.slice(5);
+    const m = /^F1([3-7])$/.exec(e.key || '') || /^F1([3-7])$/.exec(e.code || ''); if(m) n = +m[1] - 2;
+    else if(e.key === 'F5' && !e.ctrlKey && !e.shiftKey && !e.altKey) n = 5;                                  // F5 = the lens (Ctrl+F5 still reloads)
+    else if(e.ctrlKey && e.shiftKey && !e.altKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
     if(!n || e.repeat) return;
     e.preventDefault(); e.stopPropagation();
-    if(n >= 3 && window.parent !== window){ try{ window.parent.postMessage({tqG: n}, '*'); }catch(_){} return; }   // in the overlay: the page around it handles G3/G4
+    if((n === 3 || n === 4) && window.parent !== window){ try{ window.parent.postMessage({tqG: n}, '*'); }catch(_){} return; }   // in the overlay: the page around it handles G3/G4
     const f = own(n) || ACT[n - 1]; try{ f(); }catch(err){ console.warn('gkeys', err); }
   }, true);
   /* inside the activities overlay, G keys pressed there come back to this page */
   window.addEventListener('message', e => { const d = e.data; if(d && (d.tqG === 3 || d.tqG === 4) && ov && e.source === ov.querySelector('iframe').contentWindow){ const f = own(d.tqG) || ACT[d.tqG - 1]; f(); } });
-  window.TQGkeys = {g1, g2, g3, g4};
+  window.TQGkeys = {g1, g2, g3, g4, g5};
 })();

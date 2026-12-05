@@ -75,6 +75,21 @@
 .tk-fh span{flex:1;cursor:pointer}
 .tk-fh button{border:0;border-radius:8px;background:rgba(255,255,255,.2);color:#fff;font:800 12.5px 'Cairo',sans-serif;cursor:pointer;padding:3px 9px}
 .tk-float.dock-side{border-radius:16px}.tk-float.dock-fade:not(:hover){opacity:.35}
+.tk-float.dock-bottom{width:auto!important;max-height:none!important;overflow:visible;border-radius:16px 16px 0 0;padding:0}/*tk-pop-css*/
+.tk-float.dock-bottom .tk-fh{border-radius:16px 16px 0 0;margin:0;height:100%;flex-wrap:nowrap;gap:6px;overflow-x:auto}
+.tk-tabs{display:none;gap:6px;flex:1;justify-content:center}
+.tk-float.dock-bottom .tk-tabs{display:flex}
+.tk-float.dock-bottom #tkTitle{flex:none}
+.tk-tabs button{background:#fff!important;color:#0e4d3c!important;font:800 15px 'Cairo',sans-serif!important;padding:6px 14px!important;border-radius:999px!important;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.tk-tabs button.on{background:#0e4d3c!important;color:#fff!important;box-shadow:0 0 0 3px #fff}
+.tk-float.dock-bottom .tk{display:none;position:fixed;left:calc((var(--dock-l,0px) + 100vw - var(--dock-r,0px)) / 2);transform:translateX(-50%);bottom:calc(var(--dock-b,70px) + 14px);width:min(430px,92vw);max-height:calc(100vh - var(--dock-b,70px) - 40px);overflow:auto;
+  background:#f5f3ec;border:3px solid #c99a3f;border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.35);padding:12px;zoom:1.25;animation:tkPop .28s cubic-bezier(.3,1.4,.5,1)}
+.tk-float.dock-bottom.popon .tk{display:flex}
+.tk-float.dock-bottom .tk-c{display:none}
+.tk-float.dock-bottom .tk-c.pop{display:block}
+.tk-float.dock-bottom .tk-c.pop .tk-b{display:block!important}
+.tk-float.dock-bottom .tk-c.pop .tk-fold{font-size:0}.tk-float.dock-bottom .tk-c.pop .tk-fold::before{content:'✕';font-size:16px;color:#0e4d3c}
+@keyframes tkPop{from{opacity:0;transform:translateX(-50%) translateY(30px) scale(.85)}to{opacity:1;transform:translateX(-50%)}}
 .tk-float.min{width:auto!important;padding:0;max-height:none!important;overflow:visible}
 .tk-float.min .tk-fh{flex-direction:column;gap:6px;padding:9px 6px;border-radius:16px}
 .tk-float.min #tkTitle{font-size:0;line-height:1}.tk-float.min #tkTitle::before{content:'🧰';font-size:20px}
@@ -107,16 +122,16 @@
   /* encouragement lines: [icon, arabic, english, voice file] */
   const CHEER = {
     praise: [['🌟', 'قراءة جميلة!', 'Beautiful reading!', 'beautiful_reading'], ['💛', 'ما شاء الله!', 'Masha Allah!', 'masha_allah'],
-             ['⭐', 'أنت نجم!', 'You are a superstar!', 'superstar'], ['🤍', 'أنا فخور بيك', 'I am so proud of you', 'proud_of_you'],
+             ['⭐', 'أنت نجم!', 'You are a superstar!', 'superstar'], ['🤍', 'أنا فخور بك', 'I am so proud of you', 'proud_of_you'],
              ['📈', 'تحسّن كبير!', 'Much better!', 'big_improvement'], ['🤲', 'بارك الله فيك', 'Barakallahu feek!', 'barakallah'],
-             ['🏆', 'ممتاز!', 'Excellent!', 'excellent'], ['✅', 'صح كده!', "That's right!", 'thats_right']],
-    push:   [['💪', 'كمّل، أنت ماشي حلو', 'Keep going!', 'keep_going'], ['🚀', 'تقدر تعملها!', 'You can do it!', 'you_can_do_it'],
-             ['🎯', 'قرّبت! مرة كمان', 'Almost there! One more time', 'almost_there'], ['🙂', 'محاولة حلوة! نعيدها سوا', "Nice try! Let's do it again", 'nice_try'],
-             ['🔁', 'تقريبًا! جرّب تاني', 'Almost! Try once more', 'almost'], ['👀', 'بُصّ تاني كويس', 'Look again', 'look_again']],
+             ['🏆', 'ممتاز!', 'Excellent!', 'excellent'], ['✅', 'صحيح!', "That's right!", 'thats_right']],
+    push:   [['💪', 'واصل، أنت تتقدّم جيدًا', 'Keep going!', 'keep_going'], ['🚀', 'تستطيع أن تفعلها!', 'You can do it!', 'you_can_do_it'],
+             ['🎯', 'اقتربت! مرة أخرى', 'Almost there! One more time', 'almost_there'], ['🙂', 'محاولة حلوة! نعيدها سوا', "Nice try! Let's do it again", 'nice_try'],
+             ['🔁', 'تقريبًا! حاول مرة أخرى', 'Almost! Try once more', 'almost'], ['👀', 'انظر مرة أخرى جيدًا', 'Look again', 'look_again']],
     focus:  [['▶️', 'جاهز؟ يلا نبدأ', "Ready? Let's start", 'ready_start'], ['👁️', 'عينك على الصفحة', 'Eyes on the page', 'eyes_on_page'],
-             ['🐢', 'بالراحة وبتركيز', 'Slowly and carefully', 'slowly'], ['🌬️', 'خد نفس عميق', 'Take a deep breath', 'deep_breath'],
-             ['👂', 'ركّز واسمع', 'Focus and listen', 'focus_listen'], ['🎧', 'اسمع كويس', 'Listen carefully', 'listen_carefully'],
-             ['🗣️', 'ردّد ورايا', 'Repeat after me', 'repeat_after_me'], ['📖', 'اقرا لوحدك', 'Now read alone', 'read_alone']]
+             ['🐢', 'بهدوء وتركيز', 'Slowly and carefully', 'slowly'], ['🌬️', 'خذ نفسًا عميقًا', 'Take a deep breath', 'deep_breath'],
+             ['👂', 'ركّز واستمع', 'Focus and listen', 'focus_listen'], ['🎧', 'استمع جيدًا', 'Listen carefully', 'listen_carefully'],
+             ['🗣️', 'ردّد بعدي', 'Repeat after me', 'repeat_after_me'], ['📖', 'اقرأ وحدك', 'Now read alone', 'read_alone']]
   };
   const PRIZES = [['⭐', 'نجمة ذهبية!', 'A golden star!'], ['🎨', 'تختار لون القلم', 'You pick the pen colour'], ['🎵', 'تختار القارئ اللي نسمعه', 'You pick the reciter'],
     ['👑', 'أنت المعلم دقيقة!', 'You are the teacher for one minute!'], ['🏅', 'وسام القارئ المتميز', 'Star reader badge'], ['🎮', 'لعبة في آخر الحصة', 'A game at the end of class'],
@@ -154,13 +169,15 @@
         '<div class="tk-cnt"><b id="tkSN">0</b> / 5 ' + T('نجوم', 'stars') + '</div>' +
         '<div class="tk-row"><button class="tk-btn pale" id="tkSUndo">− ' + T('تراجع', 'Undo') + '</button><button class="tk-btn gold" id="tkSAdd">+ ' + T('نجمة', 'Star') + '</button></div>') +
       card('box', T('🎁 صندوق المفاجأة', '🎁 Surprise box'),
-        '<button class="tk-box" id="tkBox" title="' + T('افتح', 'Open') + '">' + BOX + '</button><div class="tk-prize" id="tkPrize">' + (state.prize || T('دوس على الصندوق', 'Tap the box')) + '</div>');
+        '<button class="tk-box" id="tkBox" title="' + T('افتح', 'Open') + '">' + BOX + '</button><div class="tk-prize" id="tkPrize">' + (state.prize || T('اضغط على الصندوق', 'Tap the box')) + '</div>');
   }
 
   function wire(w){
     const $ = id => w.querySelector('#' + id);
-    w.querySelectorAll('.tk-h').forEach(h => h.onclick = () => { const c = h.closest('.tk-c'); c.classList.toggle('off'); h.querySelector('.tk-fold').textContent = c.classList.contains('off') ? '▸' : '▾';
-      try{ localStorage.setItem('tk-off-' + c.dataset.k, c.classList.contains('off') ? '1' : ''); }catch(_){} });
+    w.querySelectorAll('.tk-h').forEach(h => h.onclick = () => { const c = h.closest('.tk-c');
+      const fl = document.getElementById('tkFloat'); if(fl && fl.classList.contains('dock-bottom') && c.classList.contains('pop')){ POP = ''; paintPop(); return; } c.classList.toggle('off'); h.querySelector('.tk-fold').textContent = c.classList.contains('off') ? '▸' : '▾';
+      try{ localStorage.setItem('tk-off-' + c.dataset.k, c.classList.contains('off') ? '1' : ''); }catch(_){}
+      if(!c.classList.contains('off')) w.querySelectorAll('.tk-c').forEach(o => { if(o !== c && !o.classList.contains('off')){ o.classList.add('off'); const fb = o.querySelector('.tk-fold'); if(fb) fb.textContent = '▸'; try{ localStorage.setItem('tk-off-' + o.dataset.k, '1'); }catch(_){} } }); });   /*tk-acc*/
     /* encouragement */
     w.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => cheer(b.dataset.lvl));
     paintWho();
@@ -211,7 +228,19 @@
 
   function render(){ if(!W) return; const keep = W.scrollTop; W.innerHTML = html(); W.dir = LANG === 'en' ? 'ltr' : 'rtl'; wire(W); W.scrollTop = keep;
     const lb = document.getElementById('tkLangB'); if(lb) lb.textContent = LANG === 'en' ? 'ع' : 'EN';
-    const tt = document.getElementById('tkTitle'); if(tt) tt.textContent = '🧰 ' + T('إدارة الحصة', 'Class tools'); }
+    const tt = document.getElementById('tkTitle'); if(tt) tt.textContent = '🧰 ' + T('إدارة الحصة', 'Class tools');
+    paintPop(); }
+  /* the bottom bar: one button per tool; a tap shows only that tool, big, above the bar (tap again, ✕ or Esc closes) */
+  let POP = '';
+  const TABS = () => [['cheer', T('💬 التشجيع', '💬 Encourage')], ['timer', T('⏱ المؤقّت', '⏱ Timer')], ['reps', T('🚀 التكرار', '🚀 Repeat')], ['stars', T('⭐ النجوم', '⭐ Stars')], ['box', T('🎁 المفاجأة', '🎁 Surprise')]];
+  function paintPop(){
+    const f = document.getElementById('tkFloat'), tb = document.getElementById('tkTabs');
+    if(tb){ tb.innerHTML = TABS().map(t => '<button type="button" data-pop="' + t[0] + '"' + (POP === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');
+      tb.querySelectorAll('[data-pop]').forEach(b => b.onclick = e => { e.stopPropagation(); POP = POP === b.dataset.pop ? '' : b.dataset.pop; paintPop(); fx('tap'); }); }
+    if(f) f.classList.toggle('popon', !!POP);
+    if(W) W.querySelectorAll('.tk-c').forEach(c => c.classList.toggle('pop', c.dataset.k === POP));
+  }
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && POP){ const f = document.getElementById('tkFloat'); if(f && f.classList.contains('dock-bottom')){ POP = ''; paintPop(); } } }, true);
   function setLang(l){ LANG = l === 'en' ? 'en' : 'ar'; try{ localStorage.setItem('tk-lang', LANG); }catch(_){} render(); }
 
   function mount(host){
@@ -223,22 +252,24 @@
   function float(){
     if(document.getElementById('tkFloat')) return;
     const f = document.createElement('div'); f.id = 'tkFloat'; f.className = 'tk-float'; f.dir = 'rtl';
-    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><button id="tkActB" title="أنشطة الحلقة (G4) · Class activities">🧩</button><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
+    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><span class="tk-tabs" id="tkTabs"></span><button id="tkActB" title="أنشطة الحلقة (G4) · Class activities">🧩</button><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkPos" title="تحت / جنب · Bottom / side"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
     document.body.appendChild(f); mount(f);
     f.querySelector('#tkActB').onclick = e => { e.stopPropagation(); if(window.TQGkeys) TQGkeys.g4(); else window.open('https://mohamedmobark94-a11y.github.io/Games/hw/halaqa.html', '_blank'); };
     const paintMin = m => { f.classList.toggle('min', m); f.querySelector('#tkMin').textContent = m ? '▢' : '—'; };
-    let dock = null, hidden = false;
+    let dock = null, hidden = false, lastMode = 'bottom';
+    const paintPos = () => { const b = f.querySelector('#tkPos'); if(b){ b.hidden = !dock || f.classList.contains('min'); b.textContent = lastMode === 'bottom' ? '➡' : '⬇'; } };
     /* docked like the corrector panel (assets/panel-dock.js): a column on the right that pushes the page aside,
        folded = the small gold bar in its corner; drag the gold header to the other side, resize from the inner edge */
     if(window.TQDock){
       const ls = {get: (k, d) => { try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(_){ return d; } }, set: (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }};
       let wasMin = false; try{ wasMin = !!localStorage.getItem('tk-min'); }catch(_){}
-      dock = TQDock.attach({panel: f, handles: [f.querySelector('.tk-fh')], store: ls, key: 'tk-dock', modes: ['side', 'mini'], minW: 230, strip: 52,
-        def: {side: 'right', w: 272, mode: wasMin ? 'mini' : 'side'},
+      dock = TQDock.attach({panel: f, handles: [f.querySelector('.tk-fh')], store: ls, key: 'tk-dock3', modes: ['bottom', 'side', 'mini'], minW: 230, strip: 52,
+        def: {side: 'right', w: 272, h: 58, mode: wasMin ? 'mini' : 'bottom'},
         isShown: () => !hidden, toggle: () => { hidden = !hidden; f.style.display = hidden ? 'none' : ''; },
-        onChange: st => paintMin(st.mode === 'mini')});
+        onChange: st => { paintMin(st.mode === 'mini'); if(st.mode !== 'mini') lastMode = st.mode; paintPos(); }});
     }
-    const set = m => { if(dock) dock.mode(m ? 'mini' : 'side'); else paintMin(m); try{ localStorage.setItem('tk-min', m ? '1' : ''); }catch(_){} };
+    f.querySelector('#tkPos').onclick = e => { e.stopPropagation(); if(dock){ lastMode = lastMode === 'bottom' ? 'side' : 'bottom'; dock.mode(lastMode); } };
+    const set = m => { if(dock) dock.mode(m ? 'mini' : lastMode); else paintMin(m); try{ localStorage.setItem('tk-min', m ? '1' : ''); }catch(_){} };
     f.querySelector('#tkTitle').onclick = f.querySelector('#tkMin').onclick = () => set(!f.classList.contains('min'));
     f.querySelector('#tkLangB').onclick = () => setLang(LANG === 'en' ? 'ar' : 'en');
     f.querySelector('#tkTlB').onclick = toggleLight;

@@ -109,7 +109,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
       '<div class="row3"><div><label>' + L('الطالب (اختياري)', 'Student (optional)') + '</label><input id="pN" value="' + TQ.esc(st.name) + '" placeholder="' + L('الاسم', 'Name') + '"></div>' +
       '<div><label>' + L('الشكل', 'Look') + '</label><div class="themes">' + [['boy', '👦'], ['girl', '👧'], ['teen', '🧑']].map(x => '<button type="button" class="opt' + (st.theme === x[0] ? ' on' : '') + '" data-th="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
       '<button class="go" id="pGo">▶ ' + L('ابدأ', 'Start') + '</button>' +
-      '<div class="keys">' + L('اختصارات لوحة المفاتيح: ', 'Keyboard: ') + '<kbd>G1</kbd> ' + L('القلم', 'pen') + ' · <kbd>G2</kbd> ' + L('أداة القلم', 'pen tool') + ' · <kbd>G3</kbd> ' + L('أدوات الحلقة', 'class tools') + ' · <kbd>G4</kbd> ' + L('الأنشطة', 'activities') + '</div></div>';
+      '<div class="keys">' + L('اختصارات لوحة المفاتيح: ', 'Keyboard: ') + '<kbd>G1</kbd> ' + L('القلم', 'pen') + ' · <kbd>G2</kbd> ' + L('أداة القلم', 'pen tool') + ' · <kbd>G3</kbd> ' + L('أدوات الحلقة', 'class tools') + ' · <kbd>G4</kbd> ' + L('الأنشطة', 'activities') + ' · <kbd>F5</kbd> ' + L('العدسة المكبّرة', 'magnifier') + '</div></div>';
     const pS = g.querySelector('#pS'), pF = g.querySelector('#pF'), pT = g.querySelector('#pT'), go = g.querySelector('#pGo');
     const fix = () => { const m = total(st.s); st.from = Math.min(m, n(pF.value, 1)); st.to = Math.min(m, Math.max(st.from, n(pT.value, st.from))); pF.max = pT.max = m; go.disabled = !st.t.length; };
     pS.onchange = () => { st.s = +pS.value; pF.value = 1; pT.value = Math.min(total(st.s), 5); fix(); };
