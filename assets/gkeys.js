@@ -88,7 +88,7 @@
     root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 24px rgba(0,0,0,.22);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .view{position:absolute;left:0;top:0;transform-origin:0 0}' +
       '#tqMag .glint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 28%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.18),rgba(255,255,255,0) 22%);pointer-events:none}' +
-      '#tqMag .mgimg.kid{animation:tqPeek .6s cubic-bezier(.3,1.5,.5,1)}@keyframes tqPeek{from{transform:translate(-80px,120px) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}' +
+      '#tqMag .mgimg.kid{animation:tqPeek .9s ease-out}@keyframes tqPeek{0%{transform:translate(-160px,320px) rotate(-30deg);opacity:0}60%{transform:translate(10px,-30px) rotate(6deg);opacity:1}80%{transform:translate(0,8px) rotate(-3deg)}100%{transform:none}}' +
       '#tqMag .mgimg{position:absolute;width:' + IW + 'px;height:' + IH + 'px;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .zl{position:absolute;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
       '#tqMag .spark{position:absolute;width:10px;height:10px;pointer-events:none;animation:tqSpark 1s ease-out forwards}' +
@@ -138,15 +138,15 @@
       lens.style.width = lens.style.height = D + 'px'; hd.style.width = IW + 'px'; hd.style.height = IH + 'px'; req(); };
     /* the picture is alive: it sways a little, leans the way the mouse moves, and hops when the zoom changes (it turns around the glass, so the glass stays on the word) */
     let tilt = 0, px = x, hop = 0, raf2 = 0;
-    const live = t => { const vx = x - px; px = x; const tg = Math.max(-14, Math.min(14, vx * .6)); tilt += (tg - tilt) * .1;
-      const kid = who !== 'gold', sway = Math.sin(t / 650) * (kid ? 3 : 1.2), h = hop ? Math.max(0, 1 - (t - hop) / 450) : 0;
-      const up = h ? Math.sin((1 - h) * Math.PI) * (kid ? 16 : 8) : 0;
+    const live = t => { const vx = x - px; px = x; const tg = Math.max(-22, Math.min(22, vx * 1.1)); tilt += (tg - tilt) * .12;
+      const kid = who !== 'gold', sway = Math.sin(t / 520) * (kid ? 6 : 2.5), breathe = Math.sin(t / 330) * (kid ? 5 : 2), h = hop ? Math.max(0, 1 - (t - hop) / 550) : 0;
+      const up = (h ? Math.sin((1 - h) * Math.PI) * (kid ? 34 : 16) : 0) + breathe;
       hd.style.transformOrigin = (A.cx * 100) + '% ' + (A.cy * 100) + '%';
-      hd.style.transform = 'translateY(' + (-up) + 'px) rotate(' + (tilt + sway).toFixed(2) + 'deg) scale(' + (1 + up / 260).toFixed(3) + ')';
-      if(h <= 0) hop = 0; raf2 = requestAnimationFrame(live); };
+      hd.style.transform = 'translateY(' + (-up).toFixed(1) + 'px) rotate(' + (tilt + sway).toFixed(2) + 'deg) scale(' + (1 + Math.max(0, up) / 300).toFixed(3) + ')';
+      if(h <= 0) hop = 0; if(!hop && kid && t - (live.last || 0) > 4500){ live.last = t; hop = t; } raf2 = requestAnimationFrame(live); };
     raf2 = requestAnimationFrame(live);
     const bob = () => { hop = performance.now(); };
-    const pickWho = w => { if(w !== 'gold' && who.replace('S', '') === w) w = who === w ? w + 'S' : w; who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); size(w === 'gold' ? 0 : Math.min(0, 200 - D)); bob();
+    const pickWho = w => { if(w !== 'gold' && who.replace('S', '') === w) w = who === w ? w + 'S' : w; who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); hd.classList.toggle('kid', w !== 'gold'); hd.style.animation = 'none'; void hd.offsetWidth; hd.style.animation = ''; size(w === 'gold' ? 0 : Math.min(0, 200 - D)); bob();
       ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === w.replace('S', ''))); };
     ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === who.replace('S', '')));
     ctl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; e.stopPropagation();
