@@ -80,24 +80,27 @@
     let D = Math.round(Math.min(380, Math.max(240, innerWidth * .24))), R = D / 2;
     /* the gold magnifying glass (Canva picture, assets/img/lib/tools/magnifier.png): its glass is a hole at (cx .3626, cy .3333) of radius .2724 × width */
     let who = MGWHO(), A = MGART[who];
-    if(who !== 'gold'){ D = Math.min(D, 200); R = D / 2; }   // the children are big pictures: a smaller glass keeps their faces on the screen
-    let IW = Math.round((R + 6) / A.r), IH = Math.round(IW * A.ar);
+    /* the children are drawn smaller (KS) than their glass: the real lens (with its own gold ring) sits on top of their small glass, and their hand and handle come out from under it */
+    const KS = .5, ks = () => who === 'gold' ? 1 : KS;
+    if(who !== 'gold'){ D = Math.min(D, 240); R = D / 2; }
+    let IW = Math.round((R + 6) / A.r * ks()), IH = Math.round(IW * A.ar);
     let Z = who === 'gold' ? 2.6 : 3.2, x = innerWidth / 2, y = innerHeight / 2, dirty = true, raf = 0;
     const root = document.createElement('div'); root.id = 'tqMag';
     root.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none';
     root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 24px rgba(0,0,0,.22);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .view{position:absolute;left:0;top:0;transform-origin:0 0}' +
       '#tqMag .glint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 28%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.18),rgba(255,255,255,0) 22%);pointer-events:none}' +
+      '#tqMag .lens.kl{z-index:2;box-shadow:inset 0 0 24px rgba(0,0,0,.22),0 0 0 7px #F2C14E,0 0 0 11px #B8862B,0 0 0 13px #7A5418,0 10px 26px 13px rgba(0,0,0,.28)}#tqMag .mgimg.kid{z-index:1}' +
       '#tqMag .mgimg.kid{animation:tqPeek .9s ease-out}@keyframes tqPeek{0%{transform:translate(-160px,320px) rotate(-30deg);opacity:0}60%{transform:translate(10px,-30px) rotate(6deg);opacity:1}80%{transform:translate(0,8px) rotate(-3deg)}100%{transform:none}}' +
       '#tqMag .mgimg{position:absolute;width:' + IW + 'px;height:' + IH + 'px;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
-      '#tqMag .zl{position:absolute;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
+      '#tqMag .zl{position:absolute;z-index:3;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
       '#tqMag .spark{position:absolute;width:10px;height:10px;pointer-events:none;animation:tqSpark 1s ease-out forwards}' +
       '@keyframes tqMagIn{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}' +
       '@keyframes tqSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}' +
       '#tqMag .ctl{position:fixed;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;pointer-events:auto;background:linear-gradient(180deg,#FFE7A3,#E8B54F);border:2px solid #8a5a1c;border-radius:999px;padding:6px 10px;box-shadow:0 10px 26px rgba(0,0,0,.35);font:800 16px Cairo,system-ui,sans-serif;color:#5b3a0c;direction:ltr}' +
       '#tqMag .ctl button{width:40px;height:40px;border-radius:50%;border:2px solid #8a5a1c;background:#fff8e6;color:#5b3a0c;font:900 20px system-ui;cursor:pointer;display:grid;place-items:center}#tqMag .ctl button:hover{background:#fff}' +
       '#tqMag .ctl button.on{background:#0e4d3c;color:#fff;border-color:#0e4d3c}#tqMag .ctl .zv{min-width:58px;text-align:center}#tqMag .ctl i{width:2px;height:26px;background:#8a5a1c;opacity:.35;margin:0 4px}</style>' +
-      '<div class="dim"></div><div class="ctl"><button data-z="-" title="تصغير · Zoom out (−)">−</button><span class="zv"></span><button data-z="+" title="تكبير · Zoom in (+)">+</button><i></i><button data-s="-" title="عدسة أصغر · Smaller lens" style="font-size:14px">◯</button><button data-s="+" title="عدسة أكبر · Bigger lens" style="font-size:26px">◯</button><i></i><button data-w="gold" title="عدسة ذهبية · Gold lens">🔍</button><button data-w="boy" title="ولد يمسك العدسة (اضغط مرة ثانية لتغيير وقفته) · Boy (click again: other pose)">👦</button><button data-w="girl" title="بنت تمسك العدسة (اضغط مرة ثانية لتغيير وقفتها) · Girl (click again: other pose)">👧</button><i></i><button data-x title="إغلاق · Close (Esc)">✕</button></div><div class="lens"><div class="view"></div><div class="glint"></div></div><img class="mgimg' + (who === 'gold' ? '' : ' kid') + '" alt="" src="' + MGURL(A.f) + '"><div class="zl"></div>';
+      '<div class="dim"></div><div class="ctl"><button data-z="-" title="تصغير · Zoom out (−)">−</button><span class="zv"></span><button data-z="+" title="تكبير · Zoom in (+)">+</button><i></i><button data-s="-" title="عدسة أصغر · Smaller lens" style="font-size:14px">◯</button><button data-s="+" title="عدسة أكبر · Bigger lens" style="font-size:26px">◯</button><i></i><button data-w="gold" title="عدسة ذهبية · Gold lens">🔍</button><button data-w="boy" title="ولد يمسك العدسة (اضغط مرة ثانية لتغيير وقفته) · Boy (click again: other pose)">👦</button><button data-w="girl" title="بنت تمسك العدسة (اضغط مرة ثانية لتغيير وقفتها) · Girl (click again: other pose)">👧</button><i></i><button data-x title="إغلاق · Close (Esc)">✕</button></div><div class="lens' + (who === 'gold' ? '' : ' kl') + '"><div class="view"></div><div class="glint"></div></div><img class="mgimg' + (who === 'gold' ? '' : ' kid') + '" alt="" src="' + MGURL(A.f) + '"><div class="zl"></div>';
     const ctl = root.querySelector('.ctl'), zv = root.querySelector('.zv'), dim = root.querySelector('.dim'), lens = root.querySelector('.lens'), view = root.querySelector('.view'), hd = root.querySelector('.mgimg'), zl = root.querySelector('.zl');
     document.documentElement.appendChild(root);
     /* a copy of the page without scripts, sounds, frames or form names; drawings (canvas) are copied as pictures */
@@ -134,7 +137,7 @@
     let st = 0; const sc = () => { clearTimeout(st); st = setTimeout(() => { dirty = true; }, 120); };
     const tick = setInterval(() => { if(dirty) snap(); }, 400);
     const zoom = d => { Z = Math.max(1.5, Math.min(8, +(Z + d).toFixed(1))); req(); };
-    const size = d => { D = Math.max(160, Math.min(620, D + d)); R = D / 2; IW = Math.round((R + 6) / A.r); IH = Math.round(IW * A.ar);
+    const size = d => { D = Math.max(160, Math.min(620, D + d)); R = D / 2; IW = Math.round((R + 6) / A.r * ks()); IH = Math.round(IW * A.ar); lens.classList.toggle('kl', who !== 'gold');
       lens.style.width = lens.style.height = D + 'px'; hd.style.width = IW + 'px'; hd.style.height = IH + 'px'; req(); };
     /* the picture is alive: it sways a little, leans the way the mouse moves, and hops when the zoom changes (it turns around the glass, so the glass stays on the word) */
     let tilt = 0, px = x, hop = 0, raf2 = 0;
@@ -146,7 +149,7 @@
       if(h <= 0) hop = 0; if(!hop && kid && t - (live.last || 0) > 4500){ live.last = t; hop = t; } raf2 = requestAnimationFrame(live); };
     raf2 = requestAnimationFrame(live);
     const bob = () => { hop = performance.now(); };
-    const pickWho = w => { if(w !== 'gold' && who.replace('S', '') === w) w = who === w ? w + 'S' : w; who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); hd.classList.toggle('kid', w !== 'gold'); hd.style.animation = 'none'; void hd.offsetWidth; hd.style.animation = ''; size(w === 'gold' ? 0 : Math.min(0, 200 - D)); bob();
+    const pickWho = w => { if(w !== 'gold' && who.replace('S', '') === w) w = who === w ? w + 'S' : w; who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); hd.classList.toggle('kid', w !== 'gold'); lens.classList.toggle('kl', w !== 'gold'); hd.style.animation = 'none'; void hd.offsetWidth; hd.style.animation = ''; size(w === 'gold' ? 0 : Math.min(0, 240 - D)); bob();
       ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === w.replace('S', ''))); };
     ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === who.replace('S', '')));
     ctl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; e.stopPropagation();
