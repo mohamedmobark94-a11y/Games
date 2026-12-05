@@ -5,7 +5,7 @@
      G3 = F15  the class-tools panel «إدارة الحصة» (traffic light, timer, stars, encouragement): show / fold
      G4 = F16  «🧩 أنشطة الحلقة»: open / close the Qur'an class activities (hw/halaqa.html)
      G5 = F17   🔍 the detective's magnifying glass over the word under the mouse (F5 stays the browser's reload)
-   Also Ctrl+Shift+1…5 (for a keyboard without G keys). Test page: app/keys.html.
+   Also Ctrl+Shift+1…5, or Insert then 1…5 (for a keyboard that records G keys without Ctrl/Shift, e.g. Meetion K9420) (for a keyboard without G keys). Test page: app/keys.html.
    A page may give its own handlers: window.TQG = {g1(){}, g2(){}, g3(){}, g4(){}, ctx(){ return {s, from, to, name} }, wrap(url){ return frameUrl }}. */
 (function(){
   if(window.__tqG) return; window.__tqG = true;
@@ -139,9 +139,13 @@
   }
   addEventListener('pointermove', e => { window.__tqLastXY = [e.clientX, e.clientY]; }, true);
   const ACT = [g1, g2, g3, g4, g5];
+  let armed = 0;
+  const typingIn = e => (e.composedPath ? e.composedPath() : [e.target]).some(x => x && (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA' || x.isContentEditable));
   document.addEventListener('keydown', e => {
     let n = 0;
+    if(e.code === 'Insert' && !e.ctrlKey && !e.altKey && !typingIn(e)){ armed = Date.now(); e.preventDefault(); return; }   // Insert, then 1…5 (a G key recorded with no Ctrl/Shift)
     const m = /^F1([3-7])$/.exec(e.key || '') || /^F1([3-7])$/.exec(e.code || ''); if(m) n = +m[1] - 2;
+    else if(armed && Date.now() - armed < 1500 && /^(Digit|Numpad)[1-5]$/.test(e.code)){ n = +e.code.slice(-1); armed = 0; }
     else if(e.ctrlKey && e.shiftKey && !e.altKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
     if(!n || e.repeat) return;
     e.preventDefault(); e.stopPropagation();

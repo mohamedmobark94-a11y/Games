@@ -41,10 +41,15 @@ kbd{background:#eef4f1;border:1px solid #cfdcd5;border-radius:6px;padding:0 6px;
 <div class="small" style="color:#5b6b63">بديل من غير أزرار G: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>5</kbd></div>
 </div>
 <script>
+/* every key the keyboard sends (down ↓ / up ↑), newest on top — a G key that is recorded wrongly shows here */
+const log = [];
+const add = (e, kind) => { log.unshift(kind + ' ' + e.key + ' (' + e.code + ')' + (e.ctrlKey ? ' +Ctrl' : '') + (e.shiftKey ? ' +Shift' : '') + (e.altKey ? ' +Alt' : '') + (e.repeat ? ' repeat' : ''));
+  log.length = Math.min(log.length, 14); document.getElementById('last').innerHTML = log.map((l, i) => i ? '<div style="font-size:15px;opacity:.75">' + l + '</div>' : l).join(''); };
+document.addEventListener('keyup', e => { e.preventDefault(); add(e, '↑'); });
 document.addEventListener('keydown', e => {
-  e.preventDefault();
-  document.getElementById('last').textContent = 'key: ' + e.key + '   ·   code: ' + e.code + (e.ctrlKey ? ' +Ctrl' : '') + (e.shiftKey ? ' +Shift' : '') + (e.altKey ? ' +Alt' : '');
-  let n = 0; const m = /^F1([3-7])$/.exec(e.key) || /^F1([3-7])$/.exec(e.code); if(m) n = +m[1] - 2; else if(e.ctrlKey && e.shiftKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
+  e.preventDefault(); add(e, '↓');
+  if(e.code === 'Insert'){ window.armed = Date.now(); return; }
+  let n = 0; if(window.armed && Date.now() - window.armed < 1500 && /^(Digit|Numpad)[1-5]$/.test(e.code)){ n = +e.code.slice(-1); window.armed = 0; } const m = /^F1([3-7])$/.exec(e.key) || /^F1([3-7])$/.exec(e.code); if(m) n = +m[1] - 2; else if(!n && e.ctrlKey && e.shiftKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
   if(n){ const d = document.getElementById('k' + n); d.classList.add('hit'); setTimeout(() => d.classList.remove('hit'), 900); }
 });
 </script>
