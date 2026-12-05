@@ -103,6 +103,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
   if(!st.from) st.from = qs.get('s') ? 1 : (S.from || 1);
   if(!st.to) st.to = qs.get('s') ? Math.min(total(st.s), st.from + 4) : (S.to || Math.min(total(st.s), st.from + 4));
   if(st.name) TQHW.name = st.name;
+  window.TQ_KID = st.theme;
   const g = document.getElementById('game');
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn})); }catch(_){} };
   const sname = s => { const x = TQQ.surahs[s - 1] || ['', '']; return E() ? x[1] : x[0]; };
@@ -148,7 +149,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
     g.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const t = b.dataset.q; st.q = st.q.includes(t) ? st.q.filter(x => x !== t) : st.q.concat(t); b.classList.toggle('on', st.q.includes(t)); fix(); tap(); });
     g.querySelectorAll('[data-qn]').forEach(b => b.onclick = () => { st.qn = b.dataset.qn === 'all' ? 'all' : +b.dataset.qn; g.querySelectorAll('[data-qn]').forEach(x => x.classList.toggle('on', x === b)); });
     g.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.mode = b.dataset.m; g.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); if(!st.t.includes('qwrite')){ st.t.push('qwrite'); g.querySelector('[data-a=qwrite]').classList.add('on'); fix(); } });
-    g.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { st.theme = b.dataset.th; g.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
+    g.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { st.theme = window.TQ_KID = b.dataset.th; g.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
     const nm = () => { st.name = g.querySelector('#pN').value.trim(); if(st.name) TQHW.name = st.name; };
     go.onclick = () => { fix(); nm(); save(); run(); };
     if(qz) qz.onclick = () => { fix(); nm(); save(); window.__mzQuizGo({from: st.s + ':' + st.from, to: st.s + ':' + st.to}, st.q, st.qn, st.name); };
