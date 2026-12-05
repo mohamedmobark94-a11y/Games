@@ -105,4 +105,6 @@
 <script src="../../assets/session-kit.js"></script>
 <script>TQKit.float();</script>
 <script src="kit-link.js"></script>
+<script>window.TQG = {ctx: () => { const s = +(document.getElementById('mzSurah') || {}).value || 0, n = ((document.getElementById('mzStudent') || {}).value || '').trim(); return s ? {s, name: n} : {name: n}; }};</script>
+<script src="../../assets/gkeys.js"></script>
 </body></html>

@@ -42,7 +42,7 @@
   }
   if(!html) return fail();
   /* «✅ شرحت الدرس»: a button only the signed-in teacher sees on the last slide (app/taught.js) */
-  html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="../app/taught.js"><\/script></body>') : html + '<script src="../app/taught.js"><\/script>';
+  html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="../app/taught.js"><\/script><script src="../assets/gkeys.js"><\/script></body>') : html + '<script src="../app/taught.js"><\/script><script src="../assets/gkeys.js"><\/script>';
   document.open(); document.write(html); document.close();
 })();
 </script>

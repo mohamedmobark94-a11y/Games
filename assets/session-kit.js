@@ -1,7 +1,7 @@
 /* Session kit «🧰 إدارة الحصة»: classroom tools for live reading sessions (Quran, Noor Al-Bayan).
      <script src="…/tq-fx.js"></script>            (optional: chimes + confetti)
      <script src="…/assets/session-kit.js"></script>
-     TQKit.float()     a floating panel, bottom-right, that folds to a small gold bar
+     TQKit.float()     a floating panel, bottom-right, that folds to a small gold bar (🧩 = class activities, assets/gkeys.js G4)
      TQKit.mount(el)   the same cards inside el
    ⏱ Timer · 🚀 Repetitions (rocket to the moon) · ⭐ Stars · 💬 Encouragement (big message on screen +
    recorded voice) · 🎁 Surprise box. Language button: ع / EN (remembered on this device, 'tk-lang').
@@ -223,8 +223,9 @@
   function float(){
     if(document.getElementById('tkFloat')) return;
     const f = document.createElement('div'); f.id = 'tkFloat'; f.className = 'tk-float'; f.dir = 'rtl';
-    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
+    f.innerHTML = '<div class="tk-fh"><span id="tkTitle" title="صغّر / كبّر · Fold"></span><button id="tkActB" title="أنشطة الحلقة (G4) · Class activities">🧩</button><button id="tkTlB" title="إشارة المرور (G / Y / R) · Traffic light">🚦</button><button id="tkMute" title="كتم كل الأصوات · Mute (Alt+0)"></button><button id="tkLangB" title="اللغة · Language"></button><button id="tkMin" title="صغّر · Fold">—</button></div>';
     document.body.appendChild(f); mount(f);
+    f.querySelector('#tkActB').onclick = e => { e.stopPropagation(); if(window.TQGkeys) TQGkeys.g4(); else window.open('https://mohamedmobark94-a11y.github.io/Games/hw/halaqa.html', '_blank'); };
     const paintMin = m => { f.classList.toggle('min', m); f.querySelector('#tkMin').textContent = m ? '▢' : '—'; };
     let dock = null, hidden = false;
     /* docked like the corrector panel (assets/panel-dock.js): a column on the right that pushes the page aside,
