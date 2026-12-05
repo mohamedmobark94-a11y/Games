@@ -45,6 +45,24 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
 .keys{margin-top:12px;font-size:.85rem;color:var(--muted);text-align:center}
 .keys kbd{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-family:var(--f-en)}
 #tqhwPrev{display:none!important}
+/* hub look */
+.hero{position:relative;border-radius:20px;overflow:hidden;margin-top:10px;padding:22px 20px 18px;background:linear-gradient(100deg,rgba(11,30,45,.92),rgba(11,30,45,.55)),url('../assets/img/lib/nur/start.jpg') center/cover;border:1px solid var(--line)}
+.hero h1{margin:0;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--gold);text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.hero p{margin:4px 0 0;color:#e2e8f0}
+.sec{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.sec h3{margin:0;font-size:1.2rem;color:var(--gold)}
+.sec .tag{font-size:.8rem;color:var(--muted)}
+.act{transition:transform .15s,box-shadow .15s}
+.act:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.act b{width:62px;height:62px;margin:0 auto 4px;border-radius:20px;display:grid;place-items:center;font-size:2rem;background:var(--c,#244e6e);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.act.on b{transform:rotate(-4deg) scale(1.06)}
+.quiz .act b{background:var(--c)}
+.quiz .acts{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.cnt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cnt .opt{min-height:42px;min-width:56px}
+.cnt .opt.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.go.nur{background:linear-gradient(180deg,#ffd98a,#e8b54f);box-shadow:0 8px 22px rgba(232,181,79,.35)}
+.go.play{background:linear-gradient(180deg,#5eead4,#2ec4b6);color:#05312c}
 </style>
 </head>
 <body>
@@ -61,6 +79,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
 <script src="stations.js"></script>
 <script src="../app/quran-data.js"></script>
 <script src="quran.js"></script>
+<script src="nur-quiz.js"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
@@ -78,13 +97,14 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
   const st = {
     s: n(qs.get('s'), S.s || 114), from: n(qs.get('from'), 0), to: n(qs.get('to'), 0),
     t: (qs.get('t') || (S.t || ['qfill', 'qorder']).join(',')).split(',').filter(x => ACTS.some(a => a.t === x)),
-    theme: qs.get('theme') || S.theme || 'boy', mode: S.mode || 'trace', name: qs.get('name') || ''};
+    theme: qs.get('theme') || S.theme || 'boy', mode: S.mode || 'trace', name: qs.get('name') || '',
+    q: Array.isArray(S.q) && S.q.length ? S.q : ['next', 'miss', 'order', 'hear'], qn: S.qn || 5};
   const total = s => (TQQ.ayat || [])[s - 1] || 7;
   if(!st.from) st.from = qs.get('s') ? 1 : (S.from || 1);
   if(!st.to) st.to = qs.get('s') ? Math.min(total(st.s), st.from + 4) : (S.to || Math.min(total(st.s), st.from + 4));
   if(st.name) TQHW.name = st.name;
   const g = document.getElementById('game');
-  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode})); }catch(_){} };
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn})); }catch(_){} };
   const sname = s => { const x = TQQ.surahs[s - 1] || ['', '']; return E() ? x[1] : x[0]; };
 
   function frame(){
@@ -95,29 +115,43 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
   document.getElementById('lng').onclick = () => TQHW.setLang(E() ? 'ar' : 'en');
   document.getElementById('back').onclick = () => { location.href = location.pathname + '?' + new URLSearchParams({s: st.s, from: st.from, to: st.to, t: st.t.join(','), theme: st.theme, name: st.name}).toString(); };
 
+  const QEN = {next: 'Pick the ayah after it', prev: 'Pick the ayah before it', cmpl: 'Pick how the ayah ends', first: 'Pick how the ayah starts', miss: 'One word is hidden — pick it',
+    order: 'Tap the words in order', hear: 'Listen to the reciter, pick the ayah', rule: 'Which tajweed rule is coloured?', hide: 'He recites it from memory'};
   function picker(){
     document.getElementById('t').textContent = '🧩 ' + L('أنشطة الحلقة', 'Class activities');
-    document.getElementById('hi').textContent = L('اختر السورة والآيات والأنشطة، ثم ابدأ مع الطالب.', 'Pick the surah, the ayat and the activities, then start with the student.');
+    document.getElementById('hi').textContent = '';
+    const QT = window.__mzQuizTypes || {};
     const opts = TQQ.surahs.map((x, i) => '<option value="' + (i + 1) + '"' + (i + 1 === st.s ? ' selected' : '') + '>' + (i + 1) + '. ' + (E() ? x[1] : x[0]) + '</option>').join('');
-    g.innerHTML = '<div class="card pk">' +
+    const COL = {qfill: '#2f7d5b', qorder: '#2b5f9e', qnext: '#6b4bb8', qhunt: '#b3541e', qwrite: '#a1366b'};
+    g.innerHTML = '<div class="hero"><h1>' + L('أنشطة الحلقة واختبارات القرآن', 'Class activities & Qur’an quizzes') + '</h1><p>' + L('اختر الآيات، ثم لعبة أو اختبارًا، وابدأ مع الطالب على الشاشة.', 'Pick the ayat, then a game or a quiz, and play it with the student on screen.') + '</p></div>' +
+      '<div class="card pk"><div class="sec"><h3>📖 ' + L('الآيات', 'The ayat') + '</h3></div>' +
       '<div class="row2"><div><label>' + L('السورة', 'Surah') + '</label><select id="pS">' + opts + '</select></div>' +
       '<div><label>' + L('من آية', 'From ayah') + '</label><input id="pF" type="number" min="1" value="' + st.from + '"></div>' +
       '<div><label>' + L('إلى آية', 'To ayah') + '</label><input id="pT" type="number" min="1" value="' + st.to + '"></div></div>' +
-      '<label>' + L('الأنشطة (اختر واحدًا أو أكثر)', 'Activities (one or more)') + '</label><div class="acts">' +
-      ACTS.map(a => '<div role="button" tabindex="0" class="act' + (st.t.includes(a.t) ? ' on' : '') + '" data-a="' + a.t + '"><b>' + a.i + '</b><span>' + (E() ? a.en : a.ar) + '</span><small>' + (E() ? a.den : a.dar) + '</small>' +
-        (a.t === 'qwrite' ? '<div class="wm">' + [['trace', 'تتبّع', 'Trace'], ['memory', 'من الحفظ', 'Memory'], ['both', 'الاثنان', 'Both']].map(m => '<button type="button" class="opt' + (st.mode === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + (E() ? m[2] : m[1]) + '</button>').join('') + '</div>' : '') + '</div>').join('') + '</div>' +
       '<div class="row3"><div><label>' + L('الطالب (اختياري)', 'Student (optional)') + '</label><input id="pN" value="' + TQ.esc(st.name) + '" placeholder="' + L('الاسم', 'Name') + '"></div>' +
-      '<div><label>' + L('الشكل', 'Look') + '</label><div class="themes">' + [['boy', '👦'], ['girl', '👧'], ['teen', '🧑']].map(x => '<button type="button" class="opt' + (st.theme === x[0] ? ' on' : '') + '" data-th="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div></div>' +
-      '<button class="go" id="pGo">▶ ' + L('ابدأ', 'Start') + '</button>' +
-      '<div class="keys">' + L('اختصارات لوحة المفاتيح: ', 'Keyboard: ') + '<kbd>G1</kbd> ' + L('القلم', 'pen') + ' · <kbd>G2</kbd> ' + L('أداة القلم', 'pen tool') + ' · <kbd>G3</kbd> ' + L('أدوات الحلقة', 'class tools') + ' · <kbd>G4</kbd> ' + L('الأنشطة', 'activities') + ' · <kbd>G5</kbd> ' + L('العدسة المكبّرة', 'magnifier') + '</div></div>';
-    const pS = g.querySelector('#pS'), pF = g.querySelector('#pF'), pT = g.querySelector('#pT'), go = g.querySelector('#pGo');
-    const fix = () => { const m = total(st.s); st.from = Math.min(m, n(pF.value, 1)); st.to = Math.min(m, Math.max(st.from, n(pT.value, st.from))); pF.max = pT.max = m; go.disabled = !st.t.length; };
+      '<div><label>' + L('الشكل', 'Look') + '</label><div class="themes">' + [['boy', '👦'], ['girl', '👧'], ['teen', '🧑']].map(x => '<button type="button" class="opt' + (st.theme === x[0] ? ' on' : '') + '" data-th="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div></div></div>' +
+      '<div class="card pk"><div class="sec"><h3>🎮 ' + L('ألعاب الحلقة', 'Class games') + '</h3><span class="tag">' + L('محطات ممتعة بالترتيب، ثم مكافأة', 'Fun stations in a row, then a reward') + '</span></div><div class="acts">' +
+      ACTS.map(a => '<div role="button" tabindex="0" class="act' + (st.t.includes(a.t) ? ' on' : '') + '" data-a="' + a.t + '" style="--c:' + COL[a.t] + '"><b>' + a.i + '</b><span>' + (E() ? a.en : a.ar) + '</span><small>' + (E() ? a.den : a.dar) + '</small>' +
+        (a.t === 'qwrite' ? '<div class="wm">' + [['trace', 'تتبّع', 'Trace'], ['memory', 'من الحفظ', 'Memory'], ['both', 'الاثنان', 'Both']].map(m => '<button type="button" class="opt' + (st.mode === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + (E() ? m[2] : m[1]) + '</button>').join('') + '</div>' : '') + '</div>').join('') + '</div>' +
+      '<button class="go play" id="pGo">▶ ' + L('ابدأ الألعاب', 'Start the games') + '</button></div>' +
+      (Object.keys(QT).length ? '<div class="card pk quiz"><div class="sec"><h3>🏮 ' + L('اختبار «طريق النور»', 'The «Path of Light» quiz') + '</h3><span class="tag">' + L('كل إجابة صحيحة تُضيء فانوسًا في الطريق إلى المسجد', 'Every right answer lights a lantern on the way to the mosque') + '</span></div><div class="acts">' +
+        Object.keys(QT).map(k => '<div role="button" tabindex="0" class="act' + (st.q.includes(k) ? ' on' : '') + '" data-q="' + k + '" style="--c:' + QT[k][4] + '"><b>' + QT[k][2] + '</b><span>' + (E() ? QT[k][1] : QT[k][0]) + '</span><small>' + (E() ? QEN[k] || '' : QT[k][3]) + '</small></div>').join('') + '</div>' +
+        '<div class="cnt"><b>' + L('عدد الأسئلة:', 'Questions:') + '</b>' + [5, 10, 15, 'all'].map(k => '<button type="button" class="opt' + (st.qn === k ? ' on' : '') + '" data-qn="' + k + '">' + (k === 'all' ? L('كل الآيات', 'All ayat') : k) + '</button>').join('') + '</div>' +
+        '<button class="go nur" id="pQz">🏮 ' + L('ابدأ الاختبار', 'Start the quiz') + '</button></div>' : '') +
+      '<div class="keys">' + L('اختصارات لوحة المفاتيح: ', 'Keyboard: ') + '<kbd>G1</kbd> ' + L('القلم', 'pen') + ' · <kbd>G2</kbd> ' + L('أداة القلم', 'pen tool') + ' · <kbd>G3</kbd> ' + L('أدوات الحلقة', 'class tools') + ' · <kbd>G4</kbd> ' + L('الأنشطة', 'activities') + ' · <kbd>G5</kbd> ' + L('العدسة المكبّرة', 'magnifier') + '</div>';
+    const pS = g.querySelector('#pS'), pF = g.querySelector('#pF'), pT = g.querySelector('#pT'), go = g.querySelector('#pGo'), qz = g.querySelector('#pQz');
+    const fix = () => { const m = total(st.s); st.from = Math.min(m, n(pF.value, 1)); st.to = Math.min(m, Math.max(st.from, n(pT.value, st.from))); pF.max = pT.max = m; go.disabled = !st.t.length; if(qz) qz.disabled = !st.q.length; };
+    const tap = () => { if(window.TQFX && TQFX.tap) TQFX.tap(); };
     pS.onchange = () => { st.s = +pS.value; pF.value = 1; pT.value = Math.min(total(st.s), 5); fix(); };
     pF.onchange = pT.onchange = fix;
-    g.querySelectorAll('[data-a]').forEach(b => b.onclick = e => { if(e.target.closest('[data-m]')) return; const t = b.dataset.a; st.t = st.t.includes(t) ? st.t.filter(x => x !== t) : st.t.concat(t); b.classList.toggle('on', st.t.includes(t)); fix(); if(window.TQFX) TQFX.tap && TQFX.tap(); });
+    g.querySelectorAll('[data-a]').forEach(b => b.onclick = e => { if(e.target.closest('[data-m]')) return; const t = b.dataset.a; st.t = st.t.includes(t) ? st.t.filter(x => x !== t) : st.t.concat(t); b.classList.toggle('on', st.t.includes(t)); fix(); tap(); });
+    g.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const t = b.dataset.q; st.q = st.q.includes(t) ? st.q.filter(x => x !== t) : st.q.concat(t); b.classList.toggle('on', st.q.includes(t)); fix(); tap(); });
+    g.querySelectorAll('[data-qn]').forEach(b => b.onclick = () => { st.qn = b.dataset.qn === 'all' ? 'all' : +b.dataset.qn; g.querySelectorAll('[data-qn]').forEach(x => x.classList.toggle('on', x === b)); });
     g.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.mode = b.dataset.m; g.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); if(!st.t.includes('qwrite')){ st.t.push('qwrite'); g.querySelector('[data-a=qwrite]').classList.add('on'); fix(); } });
     g.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { st.theme = b.dataset.th; g.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
-    go.onclick = () => { fix(); st.name = g.querySelector('#pN').value.trim(); if(st.name) TQHW.name = st.name; save(); run(); };
+    const nm = () => { st.name = g.querySelector('#pN').value.trim(); if(st.name) TQHW.name = st.name; };
+    go.onclick = () => { fix(); nm(); save(); run(); };
+    if(qz) qz.onclick = () => { fix(); nm(); save(); window.__mzQuizGo({from: st.s + ':' + st.from, to: st.s + ':' + st.to}, st.q, st.qn, st.name); };
     fix();
   }
 
