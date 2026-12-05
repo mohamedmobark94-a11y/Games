@@ -418,7 +418,11 @@
       /* only the last tapped student is lit; the others go grey, and only his tools show below */
       '#tdChips.has-cur .td-chip:not(.cur){opacity:.45;filter:grayscale(.7);box-shadow:none}' +
       '#tdChips .td-chip.cur{opacity:1;filter:none;box-shadow:0 0 0 3px #c9a227,0 4px 12px rgba(0,0,0,.18);transform:scale(1.06)}' +
-      '#tdList.has-cur .td-row:not(.cur){display:none}';
+      '#tdList.has-cur .td-row:not(.cur){display:none}' +
+      /* «دروس اليوم» folded: still show the picked student's summary (homework, last lesson, last report) under the names */
+      '#tqToday.shut:has(.td-row.cur) .tq-in{display:block!important;padding:2px 14px 10px}' +
+      '#tqToday.shut #page-today *:not(:has(.td-row.cur)):not(.td-row.cur):not(.td-row.cur *){display:none!important}' +
+      '#tqToday.shut #page-today :has(>.td-row.cur){margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}';
     document.head.appendChild(st);
     const hd = document.createElement('div'); hd.id = 'tqTools'; hd.textContent = '🧰 أدوات الطالب المختار';
     after.after(hd); hd.after(L);
