@@ -70,7 +70,8 @@
   const MGURL = f => { try{ if(window.chrome && chrome.runtime && chrome.runtime.id && chrome.runtime.getURL) return chrome.runtime.getURL(f); }catch(_){} return SITE + 'assets/img/lib/tools/' + f; };
   /* the pictures that hold the lens: the gold glass, or a boy / a girl (Canva 3D) holding it. cx, cy = centre of the glass hole (part of width / height), r = its radius (part of width), ar = height / width */
   const MGART = {gold: {f: 'magnifier.png', cx: .3626, cy: .3333, r: .2724, ar: 520 / 480},
-    boy: {f: 'mag-boy.webp', cx: .6879, cy: .2848, r: .1622, ar: 727 / 600}, girl: {f: 'mag-girl.webp', cx: .7722, cy: .2813, r: .1770, ar: 768 / 600}};
+    boy: {f: 'mag-boy-lean.webp', cx: .8355, cy: .5996, r: .1325, ar: 653 / 600}, girl: {f: 'mag-girl-lean.webp', cx: .8292, cy: .6237, r: .1387, ar: 607 / 600},   // bending down to look (funny)
+    boyS: {f: 'mag-boy.webp', cx: .6879, cy: .2848, r: .1622, ar: 727 / 600}, girlS: {f: 'mag-girl.webp', cx: .7722, cy: .2813, r: .1770, ar: 768 / 600}};   // standing
   const MGWHO = () => { let w = ''; try{ w = localStorage.getItem('tq-mag-who') || ''; }catch(_){}
     if(MGART[w]) return w; const k = String(window.TQ_KID || ''), th = document.body ? document.body.dataset.theme || '' : '';
     return /girl/.test(k) || th === 'kid-girl' ? 'girl' : /boy/.test(k) || th === 'kid-boy' ? 'boy' : 'gold'; };
@@ -78,13 +79,16 @@
     if(mg){ mg.close(); return; }
     let D = Math.round(Math.min(380, Math.max(240, innerWidth * .24))), R = D / 2;
     /* the gold magnifying glass (Canva picture, assets/img/lib/tools/magnifier.png): its glass is a hole at (cx .3626, cy .3333) of radius .2724 × width */
-    let who = MGWHO(), A = MGART[who], IW = Math.round((R + 6) / A.r), IH = Math.round(IW * A.ar);
-    let Z = 2.6, x = innerWidth / 2, y = innerHeight / 2, dirty = true, raf = 0;
+    let who = MGWHO(), A = MGART[who];
+    if(who !== 'gold'){ D = Math.min(D, 200); R = D / 2; }   // the children are big pictures: a smaller glass keeps their faces on the screen
+    let IW = Math.round((R + 6) / A.r), IH = Math.round(IW * A.ar);
+    let Z = who === 'gold' ? 2.6 : 3.2, x = innerWidth / 2, y = innerHeight / 2, dirty = true, raf = 0;
     const root = document.createElement('div'); root.id = 'tqMag';
     root.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none';
     root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 24px rgba(0,0,0,.22);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .view{position:absolute;left:0;top:0;transform-origin:0 0}' +
       '#tqMag .glint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 28%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.18),rgba(255,255,255,0) 22%);pointer-events:none}' +
+      '#tqMag .mgimg.kid{animation:tqPeek .6s cubic-bezier(.3,1.5,.5,1)}@keyframes tqPeek{from{transform:translate(-80px,120px) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}' +
       '#tqMag .mgimg{position:absolute;width:' + IW + 'px;height:' + IH + 'px;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .zl{position:absolute;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
       '#tqMag .spark{position:absolute;width:10px;height:10px;pointer-events:none;animation:tqSpark 1s ease-out forwards}' +
@@ -92,8 +96,8 @@
       '@keyframes tqSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}' +
       '#tqMag .ctl{position:fixed;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;pointer-events:auto;background:linear-gradient(180deg,#FFE7A3,#E8B54F);border:2px solid #8a5a1c;border-radius:999px;padding:6px 10px;box-shadow:0 10px 26px rgba(0,0,0,.35);font:800 16px Cairo,system-ui,sans-serif;color:#5b3a0c;direction:ltr}' +
       '#tqMag .ctl button{width:40px;height:40px;border-radius:50%;border:2px solid #8a5a1c;background:#fff8e6;color:#5b3a0c;font:900 20px system-ui;cursor:pointer;display:grid;place-items:center}#tqMag .ctl button:hover{background:#fff}' +
-      '#tqMag .ctl button.on{background:#0e4d3c;color:#fff;border-color:#0e4d3c}#tqMag .mgimg.bob{animation:tqBob .5s ease}@keyframes tqBob{40%{transform:translateY(-10px) rotate(-3deg)}}#tqMag .ctl .zv{min-width:58px;text-align:center}#tqMag .ctl i{width:2px;height:26px;background:#8a5a1c;opacity:.35;margin:0 4px}</style>' +
-      '<div class="dim"></div><div class="ctl"><button data-z="-" title="تصغير · Zoom out (−)">−</button><span class="zv"></span><button data-z="+" title="تكبير · Zoom in (+)">+</button><i></i><button data-s="-" title="عدسة أصغر · Smaller lens" style="font-size:14px">◯</button><button data-s="+" title="عدسة أكبر · Bigger lens" style="font-size:26px">◯</button><i></i><button data-w="gold" title="عدسة ذهبية · Gold lens">🔍</button><button data-w="boy" title="ولد يمسك العدسة · Boy">👦</button><button data-w="girl" title="بنت تمسك العدسة · Girl">👧</button><i></i><button data-x title="إغلاق · Close (Esc)">✕</button></div><div class="lens"><div class="view"></div><div class="glint"></div></div><img class="mgimg" alt="" src="' + MGURL(A.f) + '"><div class="zl"></div>';
+      '#tqMag .ctl button.on{background:#0e4d3c;color:#fff;border-color:#0e4d3c}#tqMag .ctl .zv{min-width:58px;text-align:center}#tqMag .ctl i{width:2px;height:26px;background:#8a5a1c;opacity:.35;margin:0 4px}</style>' +
+      '<div class="dim"></div><div class="ctl"><button data-z="-" title="تصغير · Zoom out (−)">−</button><span class="zv"></span><button data-z="+" title="تكبير · Zoom in (+)">+</button><i></i><button data-s="-" title="عدسة أصغر · Smaller lens" style="font-size:14px">◯</button><button data-s="+" title="عدسة أكبر · Bigger lens" style="font-size:26px">◯</button><i></i><button data-w="gold" title="عدسة ذهبية · Gold lens">🔍</button><button data-w="boy" title="ولد يمسك العدسة (اضغط مرة ثانية لتغيير وقفته) · Boy (click again: other pose)">👦</button><button data-w="girl" title="بنت تمسك العدسة (اضغط مرة ثانية لتغيير وقفتها) · Girl (click again: other pose)">👧</button><i></i><button data-x title="إغلاق · Close (Esc)">✕</button></div><div class="lens"><div class="view"></div><div class="glint"></div></div><img class="mgimg' + (who === 'gold' ? '' : ' kid') + '" alt="" src="' + MGURL(A.f) + '"><div class="zl"></div>';
     const ctl = root.querySelector('.ctl'), zv = root.querySelector('.zv'), dim = root.querySelector('.dim'), lens = root.querySelector('.lens'), view = root.querySelector('.view'), hd = root.querySelector('.mgimg'), zl = root.querySelector('.zl');
     document.documentElement.appendChild(root);
     /* a copy of the page without scripts, sounds, frames or form names; drawings (canvas) are copied as pictures */
@@ -132,10 +136,19 @@
     const zoom = d => { Z = Math.max(1.5, Math.min(8, +(Z + d).toFixed(1))); req(); };
     const size = d => { D = Math.max(160, Math.min(620, D + d)); R = D / 2; IW = Math.round((R + 6) / A.r); IH = Math.round(IW * A.ar);
       lens.style.width = lens.style.height = D + 'px'; hd.style.width = IW + 'px'; hd.style.height = IH + 'px'; req(); };
-    const bob = () => { hd.classList.remove('bob'); void hd.offsetWidth; hd.classList.add('bob'); };
-    const pickWho = w => { who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); size(0); bob();
-      ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === w)); };
-    ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === who));
+    /* the picture is alive: it sways a little, leans the way the mouse moves, and hops when the zoom changes (it turns around the glass, so the glass stays on the word) */
+    let tilt = 0, px = x, hop = 0, raf2 = 0;
+    const live = t => { const vx = x - px; px = x; const tg = Math.max(-14, Math.min(14, vx * .6)); tilt += (tg - tilt) * .1;
+      const kid = who !== 'gold', sway = Math.sin(t / 650) * (kid ? 3 : 1.2), h = hop ? Math.max(0, 1 - (t - hop) / 450) : 0;
+      const up = h ? Math.sin((1 - h) * Math.PI) * (kid ? 16 : 8) : 0;
+      hd.style.transformOrigin = (A.cx * 100) + '% ' + (A.cy * 100) + '%';
+      hd.style.transform = 'translateY(' + (-up) + 'px) rotate(' + (tilt + sway).toFixed(2) + 'deg) scale(' + (1 + up / 260).toFixed(3) + ')';
+      if(h <= 0) hop = 0; raf2 = requestAnimationFrame(live); };
+    raf2 = requestAnimationFrame(live);
+    const bob = () => { hop = performance.now(); };
+    const pickWho = w => { if(w !== 'gold' && who.replace('S', '') === w) w = who === w ? w + 'S' : w; who = w; A = MGART[w]; try{ localStorage.setItem('tq-mag-who', w); }catch(_){} hd.src = MGURL(A.f); size(w === 'gold' ? 0 : Math.min(0, 200 - D)); bob();
+      ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === w.replace('S', ''))); };
+    ctl.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === who.replace('S', '')));
     ctl.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; e.stopPropagation();
       if(b.dataset.w) pickWho(b.dataset.w); else if(b.dataset.z){ zoom(b.dataset.z === '+' ? .4 : -.4); bob(); } else if(b.dataset.s) size(b.dataset.s === '+' ? 60 : -60); else if(b.hasAttribute('data-x')) close(); });
     const key = e => { if(e.key === 'Escape'){ e.preventDefault(); close(); } else if(e.key === '+' || e.key === '=' ){ e.preventDefault(); zoom(.4); } else if(e.key === '-' || e.key === '_'){ e.preventDefault(); zoom(-.4); } else if(e.key === ']'){ e.preventDefault(); size(60); } else if(e.key === '['){ e.preventDefault(); size(-60); } };
@@ -146,7 +159,7 @@
         sp.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M5 0L6.2 3.8 10 5 6.2 6.2 5 10 3.8 6.2 0 5 3.8 3.8z" fill="#FFD84D"/></svg>';
         sp.style.left = (x - 5 + Math.cos(a) * R) + 'px'; sp.style.top = (y - 5 + Math.sin(a) * R) + 'px'; sp.style.setProperty('--dx', Math.cos(a) * 40 + 'px'); sp.style.setProperty('--dy', Math.sin(a) * 40 + 'px');
         root.appendChild(sp); setTimeout(() => sp.remove(), 1000); } }
-    function close(){ mo.disconnect(); clearInterval(tick); removeEventListener('pointermove', mv, true); removeEventListener('scroll', sc, true); removeEventListener('resize', sc);
+    function close(){ cancelAnimationFrame(raf2); mo.disconnect(); clearInterval(tick); removeEventListener('pointermove', mv, true); removeEventListener('scroll', sc, true); removeEventListener('resize', sc);
       removeEventListener('keydown', key, true); removeEventListener('wheel', wh, {capture: true});
       root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(() => root.remove(), 220); mg = null; }
     mg = {close};
