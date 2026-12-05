@@ -321,7 +321,7 @@
             if(/مفيش درس محفوظ/.test(x.textContent)){
               const l = d.ls.find(l => l.id <= today + '~' && (l.id.slice(11) === s.slug || names.indexOf(nk((l.data || {}).student)) >= 0));
               if(l){ const v = l.data || {};
-                x.outerHTML = '<span>' + esc(shortD(l.id.slice(0, 10)) + ' · ' + (v.title || '')) + (v.url ? ' · <a href="' + esc(v.url) + '" target="_blank" rel="noopener">فتحه</a>' : '') + (v.hw ? ' · <a href="' + esc(v.hw) + '" target="_blank" rel="noopener">الواجب</a> <button type="button" class="td-mini" data-hwc="' + esc(v.hw) + '">نسخ اللينك</button>' : '') + '</span>'; return; }
+                x.outerHTML = '<span>' + esc(shortD(l.id.slice(0, 10)) + ' · ' + (v.title || '')) + (v.taught ? ' <small style="color:#15803d">✅ اتشرح</small>' : ' <small style="color:#b45309">⏳ لسه ما اتشرحش</small>') + (v.url ? ' · <a href="' + esc(v.url) + '" target="_blank" rel="noopener">فتحه</a>' : '') + (v.hw ? ' · <a href="' + esc(v.hw) + '" target="_blank" rel="noopener">الواجب</a> <button type="button" class="td-mini" data-hwc="' + esc(v.hw) + '">نسخ اللينك</button>' : '') + '</span>'; return; }
               const a = d.as.find(a => a.student_id === s.id && a.assignments);
               if(a){ const u = site + 'app/hw.html?t=' + a.token;
                 x.outerHTML = '<span>' + esc(shortD(a.sent_at || a.assignments.created_at) + ' · ' + a.assignments.title) + ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">الواجب</a> <button type="button" class="td-mini" data-hwc="' + esc(u) + '">نسخ اللينك</button>' + (a.released ? '' : ' <small style="color:#b45309">(مخفي لسه)</small>') + '</span>'; }
