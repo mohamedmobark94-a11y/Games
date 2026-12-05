@@ -90,6 +90,22 @@
 .tk-float.dock-bottom .tk-c.pop .tk-b{display:block!important}
 .tk-float.dock-bottom .tk-c.pop .tk-fold{font-size:0}.tk-float.dock-bottom .tk-c.pop .tk-fold::before{content:'✕';font-size:16px;color:#0e4d3c}
 @keyframes tkPop{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+.tk-c[data-k=cheer],.tk-c[data-k=stars],.tk-c[data-k=box]{display:none!important}/*tk-goal-v1*/
+.tk-goal{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:12px 6px;border-radius:14px;background:linear-gradient(135deg,#fffaf0,#eef8f3);border:1.5px solid #e5d3a6;margin-bottom:8px}
+.tk-goal .bd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px 'Cairo',sans-serif;color:#9aa8a1;background:#fff;border:2.5px dashed #cfdcd5;transition:.25s}
+.tk-goal .bd.on{background:#177a5b;border:2.5px solid #177a5b;color:#fff;transform:scale(1.08)}
+.tk-goal .bd.pop{animation:tkBd .5s}
+.tk-goal .ln{width:10px;height:3px;border-radius:2px;background:#cfdcd5}.tk-goal .ln.on{background:#177a5b}
+.tk-goal .med{width:58px;height:58px;position:relative;transition:.3s}.tk-goal .med svg{width:100%;height:100%;display:block}
+.tk-goal .med b{position:absolute;inset:0;display:grid;place-items:center;font:900 17px 'Cairo',sans-serif;color:#7a5a12}
+.tk-goal.won .med{animation:tkMed 1.2s ease-in-out infinite}.tk-goal.won .med b{color:#fff}
+.tk-goal.won .med .mf{fill:#177a5b}
+@keyframes tkBd{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1.08)}}
+@keyframes tkMed{0%,100%{transform:scale(1) rotate(0);filter:drop-shadow(0 0 0 #f3c969)}50%{transform:scale(1.12) rotate(8deg);filter:drop-shadow(0 0 10px #f3c969)}}
+.tk-praise{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:8px}
+.tk-praise button{font:700 13px 'Cairo',sans-serif;background:#fffaf0;border:1.5px solid #ecd9a8;border-radius:10px;padding:6px 4px;cursor:pointer;color:#5c4409;line-height:1.3}
+.tk-praise button i{display:block;font-style:normal;font-size:17px}
+.tk-praise button:hover{background:#fff1cc}
 .tk-float.min{width:auto!important;padding:0;max-height:none!important;overflow:visible}
 .tk-float.min .tk-fh{flex-direction:column;gap:6px;padding:9px 6px;border-radius:16px}
 .tk-float.min #tkTitle{font-size:0;line-height:1}.tk-float.min #tkTitle::before{content:'🧰';font-size:20px}
@@ -133,6 +149,14 @@
              ['👂', 'ركّز واستمع', 'Focus and listen', 'focus_listen'], ['🎧', 'استمع جيدًا', 'Listen carefully', 'listen_carefully'],
              ['🗣️', 'ردّد بعدي', 'Repeat after me', 'repeat_after_me'], ['📖', 'اقرأ وحدك', 'Now read alone', 'read_alone']]
   };
+  /* [icon, arabic, english, English voice (George), Arabic voice (gTTS, assets/voice/ar/cheer)] */
+  const PRAISE = [['👏', 'أحسنت!', 'Well done!', 'well_done', 'well_done'], ['🤲', 'جزاك الله خيرًا', 'May Allah reward you', '', 'jazak'],
+    ['🏆', 'ممتاز!', 'Excellent!', 'excellent', 'excellent'], ['💛', 'ما شاء الله!', 'Masha Allah!', 'masha_allah', 'mashaallah'],
+    ['🌟', 'قراءة جميلة!', 'Beautiful reading!', 'beautiful_reading', 'beautiful'], ['🎙️', 'أنت جاهز الآن للتسميع', 'You are ready to recite now', '', 'ready']];
+  const VOICE_AR = 'https://mohamedmobark94-a11y.github.io/Games/assets/voice/ar/cheer/';
+  function say2(en, ar){ // Arabic mode: the Arabic voice; English mode: George (or a chime)
+    if(LANG !== 'en'){ if(!voiceOn || !ar){ bells([784, 1046]); return; } try{ if(cur) cur.pause(); cur = new Audio(VOICE_AR + ar + '.mp3'); cur.play().catch(() => bells([784, 1046])); }catch(_){ bells([784, 1046]); } return; }
+    if(en) speak(en); else bells([784, 1046]); }
   const PRIZES = [['⭐', 'نجمة ذهبية!', 'A golden star!'], ['🎨', 'تختار لون القلم', 'You pick the pen colour'], ['🎵', 'تختار القارئ اللي نسمعه', 'You pick the reciter'],
     ['👑', 'أنت المعلم دقيقة!', 'You are the teacher for one minute!'], ['🏅', 'وسام القارئ المتميز', 'Star reader badge'], ['🎮', 'لعبة في آخر الحصة', 'A game at the end of class'],
     ['📣', 'رسالة حلوة لماما وبابا', 'A happy note to your parents'], ['🖍️', 'ترسم رسمة على السبورة', 'Draw on the board']];
@@ -160,10 +184,11 @@
         '<div class="tk-chips" id="tkLen">' + lens.map(x => '<button data-s="' + x[0] + '"' + (!state.up && x[0] === state.len ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') +
         '<button data-s="up"' + (state.up ? ' class="on"' : '') + '>⏲ ' + T('عدّاد', 'Stopwatch') + '</button></div>' +
         '<div class="tk-row"><button class="tk-btn" id="tkGo">▶ ' + T('ابدأ', 'Start') + '</button><button class="tk-btn pale" id="tkReset">↺ ' + T('من الأول', 'Reset') + '</button></div>') +
-      card('reps', T('🚀 رحلة للقمر · التكرار', '🚀 Journey to the moon'),
-        '<div class="tk-sky" id="tkSky"><div class="tk-path"></div><div class="tk-moon"></div><div class="tk-rocket" id="tkRocket">' + ROCKET + '</div></div>' +
+      card('reps', T('🎯 التكرار والتشجيع', '🎯 Repeat & encourage'),
+        '<div class="tk-goal" id="tkGoal"></div>' +
         '<div class="tk-cnt">' + T('قرأ', 'Read') + ' <b id="tkN">0</b> ' + T('من', 'of') + ' <select class="tk-sel" id="tkTarget">' + [2, 3, 4, 5, 6, 7, 10].map(n => '<option' + (n === state.target ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> ' + T('مرات', 'times') + '</div>' +
-        '<div class="tk-row three"><button class="tk-btn pale" id="tkRepUndo">−</button><button class="tk-btn gold" id="tkRepAdd">✓ ' + T('قرأها كمان مرة', 'One more time') + '</button><button class="tk-btn pale" id="tkRepReset">↺</button></div>') +
+        '<div class="tk-row three"><button class="tk-btn pale" id="tkRepUndo">−</button><button class="tk-btn gold" id="tkRepAdd">✓ ' + T('قرأها مرة أخرى', 'One more time') + '</button><button class="tk-btn pale" id="tkRepReset">↺</button></div>' +
+        '<div class="tk-praise">' + PRAISE.map((c, i) => '<button data-pr="' + i + '"><i>' + c[0] + '</i>' + T(c[1], c[2]) + '</button>').join('') + '</div>') +
       card('stars', T('⭐ النجوم', '⭐ Stars'),
         '<div class="tk-stars" id="tkStars">' + [1, 2, 3, 4, 5].map(i => '<button data-i="' + i + '">' + STAR + '</button>').join('') + '</div>' +
         '<div class="tk-cnt"><b id="tkSN">0</b> / 5 ' + T('نجوم', 'stars') + '</div>' +
@@ -199,20 +224,22 @@
     $('tkLen').onclick = e => { const b = e.target.closest('button'); if(!b) return; $('tkLen').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       state.up = b.dataset.s === 'up'; if(!state.up) state.len = +b.dataset.s; $('tkReset').onclick(); };
     if(run){ cancelAnimationFrame(run); run = null; go(); } else paint();
-    /* repetitions: the rocket hops one dot per reading and lands on the moon at the target */
-    const sky = $('tkSky');
-    sky.insertAdjacentHTML('afterbegin', Array.from({length: 14}, (_, i) => '<i style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 100) + '%"></i>').join(''));
-    const drawReps = won => { const T0 = state.target;
-      sky.querySelectorAll('.tk-dot').forEach(d => d.remove());
-      for(let i = 1; i < T0; i++){ const d = document.createElement('span'); d.className = 'tk-dot' + (i <= state.n ? ' on' : ''); d.style.left = 'calc(34px + (100% - 78px) * ' + (i / T0) + ')'; sky.appendChild(d); }
-      $('tkRocket').style.left = 'calc(34px + (100% - 78px) * ' + Math.min(1, state.n / T0) + ')';
-      $('tkN').textContent = state.n; sky.classList.toggle('won', !!won); };
-    $('tkRepAdd').onclick = () => { if(state.n >= state.target) return; state.n++; const won = state.n === state.target; drawReps(won);
-      if(won){ fx('win'); show('🌙', T('وصلت القمر!', 'You reached the moon!')); speak('you_did_it'); } else fx('ok', $('tkRocket')); };
+    /* repetitions: beads lead to the ayah-end medallion; at the target → praise + voice */
+    const goal = $('tkGoal');
+    const MED = '<svg viewBox="0 0 100 100"><g transform="translate(50 50)"><rect class="mf" x="-34" y="-34" width="68" height="68" rx="6" fill="#f3c969" stroke="#b8862b" stroke-width="3"/><rect class="mf" x="-34" y="-34" width="68" height="68" rx="6" fill="#f3c969" stroke="#b8862b" stroke-width="3" transform="rotate(45)"/><circle r="25" fill="#fffaf0" stroke="#b8862b" stroke-width="3" opacity=".35"/></g></svg>';
+    const num = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    const drawReps = (won, pop) => { const T0 = state.target; let h = '';
+      for(let i = 1; i <= T0; i++) h += '<span class="bd' + (i <= state.n ? ' on' : '') + (i === pop ? ' pop' : '') + '">' + (i <= state.n ? '✓' : num(i)) + '</span><span class="ln' + (i <= state.n ? ' on' : '') + '"></span>';
+      goal.innerHTML = h + '<span class="med" title="' + T('نهاية الآية', 'End of the ayah') + '">' + MED + '<b>' + (won ? '✓' : '۝') + '</b></span>';
+      $('tkN').textContent = state.n; goal.classList.toggle('won', !!won); };
+    const WIN = [4, 5, 0, 1];
+    $('tkRepAdd').onclick = () => { if(state.n >= state.target) return; state.n++; const won = state.n === state.target; drawReps(won, state.n);
+      if(won){ fx('win'); const c = PRAISE[WIN[Math.floor(Math.random() * WIN.length)]]; show('🎯', T(c[1], c[2])); say2(c[3] || 'you_did_it', c[4]); } else fx('ok', goal); };
     $('tkRepUndo').onclick = () => { if(state.n > 0){ state.n--; drawReps(); fx('tap'); } };
     $('tkRepReset').onclick = () => { state.n = 0; drawReps(); fx('whoosh'); };
     $('tkTarget').onchange = e => { state.target = +e.target.value; state.n = Math.min(state.n, state.target); drawReps(); };
-    drawReps();
+    w.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { const c = PRAISE[+b.dataset.pr]; show(c[0], T(c[1], c[2])); say2(c[3], c[4]); fx('win'); });
+    drawReps(state.n >= state.target);
     /* stars */
     const drawStars = pop => { w.querySelectorAll('#tkStars button').forEach(b => { const i = +b.dataset.i; b.classList.toggle('on', i <= state.s); b.classList.toggle('pop', i === pop); }); $('tkSN').textContent = state.s; };
     const setS = v => { const old = state.s; state.s = Math.max(0, Math.min(5, v)); drawStars(state.s > old ? state.s : 0);
@@ -232,7 +259,7 @@
     paintPop(); }
   /* the bottom bar: one button per tool; a tap shows only that tool, big, above the bar (tap again, ✕ or Esc closes) */
   let POP = '';
-  const TABS = () => [['cheer', T('💬 التشجيع', '💬 Encourage')], ['timer', T('⏱ المؤقّت', '⏱ Timer')], ['reps', T('🚀 التكرار', '🚀 Repeat')], ['stars', T('⭐ النجوم', '⭐ Stars')], ['box', T('🎁 المفاجأة', '🎁 Surprise')]];
+  const TABS = () => [['reps', T('🎯 التكرار والتشجيع', '🎯 Repeat & encourage')], ['timer', T('⏱ المؤقّت', '⏱ Timer')]];
   function paintPop(){
     const f = document.getElementById('tkFloat'), tb = document.getElementById('tkTabs');
     if(tb){ tb.innerHTML = TABS().map(t => '<button type="button" data-pop="' + t[0] + '"' + (POP === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>').join('');

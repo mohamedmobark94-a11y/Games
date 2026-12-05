@@ -28,14 +28,14 @@ kbd{background:#eef4f1;border:1px solid #cfdcd5;border-radius:6px;padding:0 6px;
   <div id="k2"><b>G2</b><span>أداة القلم</span></div>
   <div id="k3"><b>G3</b><span>أدوات الحلقة</span></div>
   <div id="k4"><b>G4</b><span>أنشطة الحلقة</span></div>
-  <div id="k5"><b>G5 / F5</b><span>العدسة المكبّرة 🔍</span></div>
+  <div id="k5"><b>G5</b><span>العدسة المكبّرة 🔍</span></div>
 </div>
 <div id="last">…</div>
 <h2 style="font-size:1.15rem;color:#0e4d3c">لو المربعات ما بتنورش:</h2>
 <ol>
   <li>افتح برنامج الكيبورد (مثلًا <b>Logitech G HUB</b>).</li>
   <li>اختار الكيبورد ← <b>Assignments</b> (التعيينات) ← <b>Keys</b>.</li>
-  <li>اسحب المفتاح <kbd>F13</kbd> على <b>G1</b>، و<kbd>F14</kbd> على <b>G2</b>، و<kbd>F15</kbd> على <b>G3</b>، و<kbd>F16</kbd> على <b>G4</b> (ولو فيه <b>G5</b>: <kbd>F17</kbd>). العدسة شغالة كمان بزرار <kbd>F5</kbd> العادي.</li>
+  <li>اسحب المفتاح <kbd>F13</kbd> على <b>G1</b>، و<kbd>F14</kbd> على <b>G2</b>، و<kbd>F15</kbd> على <b>G3</b>، و<kbd>F16</kbd> على <b>G4</b> (ولو فيه <b>G5</b>: <kbd>F17</kbd>).</li>
   <li>ارجع هنا واضغطهم تاني — كل مربع لازم ينوّر أخضر.</li>
 </ol>
 <div class="small" style="color:#5b6b63">بديل من غير أزرار G: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>5</kbd></div>
@@ -44,7 +44,7 @@ kbd{background:#eef4f1;border:1px solid #cfdcd5;border-radius:6px;padding:0 6px;
 document.addEventListener('keydown', e => {
   e.preventDefault();
   document.getElementById('last').textContent = 'key: ' + e.key + '   ·   code: ' + e.code + (e.ctrlKey ? ' +Ctrl' : '') + (e.shiftKey ? ' +Shift' : '') + (e.altKey ? ' +Alt' : '');
-  let n = 0; const m = /^F1([3-7])$/.exec(e.key) || /^F1([3-7])$/.exec(e.code); if(m) n = +m[1] - 2; else if(e.key === 'F5') n = 5; else if(e.ctrlKey && e.shiftKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
+  let n = 0; const m = /^F1([3-7])$/.exec(e.key) || /^F1([3-7])$/.exec(e.code); if(m) n = +m[1] - 2; else if(e.ctrlKey && e.shiftKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
   if(n){ const d = document.getElementById('k' + n); d.classList.add('hit'); setTimeout(() => d.classList.remove('hit'), 900); }
 });
 </script>

@@ -4,7 +4,7 @@
      G2 = F14  next pen tool (pen → highlighter → laser/eraser)
      G3 = F15  the class-tools panel «إدارة الحصة» (traffic light, timer, stars, encouragement): show / fold
      G4 = F16  «🧩 أنشطة الحلقة»: open / close the Qur'an class activities (hw/halaqa.html)
-     G5 = F17, or F5   🔍 the detective's magnifying glass over the word under the mouse (Ctrl+F5 still reloads the page)
+     G5 = F17   🔍 the detective's magnifying glass over the word under the mouse (F5 stays the browser's reload)
    Also Ctrl+Shift+1…5 (for a keyboard without G keys). Test page: app/keys.html.
    A page may give its own handlers: window.TQG = {g1(){}, g2(){}, g3(){}, g4(){}, ctx(){ return {s, from, to, name} }, wrap(url){ return frameUrl }}. */
 (function(){
@@ -63,29 +63,29 @@
     document.body.appendChild(ov);
   }
 
-  /* G5 / F5 — 🔍 «عدسة المحقق»: a big magnifying glass that follows the mouse or pen; the word under it shows very large.
+  /* G5 — 🔍 «عدسة المحقق»: a big magnifying glass that follows the mouse or pen; the word under it shows very large.
      A copy of the page (redrawn when the page changes) is shown enlarged inside the round lens; outside the lens the screen dims
-     a little so the child looks at the word. + / − (or Shift + wheel) change the zoom, Esc or F5 again closes it. */
+     a little so the child looks at the word. + / − (or Shift + wheel) change the zoom, Esc or G5 again closes it. */
   let mg = null;
+  const MGIMG = (() => { try{ if(window.chrome && chrome.runtime && chrome.runtime.id && chrome.runtime.getURL) return chrome.runtime.getURL('magnifier.png'); }catch(_){} return SITE + 'assets/img/lib/tools/magnifier.png'; })();
   function g5(){
     if(mg){ mg.close(); return; }
     const D = Math.round(Math.min(380, Math.max(240, innerWidth * .24))), R = D / 2;
+    /* the gold magnifying glass (Canva picture, assets/img/lib/tools/magnifier.png): its glass is a hole at (cx .3626, cy .3333) of radius .2724 × width */
+    const IW = Math.round((R + 6) / .2724), IH = Math.round(IW * 520 / 480);
     let Z = 2.6, x = innerWidth / 2, y = innerHeight / 2, dirty = true, raf = 0;
     const root = document.createElement('div'); root.id = 'tqMag';
     root.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none';
-    root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 7px #E2B85C,0 0 0 12px #8a5a1c,0 14px 40px rgba(0,0,0,.45),inset 0 0 30px rgba(0,0,0,.25);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
+    root.innerHTML = '<style>#tqMag .dim{position:absolute;inset:0;transition:opacity .3s}#tqMag .lens{position:absolute;width:' + D + 'px;height:' + D + 'px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 24px rgba(0,0,0,.22);animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .view{position:absolute;left:0;top:0;transform-origin:0 0}' +
       '#tqMag .glint{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 28%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.18),rgba(255,255,255,0) 22%);pointer-events:none}' +
-      '#tqMag .handle{position:absolute;width:' + Math.round(D * .62) + 'px;height:' + Math.round(D * .62) + 'px;pointer-events:none;animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
+      '#tqMag .mgimg{position:absolute;width:' + IW + 'px;height:' + IH + 'px;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:tqMagIn .35s cubic-bezier(.3,1.5,.5,1)}' +
       '#tqMag .zl{position:absolute;font:900 15px Cairo,system-ui,sans-serif;color:#5b3a0c;background:#FFE7A3;border:2px solid #8a5a1c;border-radius:999px;padding:0 9px;pointer-events:none}' +
       '#tqMag .spark{position:absolute;width:10px;height:10px;pointer-events:none;animation:tqSpark 1s ease-out forwards}' +
       '@keyframes tqMagIn{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}' +
       '@keyframes tqSpark{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}</style>' +
-      '<div class="dim"></div><svg class="handle" viewBox="0 0 100 100"><defs><linearGradient id="tqMagW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a3d"/><stop offset="1" stop-color="#6e4214"/></linearGradient></defs>' +
-      '<rect x="6" y="40" width="22" height="16" rx="4" transform="rotate(45 17 48)" fill="#E2B85C" stroke="#8a5a1c" stroke-width="3"/>' +
-      '<rect x="22" y="38" width="76" height="22" rx="11" transform="rotate(45 60 49)" fill="url(#tqMagW)" stroke="#5b3a0c" stroke-width="3"/>' +
-      '<circle cx="80" cy="80" r="4" fill="#FFE7A3"/></svg><div class="lens"><div class="view"></div><div class="glint"></div></div><div class="zl"></div>';
-    const dim = root.querySelector('.dim'), lens = root.querySelector('.lens'), view = root.querySelector('.view'), hd = root.querySelector('.handle'), zl = root.querySelector('.zl');
+      '<div class="dim"></div><div class="lens"><div class="view"></div><div class="glint"></div></div><img class="mgimg" alt="" src="' + MGIMG + '"><div class="zl"></div>';
+    const dim = root.querySelector('.dim'), lens = root.querySelector('.lens'), view = root.querySelector('.view'), hd = root.querySelector('.mgimg'), zl = root.querySelector('.zl');
     document.documentElement.appendChild(root);
     /* a copy of the page without scripts, sounds, frames or form names; drawings (canvas) are copied as pictures */
     function snap(){
@@ -109,7 +109,7 @@
     function draw(){
       raf = 0;
       lens.style.left = (x - R) + 'px'; lens.style.top = (y - R) + 'px';
-      hd.style.left = (x + R * .55) + 'px'; hd.style.top = (y + R * .55) + 'px';
+      hd.style.left = (x - IW * .3626) + 'px'; hd.style.top = (y - IH * .3333) + 'px';
       zl.style.left = (x - 22) + 'px'; zl.style.top = (y - R - 34) + 'px'; zl.textContent = '×' + Z.toFixed(1).replace('.0', '');
       view.style.transform = 'translate(' + (R - x * Z) + 'px,' + (R - y * Z) + 'px) scale(' + Z + ')';
       dim.style.background = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, transparent ' + (R + 10) + 'px, rgba(10,20,30,.28) ' + (R + 14) + 'px)';
@@ -142,7 +142,6 @@
   document.addEventListener('keydown', e => {
     let n = 0;
     const m = /^F1([3-7])$/.exec(e.key || '') || /^F1([3-7])$/.exec(e.code || ''); if(m) n = +m[1] - 2;
-    else if(e.key === 'F5' && !e.ctrlKey && !e.shiftKey && !e.altKey) n = 5;                                  // F5 = the lens (Ctrl+F5 still reloads)
     else if(e.ctrlKey && e.shiftKey && !e.altKey && /^Digit[1-5]$/.test(e.code)) n = +e.code.slice(5);
     if(!n || e.repeat) return;
     e.preventDefault(); e.stopPropagation();
