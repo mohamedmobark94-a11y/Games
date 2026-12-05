@@ -212,7 +212,17 @@
       '<button type="button" id="tqFlRe" title="دوّر تاني على درس اليوم" style="border:1.5px solid #c99a3f;background:#fff;color:#8a6620;border-radius:8px;padding:4px 11px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap">↻ تحديث</button>' +
       '<button type="button" id="tqFlGo" style="border:1.5px solid #c99a3f;background:#fff;color:#8a6620;border-radius:8px;padding:4px 11px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap">⬇ املأ من الدرس</button>';
     sec.prepend(bar);
-    const say = (html, can) => { bar.style.display = html ? 'flex' : 'none'; $g('tqFlMsg').innerHTML = html; $g('tqFlGo').disabled = !can; $g('tqFlGo').style.opacity = can ? 1 : .45; };
+    /* the same three links (lesson, homework, student page) also at the top of the page, above «دروس اليوم» */
+    const top = document.createElement('div'); top.id = 'tqTopLinks';
+    top.style.cssText = 'display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:10px auto 0;max-width:1200px;padding:7px 12px;border:1.5px solid #c99a3f;border-radius:12px;background:#fffdf6;direction:rtl;font-size:13px';
+    top.addEventListener('click', e => { const b = e.target.closest('[data-tqcopy]'); if(!b) return;
+      const u = b.dataset.tqcopy, ok = () => { b.textContent = '✅'; setTimeout(() => b.textContent = '📋', 1200); };
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok, () => { window.prompt('انسخ اللينك:', u); }); });
+    const placeTop = () => { const pr = $g('page-report') || document.body; if(pr.firstChild !== top) pr.insertBefore(top, pr.firstChild); };
+    const say = (html, can) => { bar.style.display = html ? 'flex' : 'none'; $g('tqFlMsg').innerHTML = html; $g('tqFlGo').disabled = !can; $g('tqFlGo').style.opacity = can ? 1 : .45;
+      const lk = $g('tqFlMsg').querySelector('[data-tqcopy]'), box = lk && lk.closest('div'), who = String(($g('student') || {}).value || '').trim();
+      if(box){ top.innerHTML = '<b style="color:#0e4d3c">🔗 ' + esc(who) + '</b>' + box.outerHTML.replace('margin-top:6px', 'margin:0'); top.style.display = 'flex'; placeTop(); }
+      else top.style.display = 'none'; };
 
     function put(force){
       const L = current && current.lesson; if(!L) return [[], []];
