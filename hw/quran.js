@@ -720,9 +720,9 @@
         const upd = () => { if(lc) lc.textContent = LQ ? '🔎 ' + ws.filter(w => found.has(w.dataset.wi) && w.querySelector('.qlx')).length + ' / ' + need : '✨ ' + g.querySelectorAll('.qlx').length + ' ' + L('مرة', 'times'); };
         upd();
         ws.forEach(w => w.onclick = () => { if(!LQ){ pop(w); return; }
-          if(w.querySelector('.qlx')){ if(found.has(w.dataset.wi)) return; found.add(w.dataset.wi); w.querySelectorAll('.qlx').forEach(z => z.classList.remove('hide')); ok(w); pop(w); upd();
+          if(w.querySelector('.qlx')){ if(found.has(w.dataset.wi)) return; found.add(w.dataset.wi); w.querySelectorAll('.qlx').forEach(z => z.classList.remove('hide')); chime(1); pop(w); upd();
             if(ws.filter(z => z.querySelector('.qlx')).every(z => found.has(z.dataset.wi))) setTimeout(() => react(0), 500); }
-          else bad(w); });
+          else w.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 300}); });
       }
       const LCODE = c => ({'ا': '627', 'ى': '627'})[c] || c.charCodeAt(0).toString(16);
       const sayLetter = c => { try{ new Audio((C.base || '../') + 'assets/audio/hats-sounds/clips/s_' + LCODE(c) + '_a.mp3').play().catch(() => {}); }catch(_){} };
@@ -736,9 +736,13 @@
       function clap(){ try{ const ac = window.__qac = window.__qac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume();
         for(let k = 0; k < 14; k++){ const t = ac.currentTime + k * .09 + Math.random() * .03, len = .06, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0); for(let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
           const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), gn = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 700; gn.gain.value = .55; src.buffer = buf; src.connect(bp).connect(gn).connect(ac.destination); src.start(t); } }catch(_){} }
+      /* sound effects only — no spoken voice */
+      function chime(k){ try{ const ac = window.__qac = window.__qac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume();
+        const N = [[523, 659, 784, 1047], [659, 784, 988, 1319], [587, 740, 880, 1175], [523, 784, 1047, 1568]][(k - 1) % 4];
+        N.concat([N[3] * 1.26]).forEach((f, j) => { const t = ac.currentTime + j * .11, o = ac.createOscillator(), gn = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.22, t + .02); gn.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + .55); });
+        for(let j = 0; j < 8; j++){ const t = ac.currentTime + .5 + j * .05, o = ac.createOscillator(), gn = ac.createGain(); o.type = 'sine'; o.frequency.value = 2000 + Math.random() * 2500; gn.gain.setValueAtTime(.06, t); gn.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + .16); } }catch(_){} }
       function react(k){ const r = RX[k];
-        if(k === 0) clap(); else try{ window.TQFX && TQFX.cheer && TQFX.cheer('ok'); }catch(_){}
-        setTimeout(() => { try{ new Audio((C.base || '../') + 'assets/voice/ar/cheer/' + r[3] + '.mp3').play().catch(() => {}); }catch(_){} }, k === 0 ? 900 : 150);
+        if(k === 0) clap(); else chime(k);
         const ban = document.createElement('div'); ban.className = 'qban'; ban.innerHTML = '<span>' + r[0] + '</span>' + L(r[1], r[2]) + (k === 0 ? '!' : ''); document.body.appendChild(ban); setTimeout(() => ban.classList.add('out'), 1900); setTimeout(() => ban.remove(), 2400);
         for(let j = 0; j < 26; j++){ const e = document.createElement('div'); e.className = 'qrain'; e.textContent = r[0]; e.style.left = Math.random() * 100 + 'vw'; e.style.fontSize = (28 + Math.random() * 40) + 'px'; e.style.animationDelay = Math.random() * .6 + 's'; e.style.animationDuration = (1.8 + Math.random() * 1.2) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 3800); } }
       const ph = t => { phase = t; const el = g.querySelector('[data-ph]'); if(el) el.innerHTML = t; };
@@ -773,9 +777,9 @@
         }catch(_){ mr = null; ph('⚠️ ' + L('لم يُسمح بالمايك', 'Microphone not allowed')); }
       }
       function done(b){
-        stop(); const ch = chunk(); ch.forEach(v => lit.add(v.n)); ok(b); react(lit.size >= A.length ? 0 : 1 + Math.floor(Math.random() * 4));
+        stop(); const ch = chunk(); ch.forEach(v => lit.add(v.n)); react(lit.size >= A.length ? 0 : 1 + Math.floor(Math.random() * 4));
         C.mark('🎙️ ' + L('احفظ معي', 'Memorise') + ': ' + nameAr(x.s) + ' ' + ch.map(v => v.n).join('،'), 'حفظها', true);
-        if(lit.size >= A.length){ draw(); try{ window.TQFX && TQFX.win && TQFX.win(); }catch(_){} setTimeout(() => { if(my === C.state.gen) C.endCard(x, i, lit.size, A.length); }, 1800); return; }
+        if(lit.size >= A.length){ draw(); setTimeout(() => { if(my === C.state.gen) C.endCard(x, i, lit.size, A.length); }, 1800); return; }
         if(S.span !== 'all'){ const nx = A.findIndex(v => !lit.has(v.n)); cur = nx < 0 ? cur : nx; }
         draw();
       }
