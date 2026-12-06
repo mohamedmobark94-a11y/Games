@@ -590,8 +590,8 @@ W.countBeats=o=>add(o,()=>{const MX=Math.max(...o.items.map(x=>x.n));return `${o
   b._t=setInterval(()=>{if(k<x.n){bs[k++].classList.add('lit');snd('tick')}else{clearInterval(b._t);seen.add(i);if(seen.size===o.items.length)win(el)}},o.ms||600)})},{center:true});
 
 W.discuss=o=>add(o,()=>`<div class="dq">${L(o.q)}</div><div class="hints">${(o.hints||[]).map(h=>`<div class="hint" hidden>💡 ${L(h)}</div>`).join('')}</div>
- <div class="row">${o.hints&&o.hints.length?`<button class="btn sm ghost" data-h>${L(UI.hint)}</button>`:''}<button class="btn sm" data-a>${L(o.btn||UI.reveal)}</button></div><div class="dans" data-an hidden>${L(o.a)}</div>`,
- el=>{const h=$('[data-h]',el);if(h)h.onclick=()=>{const n=$('.hint[hidden]',el);if(n){n.hidden=false;fx.tap();intro(n)}if(!$('.hint[hidden]',el))h.hidden=true};$('[data-a]',el).onclick=()=>{const a=$('[data-an]',el);a.hidden=false;intro(a);win(el)}},{center:true});
+ <div class="row">${o.hints&&o.hints.length?`<button class="btn sm ghost" data-h>${L(UI.hint)}</button>`:''}${o.a?`<button class="btn sm" data-a>${L(o.btn||UI.reveal)}</button>`:''}</div>${o.a?`<div class="dans" data-an hidden>${L(o.a)}</div>`:''}`,
+ el=>{const h=$('[data-h]',el);if(h)h.onclick=()=>{const n=$('.hint[hidden]',el);if(n){n.hidden=false;fx.tap();intro(n)}if(!$('.hint[hidden]',el))h.hidden=true};const ab=$('[data-a]',el);if(ab)ab.onclick=()=>{const a=$('[data-an]',el);a.hidden=false;intro(a);win(el)}},{center:true});
 
 W.reading=o=>add(o,()=>`<div class="read" style="--rfs:${o.fs||32}px">${o.paras.map(p=>`<p>${L(p)}</p>`).join('')}</div>${o.terms?`<div class="terms">${o.terms.map((t,i)=>`<button class="term ${hasAr(L1(t[0]))?'ar':''}" data-i="${i}">${L(t[0])}</button>`).join('')}</div><div class="tdef" data-df>${L(UI.tapWord)}</div>`:''}${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`,
  el=>{const df=$('[data-df]',el),seen=new Set();$$('.term',el).forEach(b=>b.onclick=()=>{const t=o.terms[+b.dataset.i];df.innerHTML=`<b>${L(t[0])}</b> — ${L(t[1])}`;b.classList.add('on');seen.add(b.dataset.i);if(t[2])hear(t[2]);fx.tap();if(seen.size===o.terms.length)win(el)})});
