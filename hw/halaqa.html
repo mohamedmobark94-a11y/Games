@@ -85,6 +85,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
   const E = () => TQHW.lang === 'en' ? 1 : 0, T = x => x == null ? '' : typeof x === 'string' ? x : (E() ? (x.en || x.ar) : (x.ar || x.en)) || '';
   const L = (ar, en) => E() ? en : ar;
   const ACTS = [
+    {t: 'qmem',   i: '🎙️', ar: 'احفظ معي', en: 'Memorise with me', dar: 'تكرار وسرعة وردّد معي وسجّل صوتك', den: 'Repeat, speed, repeat-with-me, record'},
     {t: 'qfill',  i: '🧩', ar: 'أكمل الآية', en: 'Complete the ayah', dar: 'فراغات وبطاقات كلمات', den: 'Blanks + word cards'},
     {t: 'qorder', i: '🔀', ar: 'رتّب الكلمات', en: 'Order the words', dar: 'يرتّب كلمات الآية', den: 'Put the words in order'},
     {t: 'qnext',  i: '⏭', ar: 'الآية التالية', en: 'The next ayah', dar: 'بماذا تبدأ الآية التالية؟', den: 'How does the next ayah start?'},
@@ -128,7 +129,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
     document.getElementById('hi').textContent = '';
     const QT = window.__mzQuizTypes || {};
     const opts = TQQ.surahs.map((x, i) => '<option value="' + (i + 1) + '"' + (i + 1 === st.s ? ' selected' : '') + '>' + (i + 1) + '. ' + (E() ? x[1] : x[0]) + '</option>').join('');
-    const COL = {qfill: '#2f7d5b', qorder: '#2b5f9e', qnext: '#6b4bb8', qprev: '#4b5fb8', qfirst: '#8a5a1e', qend: '#1e7a8a', qhear: '#2a8a5e', qhunt: '#b3541e', qrule: '#b83a7a', qhide: '#6b3aa8', qwrite: '#a1366b'};
+    const COL = {qmem: '#c0862a', qfill: '#2f7d5b', qorder: '#2b5f9e', qnext: '#6b4bb8', qprev: '#4b5fb8', qfirst: '#8a5a1e', qend: '#1e7a8a', qhear: '#2a8a5e', qhunt: '#b3541e', qrule: '#b83a7a', qhide: '#6b3aa8', qwrite: '#a1366b'};
     g.innerHTML = '<div class="hero"><h1>' + L('ألعاب الحلقة', 'Class games') + '</h1><p>' + L('اختر الآيات والألعاب، وابدأ مع الطالب على الشاشة. كل الآيات وأصواتها من Quran.com.', 'Pick the ayat and the games, and play with the student on screen. All ayat and audio from Quran.com.') + '</p></div>' +
       '<div class="card pk"><div class="sec"><h3>📖 ' + L('الآيات', 'The ayat') + '</h3></div>' +
       '<div class="row2"><div><label>' + L('السورة', 'Surah') + '</label><select id="pS">' + opts + '</select></div>' +

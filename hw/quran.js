@@ -26,6 +26,32 @@
 .qtool .sw.on{box-shadow:0 0 0 3px var(--gold)}
 .qpaper{background:#FFFBF0;color:#1d1d1d;border-radius:16px;border:3px double #C9A227;box-shadow:inset 0 0 0 6px #FFF3D6,inset 0 0 0 7px #E8D29A;padding:14px 16px;direction:rtl;overflow:auto;max-height:72vh}
 .qtext{font:400 calc(1.9rem * var(--qz,1))/2.35 ${FONT};text-align:center;word-spacing:.08em}
+
+.qmset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:800;margin:6px 0}
+.qmset select{font:inherit;font-weight:700;border:2px solid var(--line,#2B5274);border-radius:12px;padding:2px 8px;min-height:40px;background:var(--card,#fff);color:inherit}
+.qtg{font:inherit;font-weight:800;border:2px solid var(--line,#2B5274);border-radius:999px;padding:4px 14px;min-height:40px;cursor:pointer;background:transparent;color:inherit}
+.qtg.on{background:var(--gold,#F2C14E);border-color:var(--gold,#F2C14E);color:#1b1b1b}
+.qlan{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0;direction:rtl}
+.qlan button{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:2px 4px;border-radius:14px;color:inherit;font-weight:800}
+.qlan img{width:58px;height:76px;object-fit:contain;filter:grayscale(.25) brightness(.9);transition:.3s}
+.qlan .lit img{filter:drop-shadow(0 0 10px #FFC53D) drop-shadow(0 0 4px #FFE08A);animation:lanOn .6s cubic-bezier(.3,1.7,.5,1)}
+.qlan .cur{background:rgba(242,193,78,.22);outline:2px solid var(--gold,#F2C14E)}
+@keyframes lanOn{0%{transform:scale(.6)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.qay{border-radius:12px;transition:background .3s;padding:0 .1em}
+.qay.play{background:#FFF0B8;box-shadow:0 0 0 4px #FFE58A}
+.qtext.tj tajweed.ham_wasl,.qtext.tj tajweed.slnt,.qtext.tj tajweed.laam_shamsiyah{color:#AAAAAA}
+.qtext.tj tajweed.madda_normal{color:#537FFF}.qtext.tj tajweed.madda_permissible{color:#4050FF}.qtext.tj tajweed.madda_necessary{color:#000EBC}.qtext.tj tajweed.madda_obligatory{color:#2144C1}
+.qtext.tj tajweed.qalaqah{color:#DD0008}.qtext.tj tajweed.ikhafa_shafawi{color:#D500B7}.qtext.tj tajweed.ikhafa{color:#9400A8}.qtext.tj tajweed.idgham_shafawi{color:#58B800}
+.qtext.tj tajweed.iqlab{color:#26BFFD}.qtext.tj tajweed.idgham_ghunnah{color:#169777}.qtext.tj tajweed.idgham_wo_ghunnah{color:#169200}.qtext.tj tajweed.idgham_mutajanisayn,.qtext.tj tajweed.idgham_mutaqaribayn{color:#A1A1A1}.qtext.tj tajweed.ghunnah{color:#FF7E1E}
+.qleg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.85rem;font-weight:700;margin-top:6px}
+.qleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+.qphase{text-align:center;font-weight:800;font-size:1.25rem;min-height:1.7em;margin:8px 0;color:var(--gold,#C99A2E)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qctl button{font:inherit;font-weight:800;border:2px solid var(--line,#2B5274);border-radius:16px;padding:6px 14px;min-height:50px;cursor:pointer;background:var(--card,#fff);color:inherit}
+.qctl .big{background:var(--teal,#2EC4B6);border-color:var(--teal,#2EC4B6);color:#062b28;font-size:1.15rem;min-width:130px}
+.qctl .okb{background:#2ECC71;border-color:#2ECC71;color:#06301a}
+.qctl .recon{background:#FF6B6B;border-color:#FF6B6B;color:#fff;animation:recP 1s infinite}
+@keyframes recP{50%{opacity:.6}}
 .qmk{background:#FDE68A;color:#B91C1C;border-radius:8px;padding:0 .08em;box-shadow:0 0 0 3px #F59E0B inset}
 .qhid{position:relative;color:transparent;background:linear-gradient(135deg,#FCD34D,#F59E0B);border-radius:10px;cursor:pointer;transition:.25s}
 .qhid.peek{color:inherit;background:#FEF3C7}
@@ -577,7 +603,95 @@
       g.innerHTML = '<div class="card">' + C.head(x) + '<iframe src="../games/xo-showdown.html" title="XO" style="width:100%;height:min(78vh,860px);border:0;border-radius:16px;background:#0E1F2E"></iframe>' + C.nextBtn(i) + '</div>';
       C.bindNext(); C.finish(i);
     }
-    return {qfill, qwrite, qorder, qnext, qhunt, qprev, qfirst, qend, qhear, qrule, qhide, xo};
+
+    /* 🎙️ احفظ معي — memorise with al-Husary: repeat ×N, speed, «repeat with me» gaps (bells), colour tajweed, record & compare, a lantern lights for each ayah */
+    function qmem(x, i){
+      const my = C.state.gen, K = 'tq-mem', LS = (() => { try{ return JSON.parse(localStorage.getItem(K)) || {}; }catch(_){ return {}; } })();
+      const S = Object.assign({rep: 3, speed: 1, span: 1, echo: true, color: true}, LS), save = () => { try{ localStorage.setItem(K, JSON.stringify(S)); }catch(_){} };
+      const LAN = (C.base || '../') + 'assets/img/lib/quran/';
+      let A = [], H = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
+      const au = new Audio(); au.preload = 'auto';
+      const url = a => 'https://everyayah.com/data/Husary_Muallim_128kbps/' + String(x.s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
+      const chunk = () => S.span === 'all' ? A : A.slice(cur, cur + (+S.span));
+      loading(x);
+      range(x.s, x.from, x.to).then(V => { A = V; return Promise.all(V.map(v => tajw(x.s, v.n).then(h => { H[v.n] = h; }).catch(() => {}))); }).then(() => { if(my === C.state.gen) draw(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      const txt = v => (S.color && H[v.n] ? H[v.n].replace(/<span class=end>.*?<\/span>/g, '').trim() : v.words.map(w => w.t).join(' ')) + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>';
+      const sel = (id, opts, val) => '<select data-set="' + id + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+      function draw(){
+        if(my !== C.state.gen) return;
+        const ch = chunk(), all = A.length;
+        g.innerHTML = '<div class="card qmem">' + C.head(x) + ref(x) +
+          '<div class="qmset">🔁 ' + sel('rep', [1,2,3,4,5,6,7,8,9,10].map(n => [n, n + '×']), S.rep) +
+            ' ⏩ ' + sel('speed', [[.75, '0.75x'], [1, '1x'], [1.25, '1.25x'], [1.5, '1.5x'], [2, '2x']], S.speed) +
+            ' 📏 ' + sel('span', [[1, L('آية', '1 ayah')], [2, L('آيتان', '2 ayat')], [3, L('٣ آيات', '3 ayat')], ['all', L('السورة كلها', 'All')]], S.span) +
+            '<button type="button" class="qtg' + (S.echo ? ' on' : '') + '" data-tg="echo">🗣️ ' + L('ردّد معي', 'Repeat with me') + '</button>' +
+            '<button type="button" class="qtg' + (S.color ? ' on' : '') + '" data-tg="color">🎨 ' + L('تجويد ملوّن', 'Colour tajweed') + '</button></div>' +
+          '<div class="qlan">' + A.map((v, k) => '<button type="button" data-ln="' + k + '" class="' + (lit.has(v.n) ? 'lit' : '') + (ch.includes(v) ? ' cur' : '') + '"><img src="' + LAN + (lit.has(v.n) ? 'lantern-on.webp' : 'lantern-off.webp') + '" alt=""><span>' + arNum(v.n) + '</span></button>').join('') + '</div>' +
+          '<div class="qtool">' + zoomBtns + '<button type="button" data-mn="' + ch[0].n + '">📖 ' + L('المعنى', 'Meaning') + '</button></div>' +
+          '<div class="qpaper"><div class="qtext' + (S.color ? ' tj' : '') + '" style="--qz:' + zoom + '">' + ch.map(v => '<span class="qay' + (playing === v.n ? ' play' : '') + '" data-ay="' + v.n + '">' + txt(v) + '</span>').join(' ') + '</div></div>' +
+          '<div class="qmean" data-mbox="' + ch[0].n + '" hidden></div>' +
+          (S.color ? '<div class="qleg">' + [['#9400A8', 'إخفاء', 'Ikhfaʾ'], ['#169777', 'إدغام', 'Idgham'], ['#26BFFD', 'إقلاب', 'Iqlab'], ['#FF7E1E', 'غنة', 'Ghunnah'], ['#DD0008', 'قلقلة', 'Qalqalah'], ['#537FFF', 'مد', 'Madd'], ['#AAAAAA', 'لا يُنطق', 'Silent']].map(c => '<span><i style="background:' + c[0] + '"></i>' + L(c[1], c[2]) + '</span>').join('') + '</div>' : '') +
+          '<div class="qphase" data-ph>' + (phase || '') + '</div>' +
+          '<div class="qctl">' +
+            '<button type="button" data-nav="-1" title="' + L('السابق', 'Previous') + '">⏮</button>' +
+            (tok ? '<button type="button" class="big" data-stop>⏸ ' + L('إيقاف', 'Stop') + '</button>' : '<button type="button" class="big" data-play>▶ ' + L('ابدأ', 'Start') + '</button>') +
+            '<button type="button" data-nav="1" title="' + L('التالي', 'Next') + '">⏭</button>' +
+            '<button type="button" data-rec class="' + (mr ? 'recon' : '') + '">' + (mr ? '⏹ ' + L('أوقف التسجيل', 'Stop recording') : '🎙️ ' + L('سجّل صوتك', 'Record yourself')) + '</button>' +
+            (rec[ch[0].n] ? '<button type="button" data-me>▶ ' + L('اسمع صوتك', 'Hear yourself') + '</button>' : '') +
+            '<button type="button" class="okb" data-done>✅ ' + L('حفظتُها', 'Memorised it') + '</button></div>' +
+          C.meta(lit.size, all, lit.size) + '</div>';
+        g.querySelectorAll('[data-set]').forEach(el => el.onchange = () => { const k = el.dataset.set; S[k] = k === 'span' ? (el.value === 'all' ? 'all' : +el.value) : +el.value; save(); if(k === 'speed') au.playbackRate = S.speed; stop(); });
+        g.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { S[b.dataset.tg] = !S[b.dataset.tg]; save(); draw(); });
+        g.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { stop(); cur = +b.dataset.ln; if(S.span === 'all') S.span = 1; draw(); });
+        g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
+        g.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { stop(); const n = S.span === 'all' ? 0 : +S.span; cur = Math.max(0, Math.min(A.length - 1, cur + n * b.dataset.nav)); draw(); });
+        const pb = g.querySelector('[data-play]'); if(pb) pb.onclick = play;
+        const sb = g.querySelector('[data-stop]'); if(sb) sb.onclick = stop;
+        g.querySelector('[data-rec]').onclick = record;
+        const me = g.querySelector('[data-me]'); if(me) me.onclick = () => { stop(); new Audio(rec[ch[0].n]).play(); };
+        g.querySelector('[data-done]').onclick = e => done(e.currentTarget);
+        bindMeaning(g, x.s);
+      }
+      const ph = t => { phase = t; const el = g.querySelector('[data-ph]'); if(el) el.innerHTML = t; };
+      const hi = n => { playing = n; g.querySelectorAll('[data-ay]').forEach(el => el.classList.toggle('play', +el.dataset.ay === n)); };
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const cue = k => { try{ window.TQFX && TQFX.cue && TQFX.cue(k); }catch(_){} };
+      const playOne = n => new Promise(res => { au.src = url(n); au.playbackRate = S.speed; au.onended = () => res(au.duration || 3); au.onerror = () => res(3); au.play().catch(() => res(3)); });
+      async function play(){
+        const t = ++tok, ch = chunk(); draw();
+        for(let r = 1; r <= S.rep; r++){
+          for(const v of ch){
+            if(t !== tok || my !== C.state.gen) return;
+            if(r === 1 && v === ch[0]) cue('listen');
+            ph('🎧 ' + L('استمع', 'Listen') + ' · ' + arNum(v.n) + ' · ' + r + '/' + S.rep); hi(v.n);
+            const d = await playOne(v.n); if(t !== tok) return;
+            if(S.echo){ cue('repeat'); ph('🗣️ ' + L('ردّد الآن…', 'Now repeat…') + ' · ' + arNum(v.n)); hi(v.n); await wait(Math.max(1500, d / S.speed * 1000 * 1.1)); if(t !== tok) return; }
+          }
+        }
+        hi(-1); tok = 0;
+        if(S.echo){ cue('alone'); ph('⭐ ' + L('الآن اقرأ وحدك، ثم اضغط «حفظتُها»', 'Now read alone, then press “Memorised it”')); }
+        else ph('✅ ' + L('انتهى التكرار', 'Repeats done'));
+        draw();
+      }
+      function stop(){ tok = 0; try{ au.pause(); }catch(_){} playing = -1; phase = ''; draw(); }
+      async function record(){
+        const n = chunk()[0].n;
+        if(mr){ mr.stop(); return; }
+        try{ stop(); const st = await navigator.mediaDevices.getUserMedia({audio: true}); const parts = []; mr = new MediaRecorder(st);
+          mr.ondataavailable = e => parts.push(e.data);
+          mr.onstop = () => { st.getTracks().forEach(t2 => t2.stop()); rec[n] = URL.createObjectURL(new Blob(parts, {type: mr.mimeType || 'audio/webm'})); mr = null; ph('🎙️ ' + L('تم التسجيل: اسمع صوتك ثم صوت الحصري', 'Recorded: hear yourself, then al-Husary')); draw(); };
+          mr.start(); ph('🔴 ' + L('يسجّل… اقرأ الآية', 'Recording… read the ayah')); draw();
+        }catch(_){ mr = null; ph('⚠️ ' + L('لم يُسمح بالمايك', 'Microphone not allowed')); }
+      }
+      function done(b){
+        stop(); const ch = chunk(); ch.forEach(v => lit.add(v.n)); ok(b);
+        C.mark('🎙️ ' + L('احفظ معي', 'Memorise') + ': ' + nameAr(x.s) + ' ' + ch.map(v => v.n).join('،'), 'حفظها', true);
+        if(lit.size >= A.length){ draw(); try{ window.TQFX && TQFX.win && TQFX.win(); }catch(_){} setTimeout(() => { if(my === C.state.gen) C.endCard(x, i, lit.size, A.length); }, 1800); return; }
+        if(S.span !== 'all'){ const nx = A.findIndex(v => !lit.has(v.n)); cur = nx < 0 ? cur : nx; }
+        draw();
+      }
+    }
+    return {qfill, qwrite, qorder, qnext, qhunt, qprev, qfirst, qend, qhear, qrule, qhide, qmem, xo};
   }
-  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯', qprev: '⏮', qfirst: '🚪', qend: '🏁', qhear: '🎧', qrule: '🎨', qhide: '🙈', xo: '❌'}, max: x => ['qprev', 'qfirst', 'qend', 'qhear', 'qrule', 'qhide'].includes(x.t) ? Math.min(x.rounds || 8, x.t === 'qrule' ? 8 : x.to - x.from + 1) : x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯', qprev: '⏮', qfirst: '🚪', qend: '🏁', qhear: '🎧', qrule: '🎨', qhide: '🙈', qmem: '🎙️', xo: '❌'}, max: x => x.t === 'qmem' ? x.to - x.from + 1 : ['qprev', 'qfirst', 'qend', 'qhear', 'qrule', 'qhide'].includes(x.t) ? Math.min(x.rounds || 8, x.t === 'qrule' ? 8 : x.to - x.from + 1) : x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
 })();
