@@ -28,6 +28,38 @@
 .qtext{font:400 calc(1.9rem * var(--qz,1))/2.35 ${FONT};text-align:center;word-spacing:.08em}
 
 
+
+.qmem .qmtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.qmem .qmbar{display:flex;gap:6px;flex-wrap:wrap}
+.qmem .qmbar button{font:inherit;font-weight:700;border:2px solid var(--line,#2B5274);border-radius:12px;padding:2px 10px;min-height:38px;cursor:pointer;background:transparent;color:inherit}
+.qmem .qmpaper{min-height:46vh;display:flex;align-items:center;justify-content:center;padding:22px 18px;max-height:none}
+.qmem .qmpaper .qtext{font-size:calc(3.3rem * var(--qz,1));line-height:2.1}
+.qmem .qcf{font-size:1.15em}
+.qhf{font-family:'QHafs','Amiri Quran',serif;font-size:1.15em}
+.qw.say{background:#FFE066!important;box-shadow:0 0 0 5px #FFB703;border-radius:12px}
+.qbub{position:fixed;z-index:9500;background:#FFFBEA;border:4px solid #F2C14E;border-radius:22px;padding:4px 22px;font-size:clamp(70px,11vw,140px);line-height:1.5;color:#1d1d1d;box-shadow:0 14px 40px rgba(0,0,0,.35);direction:rtl;pointer-events:none;animation:qbIn .35s cubic-bezier(.3,1.7,.5,1)}
+.qbub.out{opacity:0;transform:scale(.7);transition:.35s}
+@keyframes qbIn{from{transform:scale(.3);opacity:0}}
+.qreact{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 2px}
+.qreact button{font:inherit;font-size:1.6rem;border:2px solid var(--line,#2B5274);border-radius:18px;padding:2px 12px;min-height:54px;cursor:pointer;background:var(--card,#fff);color:inherit;display:flex;align-items:center;gap:6px;transition:transform .15s}
+.qreact button:hover{transform:scale(1.08)}.qreact small{font-size:.85rem;font-weight:800}
+.qban{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(1);z-index:9600;background:linear-gradient(135deg,#FFF6D5,#FFE08A);color:#5a3b00;border:5px solid #fff;border-radius:999px;padding:14px 40px;font:900 clamp(34px,6vw,72px)/1.2 Cairo,'Baloo Bhaijaan 2',sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:qbanIn .5s cubic-bezier(.3,1.7,.5,1);pointer-events:none;white-space:nowrap}
+.qban span{display:inline-block;margin-inline-end:12px;animation:qbanJ .5s ease-in-out infinite alternate}
+.qban.out{opacity:0;transform:translate(-50%,-80%) scale(.8);transition:.45s}
+@keyframes qbanIn{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+@keyframes qbanJ{to{transform:translateY(-10px) rotate(-12deg) scale(1.15)}}
+.qrain{position:fixed;top:-60px;z-index:9550;pointer-events:none;animation:qrain linear forwards}
+@keyframes qrain{to{transform:translateY(115vh) rotate(380deg)}}
+.qmdet{margin-top:8px;border:2px dashed var(--line,#2B5274);border-radius:16px;padding:6px 10px}
+.qmdet summary{cursor:pointer;font-weight:800;text-align:center}
+.qlet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0;direction:rtl}
+.qlet button{font:700 1.7rem/1 'QHafs','Amiri Quran',serif;min-width:52px;min-height:52px;border:2px solid var(--line,#2B5274);border-radius:14px;cursor:pointer;background:var(--card,#fff);color:inherit}
+.qlet button.on{background:#FF6B6B;border-color:#FF6B6B;color:#fff;transform:scale(1.12)}
+.qlet .qtg{font:inherit;font-weight:800;font-size:1rem}
+.qlcount,.qlhint{font-weight:800;margin-inline-start:6px}
+.qlx{color:#E11D48;-webkit-text-stroke:1px #E11D48;text-shadow:0 0 14px rgba(225,29,72,.85),0 0 4px rgba(255,200,0,.9);animation:qlxP 1.1s ease-in-out infinite alternate}
+.qlx.hide{color:inherit;text-shadow:none;animation:none}
+@keyframes qlxP{to{text-shadow:0 0 18px rgba(225,29,72,.9),0 0 4px #fff}}
 .qcf{font-size:1.25em;line-height:2.1;word-spacing:0}
 .qw{cursor:pointer;border-radius:10px;padding:0 .04em;transition:background .2s}
 .qw:hover{background:rgba(242,193,78,.25)}
@@ -612,6 +644,7 @@
 
     /* Quran.com look: the same page fonts (QCF v2; v4 = colour tajweed) and word-by-word glyphs */
     const QG = {}, glyphs = (s2, a) => QG[s2 + ':' + a] = QG[s2 + ':' + a] || fetch(API + 'verses/by_key/' + s2 + ':' + a + '?words=true&word_fields=code_v2,page_number').then(r => r.json()).then(j => (j.verse.words || []).map(w => ({g: w.code_v2, p: w.page_number, au: w.char_type_name === 'word' ? w.audio_url : '', end: w.char_type_name === 'end'})));
+    try{ if(!window.__qhf){ window.__qhf = 1; const f = new FontFace('QHafs', 'url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2)'); document.fonts.add(f); f.load().catch(() => {}); } }catch(_){}
     const FL = {}, FOK = {}, fam = (pg, col) => '\'qcf' + (col ? '4' : '2') + 'p' + pg + '\',\'Amiri Quran\',serif';
     const qcf = (pg, col) => { const k = (col ? 4 : 2) + ':' + pg; if(FL[k]) return FL[k];
       const u = col ? 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p' + pg + '.woff2' : 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p' + pg + '.woff2';
@@ -621,7 +654,7 @@
       const my = C.state.gen, K = 'tq-mem', LS = (() => { try{ return JSON.parse(localStorage.getItem(K)) || {}; }catch(_){ return {}; } })();
       const S = Object.assign({rep: 3, speed: 1, span: 1, echo: true, color: true}, LS), save = () => { try{ localStorage.setItem(K, JSON.stringify(S)); }catch(_){} };
       const LAN = (C.base || '../') + 'assets/img/lib/quran/';
-      let A = [], H = {}, Q = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
+      let LM = false, LT = '', LQ = false; let A = [], H = {}, Q = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
       const au = new Audio(); au.preload = 'auto';
       const url = a => 'https://everyayah.com/data/Husary_Muallim_128kbps/' + String(x.s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
       const chunk = () => S.span === 'all' ? A : A.slice(cur, cur + (+S.span));
@@ -632,17 +665,14 @@
       function draw(){
         if(my !== C.state.gen) return;
         const ch = chunk(), all = A.length;
-        g.innerHTML = '<div class="card qmem">' + C.head(x) + ref(x) +
-          '<div class="qmset">🔁 ' + sel('rep', [1,2,3,4,5,6,7,8,9,10].map(n => [n, n + '×']), S.rep) +
-            ' ⏩ ' + sel('speed', [[.75, '0.75x'], [1, '1x'], [1.25, '1.25x'], [1.5, '1.5x'], [2, '2x']], S.speed) +
-            ' 📏 ' + sel('span', [[1, L('آية', '1 ayah')], [2, L('آيتان', '2 ayat')], [3, L('٣ آيات', '3 ayat')], ['all', L('السورة كلها', 'All')]], S.span) +
-            '<button type="button" class="qtg' + (S.echo ? ' on' : '') + '" data-tg="echo">🗣️ ' + L('ردّد معي', 'Repeat with me') + '</button>' +
-            '<button type="button" class="qtg' + (S.color ? ' on' : '') + '" data-tg="color">🎨 ' + L('تجويد ملوّن', 'Colour tajweed') + '</button></div>' +
-          '<div class="qlan">' + A.map((v, k) => '<button type="button" data-ln="' + k + '" class="' + (lit.has(v.n) ? 'lit' : '') + (ch.includes(v) ? ' cur' : '') + '"><img src="' + LAN + (lit.has(v.n) ? 'lantern-on.webp' : 'lantern-off.webp') + '" alt=""><span>' + arNum(v.n) + '</span></button>').join('') + '</div>' +
-          '<div class="qtool">' + zoomBtns + '<button type="button" data-mn="' + ch[0].n + '">📖 ' + L('المعنى', 'Meaning') + '</button></div>' +
-          '<div class="qpaper"><div class="qtext' + (S.color ? ' tj' : '') + '" style="--qz:' + zoom + '">' + ch.map(v => '<span class="qay' + (playing === v.n ? ' play' : '') + '" data-ay="' + v.n + '">' + txt(v) + '</span>').join(' ') + '</div></div>' +
+        const lan = '<div class="qlan">' + A.map((v, k) => '<button type="button" data-ln="' + k + '" class="' + (lit.has(v.n) ? 'lit' : '') + (ch.includes(v) ? ' cur' : '') + '"><img src="' + LAN + (lit.has(v.n) ? 'lantern-on.webp' : 'lantern-off.webp') + '" alt=""><span>' + arNum(v.n) + '</span></button>').join('') + '</div>';
+        const ltrs = LM ? [...new Set(ch.flatMap(v => [...(v.words.map(w => w.t).join(' '))].map(base).filter(Boolean)))] : [];
+        g.innerHTML = '<div class="card qmem">' +
+          '<div class="qmtop">' + ref(x) + '<span class="qmbar">' + zoomBtns + '<button type="button" data-mn="' + ch[0].n + '">📖 ' + L('المعنى', 'Meaning') + '</button><button type="button" class="qtg' + (LM ? ' on' : '') + '" data-lm>🔤 ' + L('الحروف', 'Letters') + '</button></span></div>' +
+          (LM ? '<div class="qlet">' + ltrs.map(c => '<button type="button" data-lt="' + c + '" class="' + (c === LT ? 'on' : '') + '">' + c + '</button>').join('') +
+            (LT ? '<button type="button" class="qtg' + (LQ ? ' on' : '') + '" data-lq>👆 ' + L('ابحث بنفسك', 'Find it yourself') + '</button><span class="qlcount" data-lc></span>' : '<span class="qlhint">' + L('اختر حرفًا', 'Pick a letter') + '</span>') + '</div>' : '') +
+          '<div class="qpaper qmpaper"><div class="qtext' + (S.color ? ' tj' : '') + '" style="--qz:' + zoom + '">' + ch.map(v => '<span class="qay' + (playing === v.n ? ' play' : '') + '" data-ay="' + v.n + '">' + (LM && LT ? letterTxt(v) : txt(v)) + '</span>').join(' ') + '</div></div>' +
           '<div class="qmean" data-mbox="' + ch[0].n + '" hidden></div>' +
-          (S.color ? '<div class="qleg">' + [['#9400A8', 'إخفاء', 'Ikhfaʾ'], ['#169777', 'إدغام', 'Idgham'], ['#26BFFD', 'إقلاب', 'Iqlab'], ['#FF7E1E', 'غنة', 'Ghunnah'], ['#DD0008', 'قلقلة', 'Qalqalah'], ['#537FFF', 'مد', 'Madd'], ['#AAAAAA', 'لا يُنطق', 'Silent']].map(c => '<span><i style="background:' + c[0] + '"></i>' + L(c[1], c[2]) + '</span>').join('') + '</div>' : '') +
           '<div class="qphase" data-ph>' + (phase || '') + '</div>' +
           '<div class="qctl">' +
             '<button type="button" data-nav="-1" title="' + L('السابق', 'Previous') + '">⏮</button>' +
@@ -651,10 +681,24 @@
             '<button type="button" data-rec class="' + (mr ? 'recon' : '') + '">' + (mr ? '⏹ ' + L('أوقف التسجيل', 'Stop recording') : '🎙️ ' + L('سجّل صوتك', 'Record yourself')) + '</button>' +
             (rec[ch[0].n] ? '<button type="button" data-me>▶ ' + L('اسمع صوتك', 'Hear yourself') + '</button>' : '') +
             '<button type="button" class="okb" data-done>✅ ' + L('حفظتُها', 'Memorised it') + '</button></div>' +
+          '<div class="qreact">' + RX.map((r, k) => '<button type="button" data-rx="' + k + '" title="' + L(r[1], r[2]) + '">' + r[0] + '<small>' + L(r[1], r[2]) + '</small></button>').join('') + '</div>' +
+          lan +
+          '<details class="qmdet"' + (S.open ? ' open' : '') + '><summary>⚙️ ' + L('إعدادات التكرار والتجويد', 'Repeat & tajweed settings') + '</summary><div class="qmset">🔁 ' + sel('rep', [1,2,3,4,5,6,7,8,9,10].map(n => [n, n + '×']), S.rep) +
+            ' ⏩ ' + sel('speed', [[.75, '0.75x'], [1, '1x'], [1.25, '1.25x'], [1.5, '1.5x'], [2, '2x']], S.speed) +
+            ' 📏 ' + sel('span', [[1, L('آية', '1 ayah')], [2, L('آيتان', '2 ayat')], [3, L('٣ آيات', '3 ayat')], ['all', L('السورة كلها', 'All')]], S.span) +
+            '<button type="button" class="qtg' + (S.echo ? ' on' : '') + '" data-tg="echo">🗣️ ' + L('ردّد معي', 'Repeat with me') + '</button>' +
+            '<button type="button" class="qtg' + (S.color ? ' on' : '') + '" data-tg="color">🎨 ' + L('تجويد ملوّن', 'Colour tajweed') + '</button></div>' +
+            (S.color ? '<div class="qleg">' + [['#9400A8', 'إخفاء', 'Ikhfaʾ'], ['#169777', 'إدغام', 'Idgham'], ['#26BFFD', 'إقلاب', 'Iqlab'], ['#FF7E1E', 'غنة', 'Ghunnah'], ['#DD0008', 'قلقلة', 'Qalqalah'], ['#537FFF', 'مد', 'Madd'], ['#AAAAAA', 'لا يُنطق', 'Silent']].map(c => '<span><i style="background:' + c[0] + '"></i>' + L(c[1], c[2]) + '</span>').join('') + '</div>' : '') + '</details>' +
           C.meta(lit.size, all, lit.size) + '</div>';
+        const det = g.querySelector('.qmdet'); if(det) det.ontoggle = () => { S.open = det.open; save(); };
+        g.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => react(+b.dataset.rx));
+        const lm = g.querySelector('[data-lm]'); if(lm) lm.onclick = () => { LM = !LM; LT = ''; LQ = false; draw(); };
+        g.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { LT = b.dataset.lt; LQ = false; draw(); sayLetter(LT); });
+        const lq = g.querySelector('[data-lq]'); if(lq) lq.onclick = () => { LQ = !LQ; draw(); };
+        bindLetters();
         g.querySelectorAll('[data-set]').forEach(el => el.onchange = () => { const k = el.dataset.set; S[k] = k === 'span' ? (el.value === 'all' ? 'all' : +el.value) : +el.value; save(); if(k === 'speed') au.playbackRate = S.speed; stop(); });
         g.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { S[b.dataset.tg] = !S[b.dataset.tg]; save(); if(b.dataset.tg === 'color') Promise.all(Object.values(Q).flat().map(w => w.p).filter((v2, k, a) => a.indexOf(v2) === k).map(pg => qcf(pg, S.color))).then(draw, draw); else draw(); });
-        g.querySelectorAll('[data-wa]').forEach(w => w.onclick = () => { try{ au.pause(); }catch(_){} g.querySelectorAll('.qw.say').forEach(y => y.classList.remove('say')); w.classList.add('say'); const a2 = new Audio(WBW + w.dataset.wa); a2.onended = () => w.classList.remove('say'); a2.play().catch(() => {}); });
+        g.querySelectorAll('[data-wa]').forEach(w => w.onclick = () => { try{ au.pause(); }catch(_){} pop(w); const a2 = new Audio(WBW + w.dataset.wa); a2.play().catch(() => {}); });
         g.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { stop(); cur = +b.dataset.ln; if(S.span === 'all') S.span = 1; draw(); });
         g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
         g.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { stop(); const n = S.span === 'all' ? 0 : +S.span; cur = Math.max(0, Math.min(A.length - 1, cur + n * b.dataset.nav)); draw(); });
@@ -665,6 +709,38 @@
         g.querySelector('[data-done]').onclick = e => done(e.currentTarget);
         bindMeaning(g, x.s);
       }
+      /* 🔤 letters inside the ayah (Quran.com Uthmani Hafs text font, so one letter can be coloured) */
+      function base(ch2){ if(/[أإآٱا]/.test(ch2)) return 'ا'; if(ch2 === 'ؤ') return 'و'; if(ch2 === 'ئ') return 'ي'; if(ch2 === 'ى') return 'ى'; return /[ء-ي]/.test(ch2) && !/[ـ]/.test(ch2) ? ch2 : ''; }
+      function letterTxt(v){ let n = 0; const hidden = LQ;
+        return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw qlw" data-wi="' + v.n + ':' + wi + '">' + [...w.t].map(c => base(c) === LT ? '<span class="qlx' + (hidden && !found.has(v.n + ':' + wi) ? ' hide' : '') + '">' + c + '</span>' : c).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
+      const found = new Set();
+      function bindLetters(){
+        if(!(LM && LT)) return;
+        const ws = [...g.querySelectorAll('.qlw')], need = ws.filter(w => w.querySelector('.qlx')).length, lc = g.querySelector('[data-lc]');
+        const upd = () => { if(lc) lc.textContent = LQ ? '🔎 ' + ws.filter(w => found.has(w.dataset.wi) && w.querySelector('.qlx')).length + ' / ' + need : '✨ ' + g.querySelectorAll('.qlx').length + ' ' + L('مرة', 'times'); };
+        upd();
+        ws.forEach(w => w.onclick = () => { if(!LQ){ pop(w); return; }
+          if(w.querySelector('.qlx')){ if(found.has(w.dataset.wi)) return; found.add(w.dataset.wi); w.querySelectorAll('.qlx').forEach(z => z.classList.remove('hide')); ok(w); pop(w); upd();
+            if(ws.filter(z => z.querySelector('.qlx')).every(z => found.has(z.dataset.wi))) setTimeout(() => react(0), 500); }
+          else bad(w); });
+      }
+      const LCODE = c => ({'ا': '627', 'ى': '627'})[c] || c.charCodeAt(0).toString(16);
+      const sayLetter = c => { try{ new Audio((C.base || '../') + 'assets/audio/hats-sounds/clips/s_' + LCODE(c) + '_a.mp3').play().catch(() => {}); }catch(_){} };
+      /* the word pops up big (and stays highlighted) */
+      function pop(w){ g.querySelectorAll('.qw.say').forEach(y => y.classList.remove('say')); w.classList.add('say');
+        const r = w.getBoundingClientRect(), b = document.createElement('div'); b.className = 'qbub'; b.innerHTML = w.innerHTML; b.style.fontFamily = getComputedStyle(w).fontFamily;
+        document.body.appendChild(b); const bw = b.offsetWidth; b.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + 'px'; b.style.top = Math.max(8, r.top - b.offsetHeight - 10) + 'px';
+        setTimeout(() => b.classList.add('out'), 1700); setTimeout(() => b.remove(), 2100); }
+      /* 👏 reactions: big emoji rain + banner + Arabic praise voice */
+      const RX = [['👏', 'تصفيق', 'Applause', 'well_done'], ['🌟', 'ممتاز', 'Excellent', 'excellent'], ['💯', 'ما شاء الله', 'Masha’Allah', 'mashaallah'], ['❤️', 'قراءة جميلة', 'Beautiful reading', 'beautiful'], ['🎉', 'جزاك الله خيرًا', 'Jazak Allahu khayran', 'jazak']];
+      function clap(){ try{ const ac = window.__qac = window.__qac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === 'suspended') ac.resume();
+        for(let k = 0; k < 14; k++){ const t = ac.currentTime + k * .09 + Math.random() * .03, len = .06, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0); for(let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+          const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), gn = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 700; gn.gain.value = .55; src.buffer = buf; src.connect(bp).connect(gn).connect(ac.destination); src.start(t); } }catch(_){} }
+      function react(k){ const r = RX[k];
+        if(k === 0) clap(); else try{ window.TQFX && TQFX.cheer && TQFX.cheer('ok'); }catch(_){}
+        setTimeout(() => { try{ new Audio((C.base || '../') + 'assets/voice/ar/cheer/' + r[3] + '.mp3').play().catch(() => {}); }catch(_){} }, k === 0 ? 900 : 150);
+        const ban = document.createElement('div'); ban.className = 'qban'; ban.innerHTML = '<span>' + r[0] + '</span>' + L(r[1], r[2]) + (k === 0 ? '!' : ''); document.body.appendChild(ban); setTimeout(() => ban.classList.add('out'), 1900); setTimeout(() => ban.remove(), 2400);
+        for(let j = 0; j < 26; j++){ const e = document.createElement('div'); e.className = 'qrain'; e.textContent = r[0]; e.style.left = Math.random() * 100 + 'vw'; e.style.fontSize = (28 + Math.random() * 40) + 'px'; e.style.animationDelay = Math.random() * .6 + 's'; e.style.animationDuration = (1.8 + Math.random() * 1.2) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 3800); } }
       const ph = t => { phase = t; const el = g.querySelector('[data-ph]'); if(el) el.innerHTML = t; };
       const hi = n => { playing = n; g.querySelectorAll('[data-ay]').forEach(el => el.classList.toggle('play', +el.dataset.ay === n)); };
       const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -697,7 +773,7 @@
         }catch(_){ mr = null; ph('⚠️ ' + L('لم يُسمح بالمايك', 'Microphone not allowed')); }
       }
       function done(b){
-        stop(); const ch = chunk(); ch.forEach(v => lit.add(v.n)); ok(b);
+        stop(); const ch = chunk(); ch.forEach(v => lit.add(v.n)); ok(b); react(lit.size >= A.length ? 0 : 1 + Math.floor(Math.random() * 4));
         C.mark('🎙️ ' + L('احفظ معي', 'Memorise') + ': ' + nameAr(x.s) + ' ' + ch.map(v => v.n).join('،'), 'حفظها', true);
         if(lit.size >= A.length){ draw(); try{ window.TQFX && TQFX.win && TQFX.win(); }catch(_){} setTimeout(() => { if(my === C.state.gen) C.endCard(x, i, lit.size, A.length); }, 1800); return; }
         if(S.span !== 'all'){ const nx = A.findIndex(v => !lit.has(v.n)); cur = nx < 0 ? cur : nx; }
