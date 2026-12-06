@@ -866,11 +866,13 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 
   /* ---------- 📥 submissions ---------- */
   const TPL = [
-    ['🌟 ممتاز', 'ما شاء الله، شغل ممتاز يا {n}! 🌟 واضح إنك اتعبت وركّزت. كمّل كده، بارك الله فيك.', 'Masha’Allah, excellent work, {n}! 🌟 I can see you tried hard. Keep going, barakAllahu feek.'],
-    ['👏 كويس', 'أحسنت يا {n}! 👏 شغل كويس، وفاضل حاجات بسيطة نظبطها مع بعض في الحصة الجاية.', 'Well done, {n}! 👏 Good job. A few small things are left; we will fix them together next lesson.'],
-    ['🎙️ تلاوة حلوة', 'تلاوتك حلوة يا {n} 🎙️ صوتك واضح وبتحاول تطبّق الأحكام. استمر!', 'Your recitation is lovely, {n} 🎙️ Clear voice, and you are applying the rules. Keep it up!'],
-    ['💪 حاول تاني', 'شكرًا إنك حاولت يا {n} 💪 الغلط جزء من التعلّم. جرّب تاني وهتتحسن إن شاء الله.', 'Thank you for trying, {n} 💪 Mistakes are part of learning. Try again and you will improve, in shā’ Allāh.'],
-    ['🤲 دعاء', 'جزاك الله خيرًا، وزادك الله علمًا ونفعك به 🤲', 'Jazāk Allāhu khayran. May Allah increase you in knowledge and benefit you with it 🤲']];
+    ['🌟 ممتاز', 'ما شاء الله، عمل ممتاز يا {n}! 🌟 جزاك الله خيرًا، وبارك الله فيك.', 'Masha’Allah, excellent work, {n}! 🌟 Jazak Allahu khayran, and may Allah bless you.'],
+    ['👏 أحسنت', 'أحسنت يا {n}! 👏 عمل جيد، وبقيت أشياء بسيطة نصحّحها معًا في الحلقة القادمة. بارك الله فيك.', 'Well done, {n}! 👏 Good work. A few small things are left; we will fix them together next lesson. May Allah bless you.'],
+    ['🎙️ تلاوة جميلة', 'ما شاء الله، تلاوتك جميلة يا {n} 🎙️ صوتك واضح وتطبّق الأحكام. زادك الله من فضله.', 'Masha’Allah, your recitation is beautiful, {n} 🎙️ Clear voice, and you apply the rules. May Allah give you more of His bounty.'],
+    ['💪 حاول مرة أخرى', 'شكرًا على محاولتك يا {n} 💪 الخطأ جزء من التعلّم. حاول مرة أخرى وستتحسّن إن شاء الله.', 'Thank you for trying, {n} 💪 Mistakes are part of learning. Try again and you will improve, in shā’ Allāh.'],
+    ['🤲 جزاك الله خيرًا', 'جزاك الله خيرًا يا {n}، وبارك الله فيك 🤲', 'Jazāk Allāhu khayran, {n}, and may Allah bless you 🤲'],
+    ['📖 بارك الله فيك', 'بارك الله فيك يا {n}، وزادك علمًا ونفعك بالقرآن 📖', 'May Allah bless you, {n}, increase you in knowledge and benefit you with the Qur’an 📖'],
+    ['👥 للمجموعة', 'جزاكم الله خيرًا، أحسنتم وممتاز! بارك الله فيكم ونفعكم بما تعلّمتم 🤲', 'Jazākumu Allāhu khayran — well done, excellent! May Allah bless you all and benefit you with what you learnt 🤲']];
   async function inbox(){
     app.innerHTML = '<div class="card muted">بيحمّل…</div>';
     const r = await db.from('submissions').select('*, assignment_targets(token, students(id,name_ar,name_en,lang,portal_token), assignments(id,title,kind,content))').order('submitted_at', {ascending: false}).limit(80);
