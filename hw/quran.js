@@ -27,6 +27,12 @@
 .qpaper{background:#FFFBF0;color:#1d1d1d;border-radius:16px;border:3px double #C9A227;box-shadow:inset 0 0 0 6px #FFF3D6,inset 0 0 0 7px #E8D29A;padding:14px 16px;direction:rtl;overflow:auto;max-height:72vh}
 .qtext{font:400 calc(1.9rem * var(--qz,1))/2.35 ${FONT};text-align:center;word-spacing:.08em}
 
+
+.qcf{font-size:1.25em;line-height:2.1;word-spacing:0}
+.qw{cursor:pointer;border-radius:10px;padding:0 .04em;transition:background .2s}
+.qw:hover{background:rgba(242,193,78,.25)}
+.qw.say{background:#C7F0D8;box-shadow:0 0 0 3px #7FD8A6}
+.qw.qe{cursor:default}.qw.qe:hover{background:none}
 .qmset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:800;margin:6px 0}
 .qmset select{font:inherit;font-weight:700;border:2px solid var(--line,#2B5274);border-radius:12px;padding:2px 8px;min-height:40px;background:var(--card,#fff);color:inherit}
 .qtg{font:inherit;font-weight:800;border:2px solid var(--line,#2B5274);border-radius:999px;padding:4px 14px;min-height:40px;cursor:pointer;background:transparent;color:inherit}
@@ -604,18 +610,24 @@
       C.bindNext(); C.finish(i);
     }
 
+    /* Quran.com look: the same page fonts (QCF v2; v4 = colour tajweed) and word-by-word glyphs */
+    const QG = {}, glyphs = (s2, a) => QG[s2 + ':' + a] = QG[s2 + ':' + a] || fetch(API + 'verses/by_key/' + s2 + ':' + a + '?words=true&word_fields=code_v2,page_number').then(r => r.json()).then(j => (j.verse.words || []).map(w => ({g: w.code_v2, p: w.page_number, au: w.char_type_name === 'word' ? w.audio_url : '', end: w.char_type_name === 'end'})));
+    const FL = {}, FOK = {}, fam = (pg, col) => '\'qcf' + (col ? '4' : '2') + 'p' + pg + '\',\'Amiri Quran\',serif';
+    const qcf = (pg, col) => { const k = (col ? 4 : 2) + ':' + pg; if(FL[k]) return FL[k];
+      const u = col ? 'https://verses.quran.foundation/fonts/quran/hafs/v4/colrv1/woff2/p' + pg + '.woff2' : 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p' + pg + '.woff2';
+      try{ const f = new FontFace('qcf' + (col ? '4' : '2') + 'p' + pg, 'url(' + u + ')', {display: 'block'}); document.fonts.add(f); FL[k] = f.load().then(() => { FOK[k] = 1; }).catch(() => null); }catch(_){ FL[k] = Promise.resolve(); } return FL[k]; };
     /* 🎙️ احفظ معي — memorise with al-Husary: repeat ×N, speed, «repeat with me» gaps (bells), colour tajweed, record & compare, a lantern lights for each ayah */
     function qmem(x, i){
       const my = C.state.gen, K = 'tq-mem', LS = (() => { try{ return JSON.parse(localStorage.getItem(K)) || {}; }catch(_){ return {}; } })();
       const S = Object.assign({rep: 3, speed: 1, span: 1, echo: true, color: true}, LS), save = () => { try{ localStorage.setItem(K, JSON.stringify(S)); }catch(_){} };
       const LAN = (C.base || '../') + 'assets/img/lib/quran/';
-      let A = [], H = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
+      let A = [], H = {}, Q = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
       const au = new Audio(); au.preload = 'auto';
       const url = a => 'https://everyayah.com/data/Husary_Muallim_128kbps/' + String(x.s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
       const chunk = () => S.span === 'all' ? A : A.slice(cur, cur + (+S.span));
       loading(x);
-      range(x.s, x.from, x.to).then(V => { A = V; return Promise.all(V.map(v => tajw(x.s, v.n).then(h => { H[v.n] = h; }).catch(() => {}))); }).then(() => { if(my === C.state.gen) draw(); }).catch(() => { if(my === C.state.gen) failed(x); });
-      const txt = v => (S.color && H[v.n] ? H[v.n].replace(/<span class=end>.*?<\/span>/g, '').trim() : v.words.map(w => w.t).join(' ')) + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>';
+      range(x.s, x.from, x.to).then(V => { A = V; return Promise.all(V.map(v => glyphs(x.s, v.n).then(w => { Q[v.n] = w; return Promise.all([...new Set(w.map(y => y.p))].map(pg => qcf(pg, S.color))); }).catch(() => tajw(x.s, v.n).then(h => { H[v.n] = h; }).catch(() => {})))); }).then(() => { if(my === C.state.gen) draw(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      const txt = v => Q[v.n] && Q[v.n].every(w => FOK[(S.color ? 4 : 2) + ':' + w.p]) ? '<span class="qcf" style="font-family:' + fam(Q[v.n][0].p, S.color) + '">' + Q[v.n].map(w => '<span class="qw' + (w.end ? ' qe' : '') + '"' + (w.au ? ' data-wa="' + w.au + '"' : '') + ' style="font-family:' + fam(w.p, S.color) + '">' + w.g + '</span>').join('') + '</span>' : (S.color && H[v.n] ? H[v.n].replace(/<span class=end>.*?<\/span>/g, '').trim() : v.words.map(w => w.t).join(' ')) + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>';
       const sel = (id, opts, val) => '<select data-set="' + id + '">' + opts.map(o => '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
       function draw(){
         if(my !== C.state.gen) return;
@@ -641,7 +653,8 @@
             '<button type="button" class="okb" data-done>✅ ' + L('حفظتُها', 'Memorised it') + '</button></div>' +
           C.meta(lit.size, all, lit.size) + '</div>';
         g.querySelectorAll('[data-set]').forEach(el => el.onchange = () => { const k = el.dataset.set; S[k] = k === 'span' ? (el.value === 'all' ? 'all' : +el.value) : +el.value; save(); if(k === 'speed') au.playbackRate = S.speed; stop(); });
-        g.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { S[b.dataset.tg] = !S[b.dataset.tg]; save(); draw(); });
+        g.querySelectorAll('[data-tg]').forEach(b => b.onclick = () => { S[b.dataset.tg] = !S[b.dataset.tg]; save(); if(b.dataset.tg === 'color') Promise.all(Object.values(Q).flat().map(w => w.p).filter((v2, k, a) => a.indexOf(v2) === k).map(pg => qcf(pg, S.color))).then(draw, draw); else draw(); });
+        g.querySelectorAll('[data-wa]').forEach(w => w.onclick = () => { try{ au.pause(); }catch(_){} g.querySelectorAll('.qw.say').forEach(y => y.classList.remove('say')); w.classList.add('say'); const a2 = new Audio(WBW + w.dataset.wa); a2.onended = () => w.classList.remove('say'); a2.play().catch(() => {}); });
         g.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { stop(); cur = +b.dataset.ln; if(S.span === 'all') S.span = 1; draw(); });
         g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
         g.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { stop(); const n = S.span === 'all' ? 0 : +S.span; cur = Math.max(0, Math.min(A.length - 1, cur + n * b.dataset.nav)); draw(); });
