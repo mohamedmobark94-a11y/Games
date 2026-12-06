@@ -103,14 +103,14 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
     s: n(qs.get('s'), S.s || 114), from: n(qs.get('from'), 0), to: n(qs.get('to'), 0),
     t: (qs.get('t') || (S.t || ['qfill', 'qorder']).join(',')).split(',').filter(x => ACTS.some(a => a.t === x)),
     theme: qs.get('theme') || S.theme || 'boy', mode: S.mode || 'trace', name: qs.get('name') || '',
-    q: Array.isArray(S.q) && S.q.length ? S.q : ['next', 'miss', 'order', 'hear'], qn: S.qn || 5};
+    q: Array.isArray(S.q) && S.q.length ? S.q : ['next', 'miss', 'order', 'hear'], qn: S.qn || 5, mix: !!S.mix, xo: !!S.xo};
   const total = s => (TQQ.ayat || [])[s - 1] || 7;
   if(!st.from) st.from = qs.get('s') ? 1 : (S.from || 1);
   if(!st.to) st.to = qs.get('s') ? Math.min(total(st.s), st.from + 4) : (S.to || Math.min(total(st.s), st.from + 4));
   if(st.name) TQHW.name = st.name;
   window.TQ_KID = st.theme;
   const g = document.getElementById('game');
-  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn})); }catch(_){} };
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn, mix: st.mix, xo: st.xo})); }catch(_){} };
   const sname = s => { const x = TQQ.surahs[s - 1] || ['', '']; return E() ? x[1] : x[0]; };
 
   function frame(){
@@ -139,6 +139,11 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
       '<div class="card pk"><div class="sec"><h3>🎮 ' + L('ألعاب الحلقة', 'Class games') + '</h3><span class="tag">' + L('اختر ما تريد — محطات ممتعة بالترتيب، ثم مكافأة', 'Pick any — fun stations in a row, then a reward') + '</span></div><div class="acts">' +
       ACTS.map(a => '<div role="button" tabindex="0" class="act' + (st.t.includes(a.t) ? ' on' : '') + '" data-a="' + a.t + '" style="--c:' + COL[a.t] + '"><b>' + a.i + '</b><span>' + (E() ? a.en : a.ar) + '</span><small>' + (E() ? a.den : a.dar) + '</small>' +
         (a.t === 'qwrite' ? '<div class="wm">' + [['trace', 'تتبّع', 'Trace'], ['memory', 'من الحفظ', 'Memory'], ['both', 'الاثنان', 'Both']].map(m => '<button type="button" class="opt' + (st.mode === m[0] ? ' on' : '') + '" data-m="' + m[0] + '">' + (E() ? m[2] : m[1]) + '</button>').join('') + '</div>' : '') + '</div>').join('') + '</div>' +
+      '<div class="cnt"><button type="button" class="opt" id="pAll">☑️ ' + L('اختر الكل', 'Select all') + '</button>' +
+        '<button type="button" class="opt' + (st.mix ? ' on' : '') + '" id="pMix">🔀 ' + L('اخلط الألعاب', 'Mix the games') + '</button>' +
+        '<button type="button" class="opt' + (st.xo ? ' on' : '') + '" id="pXo">🎁 ' + L('هدية XO في النهاية', 'XO gift at the end') + '</button>' +
+        '<button type="button" class="opt" id="pXoNow" style="margin-inline-start:auto">❌⭕ ' + L('العب XO الآن', 'Play XO now') + '</button></div>' +
+      '<div class="tag" id="pMixNote" style="margin-top:6px"' + (st.mix ? '' : ' hidden') + '>🔀 ' + L('كل لعبة تأتي على أجزاء، والألعاب مخلوطة: النصف الأول من الآيات ثم النصف الثاني.', 'Each game comes in parts, all mixed together: the first half of the ayat, then the second half.') + '</div>' +
       '<button class="go play" id="pGo">▶ ' + L('ابدأ الألعاب', 'Start the games') + '</button></div>' +
       '<div class="keys">' + L('اختصارات لوحة المفاتيح: ', 'Keyboard: ') + '<kbd>G1</kbd> ' + L('القلم', 'pen') + ' · <kbd>G2</kbd> ' + L('أداة القلم', 'pen tool') + ' · <kbd>G3</kbd> ' + L('أدوات الحلقة', 'class tools') + ' · <kbd>G4</kbd> ' + L('الأنشطة', 'activities') + ' · <kbd>G5</kbd> ' + L('العدسة المكبّرة', 'magnifier') + '</div>';
     const pS = g.querySelector('#pS'), pF = g.querySelector('#pF'), pT = g.querySelector('#pT'), go = g.querySelector('#pGo'), qz = g.querySelector('#pQz');
@@ -153,16 +158,30 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
     g.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { st.theme = window.TQ_KID = b.dataset.th; g.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
     const nm = () => { st.name = g.querySelector('#pN').value.trim(); if(st.name) TQHW.name = st.name; };
     go.onclick = () => { fix(); nm(); save(); run(); };
+    g.querySelector('#pAll').onclick = () => { const all = st.t.length < ACTS.length; st.t = all ? ACTS.map(a => a.t) : []; g.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', all)); fix(); tap(); };
+    g.querySelector('#pMix').onclick = e => { st.mix = !st.mix; e.currentTarget.classList.toggle('on', st.mix); g.querySelector('#pMixNote').hidden = !st.mix; save(); tap(); };
+    g.querySelector('#pXo').onclick = e => { st.xo = !st.xo; e.currentTarget.classList.toggle('on', st.xo); save(); tap(); };
+    g.querySelector('#pXoNow').onclick = () => { const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(5,14,22,.85);display:flex;flex-direction:column;padding:10px;gap:8px';
+      o.innerHTML = '<button type="button" class="opt" style="align-self:flex-start;min-height:44px">✕ ' + L('رجوع', 'Back') + '</button><iframe src="../games/xo-showdown.html" title="XO" style="flex:1;width:100%;border:0;border-radius:16px;background:#0E1F2E"></iframe>';
+      o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o); };
     fix();
   }
 
   function run(){
     const order = ACTS.map(a => a.t).filter(t => st.t.includes(t));
+    const mk = (t, from, to, part) => { const a = ACTS.find(x => x.t === t); const o = {t, title: {ar: a.ar + (part ? ' ' + part : ''), en: a.en + (part ? ' ' + part : '')}, s: st.s, from, to};
+      if(t === 'qwrite'){ o.mode = st.mode; o.to = Math.min(to, from + 2); } if(t === 'qfill') o.rounds = st.mix ? 2 : 3; if(t === 'qhunt') o.rounds = st.mix ? 4 : 8;
+      if(['qprev', 'qfirst', 'qend', 'qhear', 'qhide', 'qrule'].includes(t)) o.rounds = st.mix ? 3 : 6; if(st.mix) o.tab = {ar: '', en: ''}; return o; };
+    let list;
+    if(st.mix){ const N = st.to - st.from + 1, mid = st.from + Math.ceil(N / 2) - 1, halves = N >= 4 ? [[st.from, mid, '١'], [mid + 1, st.to, '٢']] : [[st.from, st.to, '']];
+      const sh = a => { a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+      list = []; halves.forEach(h => sh(order).forEach(t => { if(t === 'qnext' && h[1] - h[0] < 1 && N > 1) return; list.push(mk(t, h[0], h[1], halves.length > 1 ? (E() ? '(' + (h[2] === '١' ? 1 : 2) + ')' : '(' + h[2] + ')') : '')); })); }
+    else list = order.map(t => mk(t, st.from, st.to));
+    list.push({t: 'reward', title: {ar: 'المكافأة', en: 'Reward'}});
+    if(st.xo) list.push({t: 'xo', title: {ar: 'هدية: XO', en: 'Gift: XO'}});
     const H = {title: {ar: '🧩 ' + sname(st.s) + ' ' + st.from + '–' + st.to, en: '🧩 ' + sname(st.s) + ' ' + st.from + '–' + st.to}, theme: st.theme,
       hi: {ar: st.name ? 'هيا يا {n}!' : '', en: st.name ? "Let's go, {n}!" : ''},
-      stations: order.map(t => { const a = ACTS.find(x => x.t === t); const o = {t, title: {ar: a.ar, en: a.en}, s: st.s, from: st.from, to: st.to};
-        if(t === 'qwrite'){ o.mode = st.mode; o.to = Math.min(st.to, st.from + 2); } if(t === 'qfill') o.rounds = 3; if(t === 'qhunt') o.rounds = 8; if(['qprev', 'qfirst', 'qend', 'qhear', 'qhide'].includes(t)) o.rounds = 6; if(t === 'qrule') o.rounds = 6; return o; })
-        .concat([{t: 'reward', title: {ar: 'المكافأة', en: 'Reward'}}])};
+      stations: list};
     document.getElementById('back').hidden = false; document.getElementById('barw').hidden = false;
     const eng = TQST.run(H, {T, E});
     const hd = () => { document.getElementById('t').textContent = T(H.title); const hi = T(H.hi); document.getElementById('hi').textContent = TQHW.name && hi ? hi.replace('{n}', TQHW.name) : ''; };

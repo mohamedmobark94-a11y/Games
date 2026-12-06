@@ -572,7 +572,12 @@
           opts: ['✅ ' + L('قرأها صحيحة', 'Recited it right'), '🔁 ' + L('يحتاج إلى مراجعة', 'Needs more review')], a: 0, col: false, say: v.n, after: v.n, mark: v.n,
           no: () => { g.querySelectorAll('[data-hd]').forEach(h => h.classList.add('peek')); setTimeout(() => sayAyah(x.s, v.n), 300); return '🔁 ' + L('ظهرت الكلمات: استمع ثم اقرأ مرة أخرى', 'The words are shown: listen, then read again'); }}; })), '🙈', L('اخفِ كلمات', 'Hidden words'));
     }
-    return {qfill, qwrite, qorder, qnext, qhunt, qprev, qfirst, qend, qhear, qrule, qhide};
+    /* ❌⭕ XO — a gift game at the end (the class XO page inside the station) */
+    function xo(x, i){
+      g.innerHTML = '<div class="card">' + C.head(x) + '<iframe src="../games/xo-showdown.html" title="XO" style="width:100%;height:min(78vh,860px);border:0;border-radius:16px;background:#0E1F2E"></iframe>' + C.nextBtn(i) + '</div>';
+      C.bindNext(); C.finish(i);
+    }
+    return {qfill, qwrite, qorder, qnext, qhunt, qprev, qfirst, qend, qhear, qrule, qhide, xo};
   }
-  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯', qprev: '⏮', qfirst: '🚪', qend: '🏁', qhear: '🎧', qrule: '🎨', qhide: '🙈'}, max: x => ['qprev', 'qfirst', 'qend', 'qhear', 'qrule', 'qhide'].includes(x.t) ? Math.min(x.rounds || 8, x.t === 'qrule' ? 8 : x.to - x.from + 1) : x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯', qprev: '⏮', qfirst: '🚪', qend: '🏁', qhear: '🎧', qrule: '🎨', qhide: '🙈', xo: '❌'}, max: x => ['qprev', 'qfirst', 'qend', 'qhear', 'qrule', 'qhide'].includes(x.t) ? Math.min(x.rounds || 8, x.t === 'qrule' ? 8 : x.to - x.from + 1) : x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
 })();
