@@ -236,17 +236,25 @@
       filling = true;
       try{
         /* «املأ من الدرس»: the subject parts left from the last report (Arabic, Islamic Studies, tajwīd and their homework) go,
-           so the report holds today's lesson only; the Qur'an part (where he stopped, revision) is kept */
+           so the report holds today's lesson only; the Qur'an part (where he stopped, revision) and the Qur'an homework are kept */
         if(force) ['arabic', 'arabichw', 'islamic', 'islamichw', 'tajwid'].forEach(k => { if($g('list-' + k)){ call('clearList', k); call('setToggle', k, false); } });
         const a = contentOf(L);
         /* each line goes to its own part of the report («Islamic Studies: …» → Islamic Studies, «Tajwīd: …» → Tajwīd), like the generator's own import */
         const route = (x, fb, isHw) => { const r = call('routeLine', x, fb, isHw); return r && r.key && $g('list-' + r.key) ? r : {key: fb, text: x}; };
+        /* the lesson goes to ITS subject's part (Islamic Studies → «التربية الإسلامية» + its homework, Arabic → Arabic…);
+           the Qur'an part («lesson») and the Qur'an homework («hw») are the teacher's own: never emptied, a line meant for them is only added */
+        const sj = String(L.subject || '') + ' ' + String(L.title || ''), KEEP = {lesson: 1, hw: 1};
+        const MAIN = /islam|fiqh|seerah|aqeed|aqid|إسلام|فقه|سيرة|عقيدة/i.test(L.subject || '') ? 'islamic' : /arab|عرب/i.test(L.subject || '') ? 'arabic' : /tajw|تجويد/i.test(L.subject || '') ? 'tajwid' : (/islam|fiqh|إسلام|فقه/i.test(sj) ? 'islamic' : 'lesson');
+        const HW = MAIN === 'islamic' ? 'islamichw' : MAIN === 'arabic' ? 'arabichw' : 'hw';
+        const have = k => { try{ return [...document.querySelectorAll('#list-' + k + ' textarea')].map(t => t.value.trim()); }catch(e){ return []; } };
         const fill = (arr, fb, isHw) => { const cleared = {};
-          arr.map(x => route(x, fb, isHw)).forEach(r => { if(!cleared[r.key]){ cleared[r.key] = 1; call('clearList', r.key); } call('addItem', r.key, r.text); call('setToggle', r.key, true); }); };
-        if(a.length){ if(force || !hand.lesson){ fill(a, 'lesson', false); hand.lesson = false; done.push('محتوى الدرس'); } else kept.push('محتوى الدرس'); }
+          arr.map(x => route(x, fb, isHw)).forEach(r => { if(KEEP[r.key]){ if(have(r.key).indexOf(r.text.trim()) >= 0) return; }
+            else if(!cleared[r.key]){ cleared[r.key] = 1; call('clearList', r.key); }
+            call('addItem', r.key, r.text); call('setToggle', r.key, true); }); };
+        if(a.length){ if(force || !hand.lesson){ fill(a, MAIN, false); hand.lesson = false; done.push('محتوى الدرس'); } else kept.push('محتوى الدرس'); }
         const ar = (call('effectiveLang') || 'en') === 'ar';
         const h = [ar ? (L.homework_ar || L.homework) : (L.homework_en || L.homework)].map(lines).find(x => x.length && isAr(x) === ar) || [];
-        if(h.length){ if(force || !hand.hw){ fill(h, 'hw', true); hand.hw = false; done.push('الواجب'); } else kept.push('الواجب'); }
+        if(h.length){ if(force || !hand.hw || HW !== 'hw'){ fill(h, HW, true); if(HW === 'hw') hand.hw = false; done.push(HW === 'hw' ? 'الواجب' : 'واجب المادة (منفصل عن واجب القرآن)'); } else kept.push('الواجب'); }
         const f = $g('hwLink'), url = pageOf(current.st);
         if(url){
           if(force || f.dataset.hand !== '1' || f.dataset.tqPage === '1' || !f.value.trim()){
