@@ -36,6 +36,28 @@ button:focus-visible,select:focus-visible{outline:4px solid var(--gold);outline-
 .opt{font:inherit;font-weight:700;font-size:1.15rem;color:var(--ink);text-align:start;border:3px solid var(--line);background:var(--bg2);border-radius:16px;padding:10px 14px;min-height:54px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--sky)}.opt.right{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 22%,var(--bg2))}.opt.wrong{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 20%,var(--bg2))}
 body.show-en .qar{font-family:var(--f-ar)}
+
+/* ---- kid 3D look (Canva art) ---- */
+body.kid{background:#bfe6ff url(../assets/img/lib/xo/bg.jpg) center/cover fixed!important}
+body.kid .wrap{max-width:1100px}
+body.kid .bar,body.kid .team{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(4px);box-shadow:0 6px 18px rgba(20,60,100,.15)}
+body.kid .stage{background:rgba(255,255,255,.55)!important;border:4px solid rgba(255,255,255,.9)!important;backdrop-filter:blur(3px);box-shadow:0 14px 40px rgba(20,60,100,.18)}
+body.kid .board{width:min(640px,92vw,64vh);gap:14px}
+body.kid .cell{background:linear-gradient(180deg,#fff,#eef7ff)!important;border:4px solid #fff!important;border-radius:28px;box-shadow:0 8px 0 #c9def0,0 14px 24px rgba(20,60,100,.18)}
+body.kid .cell:hover:not(:disabled){transform:translateY(-4px) scale(1.03);box-shadow:0 12px 0 #c9def0,0 18px 30px rgba(20,60,100,.2)}
+body.kid .cell.win{background:linear-gradient(180deg,#fff7d1,#ffe08a)!important;box-shadow:0 8px 0 #e8b54f,0 0 0 6px #ffd54a,0 14px 30px rgba(232,181,79,.5)}
+.pc{width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 8px 6px rgba(0,0,0,.25));animation:pcIn .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pcIn{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.cell.win .pc{animation:pcIn .5s both,pcJ .7s ease-in-out .5s infinite alternate}
+@keyframes pcJ{to{transform:translateY(-8px) scale(1.08)}}
+.team .pci{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
+body.kid .msg{font-size:1.6rem;background:rgba(255,255,255,.9);border-radius:999px;padding:4px 22px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.winbox{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(10,30,50,.45);animation:fadeIn .3s}
+.winbox>div{background:#fff;border:5px solid #ffd54a;border-radius:32px;padding:18px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.winbox img{width:min(220px,40vw);animation:pcJ .8s ease-in-out infinite alternate}
+.winbox b{display:block;font-size:1.8rem;color:#1b3b5a}
+@keyframes fadeIn{from{opacity:0}}
+body.embed header small{display:none}body.embed .wrap{padding-top:6px;gap:8px}body.embed .board{width:min(640px,92vw,calc(100vh - 370px))}body.embed .stage{padding:10px;gap:8px}body.embed #tqBar,body.embed #tqFloat{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(420px,92vw);aspect-ratio:1;direction:ltr}
@@ -88,8 +110,12 @@ function tone(f,d=.12,type='sine',v=.15,when=0){if(!soundOn)return;try{AC=AC||ne
 const sfx={tap:()=>tone(520,.06),ok:()=>(window.TQFX&&TQFX.cheer('ok'),0)||[659,880].forEach((f,i)=>tone(f,.14,'triangle',.18,i*.09)),bad:()=>{window.TQFX&&TQFX.cheer('bad');tone(220,.18,'sawtooth',.08);tone(165,.25,'sawtooth',.08,.12)},win:()=>(window.TQFX&&TQFX.cheer('win'),0)||[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,i*.11))};
 function confetti(n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#F2C14E','#2EC4B6','#4DA8FF','#FF6B6B','#A98BFF'];for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.4+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.3+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3300)}}
 
-const X_SVG='<svg viewBox="0 0 100 100"><path class="mk" d="M20 20 L80 80 M80 20 L20 80" stroke="#4DA8FF" stroke-width="14" stroke-linecap="round" fill="none"/></svg>';
-const O_SVG='<svg viewBox="0 0 100 100"><circle class="mk" cx="50" cy="50" r="31" stroke="#FF8FB1" stroke-width="14" fill="none"/></svg>';
+const IMG='../assets/img/lib/xo/';
+const X_SVG='<img class="pc" src="'+IMG+'x.webp" alt="X">';
+const O_SVG='<img class="pc" src="'+IMG+'o.webp" alt="O">';
+document.body.classList.add('kid');if(window.self!==window.top||/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+[IMG+'x.webp',IMG+'o.webp',IMG+'trophy.webp'].forEach(u=>{const i=new Image();i.src=u});
+function trophy(ar,en){const w=document.createElement('div');w.className='winbox';w.innerHTML='<div><img src="'+IMG+'trophy.webp" alt=""><b>'+U(ar,en)+'</b></div>';w.onclick=()=>w.remove();document.body.appendChild(w);setTimeout(()=>w.remove(),3200)}
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const LET=[['ب','باء','Baa'],['ت','تاء','Taa'],['ث','ثاء','Thaa'],['ج','جيم','Jeem'],['ح','حاء','Haa'],['خ','خاء','Khaa'],['د','دال','Daal'],['ر','راء','Raa'],['س','سين','Seen'],['ش','شين','Sheen'],['ع','عين','‘Ayn'],['ف','فاء','Faa'],['ق','قاف','Qaaf'],['ك','كاف','Kaaf'],['ل','لام','Laam'],['م','ميم','Meem'],['ن','نون','Noon'],['و','واو','Waaw'],['ي','ياء','Yaa']];
 const B=(ar,en)=>({ar,en});
@@ -140,13 +166,13 @@ function pickQuestion(){
 }
 let board,turn,starter='X',score={X:0,O:0,D:0},over,busy;
 const names=()=>$('#oppSel').value==='ai'?{X:['👦 أَنْتَ','👦 You'],O:['🤖 الكُمْبِيُوتَر','🤖 Computer']}:{X:['🔵 الفَرِيقُ الأَزْرَق','🔵 Blue team'],O:['🌸 الفَرِيقُ الوَرْدِيّ','🌸 Pink team']};
-function drawTeams(){const n=names();$('#teams').innerHTML=['X','O'].map(k=>`<div class="team ${turn===k&&!over?'now':''}" style="--tc:${k==='X'?'var(--sky)':'var(--pink)'}"><span class="nm">${k==='X'?'❌':'⭕'} ${U(...n[k])}</span><span class="sc">${score[k]}</span></div>`).join('')+`<div class="team" style="--tc:var(--muted)"><span class="nm">🤝 ${U('تَعَادُل','Draws')}</span><span class="sc">${score.D}</span></div>`}
+function drawTeams(){const n=names();$('#teams').innerHTML=['X','O'].map(k=>`<div class="team ${turn===k&&!over?'now':''}" style="--tc:${k==='X'?'var(--sky)':'var(--pink)'}"><img class="pci" src="${IMG}${k==='X'?'x':'o'}.webp" alt=""><span class="nm">${U(...n[k])}</span><span class="sc">${score[k]}</span></div>`).join('')+`<div class="team" style="--tc:var(--muted)"><span class="nm">🤝 ${U('تَعَادُل','Draws')}</span><span class="sc">${score.D}</span></div>`}
 function drawBoard(win){$('#board').innerHTML=board.map((v,i)=>`<button class="cell ${win&&win.includes(i)?'win':''}" data-i="${i}" aria-label="${i+1}" ${v||over||busy?'disabled':''}>${v==='X'?X_SVG:v==='O'?O_SVG:''}</button>`).join('')}
 function say(ar,en){$('#msg').innerHTML=U(ar,en)}
 function newRound(){board=Array(9).fill(null);over=false;busy=false;turn=starter;$('#again').hidden=true;drawTeams();drawBoard();say(turn==='X'?'دَوْرُ الأَزْرَقِ ❌':'دَوْرُ الوَرْدِيِّ ⭕',turn==='X'?'Blue team’s turn ❌':'Pink team’s turn ⭕');if($('#oppSel').value==='ai'){say(turn==='X'?'دَوْرُكَ ❌':'دَوْرُ الكُمْبِيُوتَر ⭕',turn==='X'?'Your turn ❌':'Computer’s turn ⭕')}if(turn==='O'&&$('#oppSel').value==='ai')setTimeout(aiMove,700)}
 function winner(b){for(const l of LINES){if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return {p:b[l[0]],l}}return null}
 function place(i,p){board[i]=p;sfx.tap();const w=winner(board);
-  if(w){over=true;score[w.p]++;drawBoard(w.l);drawTeams();const ai=$('#oppSel').value==='ai';say(ai?(w.p==='X'?'🎉 فُزْتَ!':'🤖 فَازَ الكُمْبِيُوتَر!'):(w.p==='X'?'🎉 فَازَ الفَرِيقُ الأَزْرَق!':'🎉 فَازَ الفَرِيقُ الوَرْدِيّ!'),ai?(w.p==='X'?'🎉 You win!':'🤖 The computer wins!'):(w.p==='X'?'🎉 Blue team wins!':'🎉 Pink team wins!'));if(w.p==='X'||$('#oppSel').value!=='ai'){confetti();sfx.win()}else sfx.bad();finish();return}
+  if(w){over=true;score[w.p]++;drawBoard(w.l);drawTeams();const ai=$('#oppSel').value==='ai';say(ai?(w.p==='X'?'🎉 فُزْتَ!':'🤖 فَازَ الكُمْبِيُوتَر!'):(w.p==='X'?'🎉 فَازَ الفَرِيقُ الأَزْرَق!':'🎉 فَازَ الفَرِيقُ الوَرْدِيّ!'),ai?(w.p==='X'?'🎉 You win!':'🤖 The computer wins!'):(w.p==='X'?'🎉 Blue team wins!':'🎉 Pink team wins!'));if(w.p==='X'||$('#oppSel').value!=='ai'){confetti();sfx.win();setTimeout(()=>trophy(ai?'فُزْتَ! 🎉':(w.p==='X'?'فَازَ الأَزْرَق! 🎉':'فَازَ الوَرْدِيّ! 🎉'),ai?'You win! 🎉':(w.p==='X'?'Blue wins! 🎉':'Pink wins! 🎉')),700)}else sfx.bad();finish();return}
   if(board.every(Boolean)){over=true;score.D++;drawBoard();drawTeams();say('🤝 تَعَادُل! أَحْسَنْتُمْ','🤝 A draw! Well played');finish();return}
   turn=p==='X'?'O':'X';drawBoard();drawTeams();
   const ai=$('#oppSel').value==='ai';say(turn==='X'?(ai?'دَوْرُكَ ❌':'دَوْرُ الأَزْرَقِ ❌'):(ai?'دَوْرُ الكُمْبِيُوتَر ⭕':'دَوْرُ الوَرْدِيِّ ⭕'),turn==='X'?(ai?'Your turn ❌':'Blue team’s turn ❌'):(ai?'Computer’s turn ⭕':'Pink team’s turn ⭕'));
