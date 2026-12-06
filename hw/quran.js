@@ -26,6 +26,9 @@
 .qtool .sw.on{box-shadow:0 0 0 3px var(--gold)}
 .qpaper{background:#FFFBF0;color:#1d1d1d;border-radius:16px;border:3px double #C9A227;box-shadow:inset 0 0 0 6px #FFF3D6,inset 0 0 0 7px #E8D29A;padding:14px 16px;direction:rtl;overflow:auto;max-height:72vh}
 .qtext{font:400 calc(1.9rem * var(--qz,1))/2.35 ${FONT};text-align:center;word-spacing:.08em}
+.qmk{background:#FDE68A;color:#B91C1C;border-radius:8px;padding:0 .08em;box-shadow:0 0 0 3px #F59E0B inset}
+.qhid{position:relative;color:transparent;background:linear-gradient(135deg,#FCD34D,#F59E0B);border-radius:10px;cursor:pointer;transition:.25s}
+.qhid.peek{color:inherit;background:#FEF3C7}
 .qam{color:#B8860B;font-size:.8em;white-space:nowrap;margin:0 .15em}
 .qay{display:inline}
 .qay .qsnd,.qay .qmn{font:inherit;font-size:.5em;vertical-align:middle;border:0;background:#F3E3B3;color:#6B4E00;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;margin:0 .1em;padding:0;line-height:1}
@@ -479,7 +482,97 @@
         });
       }
     }
-    return {qfill, qwrite, qorder, qnext, qhunt};
+
+    /* ================= أسئلة اختيار (السابقة / البداية / النهاية / استمع / الحكم / الإخفاء) ================= */
+    const short = (v, k, end) => end ? '… ' + v.words.slice(-k).map(w => w.t).join(' ') : v.words.slice(0, k).map(w => w.t).join(' ') + ' …';
+    const around = x => { const lo = Math.max(1, x.from - 2), hi = x.to + 2, L2 = []; for(let a = lo; a <= hi; a++) if(hasAyah(x.s, a)) L2.push(a); return Promise.all(L2.map(a => ayah(x.s, a).catch(() => null))).then(a => a.filter(Boolean)); };
+    const inR = (x, v) => v.n >= x.from && v.n <= x.to;
+    /* one engine for all multiple-choice stations: R = [{paper, help, opts:[html], a, say, mark:[label, okText]}] */
+    function choose(x, i, build, icon, name){
+      const my = C.state.gen; let R = [], r = 0, right = 0;
+      loading(x);
+      build().then(rs => { if(my !== C.state.gen) return; R = rs.slice(0, x.rounds || 8); if(!R.length) return failed(x); round(); }).catch(() => { if(my === C.state.gen) failed(x); });
+      function round(){
+        if(my !== C.state.gen) return;
+        if(r >= R.length) return C.endCard(x, i, right, R.length);
+        const it = R[r]; let miss = 0;
+        g.innerHTML = '<div class="card">' + C.head(x) + ref(x) + '<div class="qtool">' + zoomBtns + (it.say ? '<button type="button" data-sa style="' + (it.big ? 'font-size:1.2rem;min-height:54px;padding:0 20px;background:var(--gold);color:#1b1b1b;border-color:var(--gold)' : '') + '">🔊 ' + L('اسمع', 'Listen') + '</button>' : '') + '</div>' +
+          (it.paper ? '<div class="qpaper"><div class="qtext" style="--qz:' + zoom + '">' + it.paper + '</div></div>' : '') +
+          C.help(it.help) +
+          '<div class="qpool" style="' + (it.col === false ? '' : 'flex-direction:column;') + '--qz:' + zoom + '">' + it.opts.map((o, k) => '<div class="qchip' + (it.plain ? ' qplain' : '') + '" style="cursor:pointer" data-o="' + k + '">' + o + '</div>').join('') + '</div>' +
+          '<div class="fb" data-fb></div>' + C.meta(r, R.length, right) + '</div>';
+        const sa = g.querySelector('[data-sa]'); if(sa) sa.onclick = () => sayAyah(x.s, it.say);
+        if(it.auto && it.say) setTimeout(() => sayAyah(x.s, it.say), 450);
+        g.querySelectorAll('[data-hd]').forEach(h => h.onclick = () => h.classList.toggle('peek'));
+        g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); round(); });
+        g.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+          const k = +b.dataset.o, f = g.querySelector('[data-fb]');
+          if(k === it.a){ ok(b); b.style.borderColor = '#2ECC71'; b.style.background = '#DDF5E5'; b.style.color = '#14532d'; if(!miss) right++;
+            C.mark(icon + ' ' + name + ': ' + nameAr(x.s) + ' ' + it.mark, miss ? 'غلط ' + miss + ' مرة' : 'صح من أول مرة', !miss);
+            if(f) f.innerHTML = '✅ ' + L('أحسنت!', 'Great job!') + (it.why ? '<br><small>' + it.why + '</small>' : '');
+            g.querySelectorAll('[data-hd]').forEach(h => h.classList.add('peek'));
+            if(it.after) setTimeout(() => sayAyah(x.s, it.after), 400);
+            g.querySelectorAll('[data-o]').forEach(y => y.onclick = null);
+            setTimeout(() => { if(my !== C.state.gen) return; r++; round(); }, it.after ? 2800 : 1900);
+          } else { miss++; bad(b); if(f) f.innerHTML = it.no ? it.no() : '❌ ' + L('حاول مرة أخرى', 'Try again'); if(it.retry) it.retry(b); }
+        });
+      }
+    }
+    const pick3 = (pool, right, show) => { const seen = new Set([show(right)]); const o = []; shuffle(pool).forEach(v => { const t = show(v); if(o.length < 2 && !seen.has(t)){ seen.add(t); o.push(v); } }); return o; };
+    const mc = (right, wrong, show) => { const all = shuffle([right].concat(wrong)); return {opts: all.map(show), a: all.indexOf(right)}; };
+    const full = v => v.words.map(w => w.t).join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>';
+
+    /* ⏮ the ayah BEFORE it */
+    function qprev(x, i){
+      choose(x, i, () => around(x).then(A => { const at = n => A.find(v => v.n === n), R = [];
+        A.filter(v => inR(x, v) && at(v.n - 1) && (v.n - 1 >= x.from || x.from === x.to)).forEach(v => { const pv = at(v.n - 1), w = pick3(A.filter(y => y.n !== v.n && y.n !== pv.n), pv, y => short(y, 4)), m = mc(pv, w, y => short(y, 4));
+          R.push({paper: full(v), help: {ar: '🤔 ما الآية التي قبلها؟', en: '🤔 Which ayah comes BEFORE it?'}, opts: m.opts, a: m.a, say: v.n, after: pv.n, mark: pv.n + ' → ' + v.n}); });
+        return shuffle(R); }), '⏮', L('الآية السابقة', 'Previous ayah'));
+    }
+    /* 🚪 how does the ayah START? */
+    function qfirst(x, i){
+      choose(x, i, () => around(x).then(A => shuffle(A.filter(v => inR(x, v) && v.words.length >= 4)).map(v => { const k = Math.max(2, Math.min(4, Math.floor(v.words.length / 2)));
+        const w = pick3(A.filter(y => y.n !== v.n && y.words.length >= 2), v, y => short(y, k)), m = mc(v, w, y => short(y, k));
+        return {paper: '<span class="qb" style="min-width:4em"></span> ' + v.words.slice(k).map(y => y.t).join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>', help: {ar: '🚪 بماذا تبدأ هذه الآية؟', en: '🚪 How does this ayah start?'}, opts: m.opts, a: m.a, after: v.n, mark: v.n}; })), '🚪', L('بداية الآية', 'Ayah start'));
+    }
+    /* 🏁 how does the ayah END? */
+    function qend(x, i){
+      choose(x, i, () => around(x).then(A => shuffle(A.filter(v => inR(x, v) && v.words.length >= 4)).map(v => { const k = Math.max(2, Math.min(4, Math.floor(v.words.length / 2)));
+        const w = pick3(A.filter(y => y.n !== v.n && y.words.length >= 2), v, y => short(y, k, 1)), m = mc(v, w, y => short(y, k, 1));
+        return {paper: v.words.slice(0, v.words.length - k).map(y => y.t).join(' ') + ' <span class="qb" style="min-width:4em"></span>', help: {ar: '🏁 كيف تنتهي الآية؟', en: '🏁 How does the ayah end?'}, opts: m.opts, a: m.a, after: v.n, mark: v.n}; })), '🏁', L('نهاية الآية', 'Ayah end'));
+    }
+    /* 🎧 listen to al-Husary, pick the ayah */
+    function qhear(x, i){
+      choose(x, i, () => around(x).then(A => shuffle(A.filter(v => inR(x, v))).map(v => { const w = pick3(A.filter(y => y.n !== v.n), v, y => short(y, 5)), m = mc(v, w, y => short(y, 5));
+        return {help: {ar: '🎧 استمع إلى القارئ، ثم اختر الآية التي سمعتها', en: '🎧 Listen to the reciter, then pick the ayah you heard'}, opts: m.opts, a: m.a, say: v.n, auto: 1, big: 1, mark: v.n}; })), '🎧', L('استمع واختر', 'Listen & pick'));
+    }
+    /* 🎨 which tajweed rule is coloured? (marks from quran.com) */
+    const RULES = {madda_normal: ['مد طبيعي', 'Natural madd', 'حركتان، لا همز ولا سكون بعده'], madda_permissible: ['مد جائز', 'Permissible madd', 'منفصل أو عارض للسكون'], madda_obligatory: ['مد واجب متصل', 'Obligatory madd', 'همزة بعد حرف المد في نفس الكلمة'], madda_necessary: ['مد لازم', 'Necessary madd', 'سكون أصلي بعد حرف المد: ٦ حركات'],
+      ghunnah: ['غنة', 'Ghunnah', 'نون أو ميم مشددة'], ikhafa: ['إخفاء حقيقي', 'Ikhfaʾ', 'نون ساكنة أو تنوين قبل حروف الإخفاء'], ikhafa_shafawi: ['إخفاء شفوي', 'Ikhfaʾ shafawi', 'ميم ساكنة قبل الباء'], iqlab: ['إقلاب', 'Iqlab', 'نون ساكنة أو تنوين قبل الباء'],
+      idgham_ghunnah: ['إدغام بغنة', 'Idgham with ghunnah', 'نون ساكنة أو تنوين قبل (ينمو)'], idgham_wo_ghunnah: ['إدغام بغير غنة', 'Idgham without ghunnah', 'نون ساكنة أو تنوين قبل اللام أو الراء'], idgham_shafawi: ['إدغام شفوي', 'Idgham shafawi', 'ميم ساكنة قبل ميم'],
+      qalaqah: ['قلقلة', 'Qalqalah', 'حرف من (قطب جد) ساكن'], laam_shamsiyah: ['لام شمسية', 'Shamsi laam', 'لام «ال» تُدغم ولا تُنطق']};
+    const tjc = {}, tajw = (s, a) => tjc[s + ':' + a] = tjc[s + ':' + a] || fetch(API + 'quran/verses/uthmani_tajweed?verse_key=' + s + ':' + a).then(r => r.json()).then(j => ((j.verses || [])[0] || {}).text_uthmani_tajweed || '');
+    function qrule(x, i){
+      choose(x, i, () => { const L2 = []; for(let a = x.from; a <= x.to; a++) L2.push(a);
+        return Promise.all(L2.map(a => tajw(x.s, a).then(h => ({a, h})).catch(() => null))).then(V => { const segs = [];
+          V.filter(Boolean).forEach(v => { let n = 0; v.h.replace(/<tajweed class=([a-z_]+)>/g, (m, c) => { if(RULES[c]) segs.push({a: v.a, h: v.h, c, n}); n++; return m; }); });
+          const by = {}; segs.forEach(sg => (by[sg.c] = by[sg.c] || []).push(sg));
+          const R = []; let keys = shuffle(Object.keys(by)), k = 0;
+          while(R.length < Math.min(8, segs.length) && keys.length){ const c = keys[k % keys.length], lst = by[c]; const sg = lst.splice(Math.floor(Math.random() * lst.length), 1)[0]; if(!lst.length){ keys = keys.filter(y => y !== c); } else k++; if(!sg) continue;
+            let n = 0; const html = sg.h.replace(/<span class=end>.*?<\/span>/g, '').replace(/<tajweed class=([a-z_]+)>(.*?)<\/tajweed>/g, (m, c2, inner) => n++ === sg.n ? '<mark class="qmk">' + inner + '</mark>' : inner).trim();
+            const wrong = shuffle(Object.keys(RULES).filter(y => y !== sg.c)).slice(0, 3), all = shuffle([sg.c].concat(wrong));
+            R.push({paper: html + ' <span class="qam">﴿' + arNum(sg.a) + '﴾</span>', help: {ar: '🎨 ما حكم التجويد في الجزء الملوّن؟', en: '🎨 Which tajweed rule is in the coloured part?'}, opts: all.map(y => '<span style="font-family:Cairo,sans-serif;font-weight:800;font-size:.62em">' + (E() ? RULES[y][1] + ' · ' + RULES[y][0] : RULES[y][0]) + '</span>'), a: all.indexOf(sg.c), col: false, say: sg.a, why: RULES[sg.c][0] + ': ' + RULES[sg.c][2], mark: sg.a + ' (' + RULES[sg.c][0] + ')'}); }
+          return R; }); }, '🎨', L('خمّن الحكم', 'Tajweed rule'));
+    }
+    /* 🙈 words under stickers: he recites from memory, the teacher marks it (more stickers each round) */
+    function qhide(x, i){
+      const P = [.35, .6, 1];
+      choose(x, i, () => range(x.s, x.from, x.to).then(A => A.map((v, k) => { const p = P[Math.min(2, Math.floor(k * 3 / Math.max(1, A.length)))], n = p >= 1 ? v.words.length : Math.max(1, Math.round(v.words.length * p)), hid = new Set(shuffle(v.words.map((_, j) => j)).slice(0, n));
+        return {paper: v.words.map((w, j) => hid.has(j) ? '<span class="qhid" data-hd>' + w.t + '</span>' : w.t).join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span>', help: {ar: '🙈 اقرأ الآية كاملة من حفظك. اضغط على الملصق إذا احتجت إلى تلميح.', en: '🙈 Recite the whole ayah from memory. Tap a sticker for a hint.'},
+          opts: ['✅ ' + L('قرأها صحيحة', 'Recited it right'), '🔁 ' + L('يحتاج إلى مراجعة', 'Needs more review')], a: 0, col: false, say: v.n, after: v.n, mark: v.n,
+          no: () => { g.querySelectorAll('[data-hd]').forEach(h => h.classList.add('peek')); setTimeout(() => sayAyah(x.s, v.n), 300); return '🔁 ' + L('ظهرت الكلمات: استمع ثم اقرأ مرة أخرى', 'The words are shown: listen, then read again'); }}; })), '🙈', L('اخفِ كلمات', 'Hidden words'));
+    }
+    return {qfill, qwrite, qorder, qnext, qhunt, qprev, qfirst, qend, qhear, qrule, qhide};
   }
-  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯'}, max: x => x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
+  window.TQQH = {ext, icons: {qfill: '🧩', qwrite: '✍️', qorder: '🔀', qnext: '⏭', qhunt: '🎯', qprev: '⏮', qfirst: '🚪', qend: '🏁', qhear: '🎧', qrule: '🎨', qhide: '🙈'}, max: x => ['qprev', 'qfirst', 'qend', 'qhear', 'qrule', 'qhide'].includes(x.t) ? Math.min(x.rounds || 8, x.t === 'qrule' ? 8 : x.to - x.from + 1) : x.t === 'qfill' ? (x.rounds || 3) : x.t === 'qhunt' ? (x.rounds || 8) : x.t === 'qorder' ? (x.est || (x.to - x.from + 1)) : x.t === 'qnext' ? Math.max(1, x.to - x.from) : x.t === 'qwrite' ? ((x.mode === 'both' ? 2 : 1) * (x.to - x.from + 1)) : 0};
 })();
