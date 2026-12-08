@@ -76,6 +76,13 @@ body{background:#FFF8EC}
 @keyframes pop{from{transform:scale(.6)}}
 @media (max-width:600px){.hd{padding-inline-end:16px}.hd h1,.hd>.muted,.say{margin-inline-end:96px}.bud{top:14px;bottom:auto;width:84px}.bud img{border-radius:18px;border-bottom:3px solid #fff}.say{font-size:.88rem}}
 @media (prefers-reduced-motion:reduce){.bud,.alb .on{animation:none}}
+/* filters + short view (2026-12-08): chips, month menu, «show all» */
+.fl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 4px}
+.chip{font:inherit;font-weight:700;font-size:.92rem;min-height:42px;padding:2px 14px;border-radius:999px;border:2px solid #CFE3D8;background:#fff;color:#0F5C45;cursor:pointer}
+.chip.on{background:#0F6B4F;border-color:#0F6B4F;color:#fff}
+.fl select{font:inherit;font-weight:700;font-size:.92rem;min-height:42px;padding:2px 10px;border-radius:999px;border:2px solid #CFE3D8;background:#fff;color:#0F5C45;max-width:100%}
+.more{width:100%;justify-content:center;margin-top:10px}
+.cnt{font-size:.85rem;color:var(--muted);font-weight:600}.chip.on .cnt{color:#D9F2E4}
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg"><link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 </head>
@@ -92,7 +99,10 @@ body{background:#FFF8EC}
   const esc = TQ.esc, app = document.getElementById('app'), lb = document.getElementById('langBtn');
   const k = new URLSearchParams(location.search).get('k') || '';
   const db = supabase.createClient(TQ.url, TQ.key);
-  let P = null, lang = null;
+  let P = null, lang = null, hwUrl, stLabel;
+  /* short view: 3 cards, filters remembered on this device */
+  const SHORT = 3, F = {hw: 'all', hwAll: false, sub: 'all', mon: 'all', old: false, lsAll: false};
+  try{ Object.assign(F, JSON.parse(localStorage.getItem('tq-portal-f') || '{}'), {hwAll: false, lsAll: false}); }catch(_){}
   const SEN = {}; try{ window.TQQ.surahs.forEach((x, i) => SEN[i + 1] = x[1]); }catch(_){}
   const T = (ar, en) => lang === 'en' ? en : ar;
   const ls = (key, v) => { try{ if(v === undefined) return localStorage.getItem(key); localStorage.setItem(key, v); }catch(_){ return null; } };
@@ -131,8 +141,8 @@ body{background:#FFF8EC}
     const hw = P.homework || [], L = P.lessons || [], r = P.report;
     const todo = hw.filter(h => !h.group && (!h.last || h.last.status === 'redo'));
     const scored = hw.filter(h => h.last && h.last.max_score), avg = scored.length ? Math.round(100 * scored.reduce((a, h) => a + h.last.score / h.last.max_score, 0) / scored.length) : null;
-    const hwUrl = t => new URL('app/hw.html?t=' + t, TQ.site).href;
-    const stLabel = h => h.group ? ['todo', '👥 ' + ((h.names || []).length ? T('سلّمه: ', 'Sent by: ') + (h.names || []).join('، ') : T('واجب جماعي', 'Group homework'))] : !h.last ? ['todo', T('لم يُحل', 'To do')] : h.last.status === 'redo' ? ['redo', T('أعِد المحاولة', 'Try again')] : h.last.status === 'reviewed' ? ['reviewed', T('راجعه المعلم ✓', 'Checked ✓')] : ['submitted', T('أُرسل', 'Sent')];
+    hwUrl = t => new URL('app/hw.html?t=' + t, TQ.site).href;
+    stLabel = h => h.group ? ['todo', '👥 ' + ((h.names || []).length ? T('سلّمه: ', 'Sent by: ') + (h.names || []).join('، ') : T('واجب جماعي', 'Group homework'))] : !h.last ? ['todo', T('لم يُحل', 'To do')] : h.last.status === 'redo' ? ['redo', T('أعِد المحاولة', 'Try again')] : h.last.status === 'reviewed' ? ['reviewed', T('راجعه المعلم ✓', 'Checked ✓')] : ['submitted', T('أُرسل', 'Sent')];
     const girl = s.gender === 'f', B = girl ? {img: 'maryam', ar: 'مريم', en: 'Maryam'} : {img: 'omar', ar: 'عمر', en: 'Omar'}, kid = !(s.age >= 13);
     let h = '<div class="hd">' + (kid && s.gender ? '<div class="bud" aria-hidden="true"><img src="../assets/img/brand3d/' + B.img + '.webp" alt=""></div>' : '') +
       '<div class="muted">' + T('صفحة', 'The page of') + '</div><h1>' + esc(name) + ' 🌱</h1>' +
@@ -140,15 +150,7 @@ body{background:#FFF8EC}
       '<div class="stat"><b>' + L.length + '</b>' + T('درس', 'lessons') + '</div><div class="stat"><b>' + todo.length + '</b>' + T('واجب لم يُحل', 'homework to do') + '</div><div class="stat"><b>' + (avg != null ? avg + '%' : '—') + '</b>' + T('متوسط الدرجات', 'average score') + '</div></div>' + rewards(hw) + '</div>';
     if(todo.length) h += '<a class="btn" style="width:100%;justify-content:center;font-size:1.15rem;min-height:56px;margin-top:14px" href="' + hwUrl(todo[0].token) + '">▶ ' + T('ابدأ واجبك الحالي: ', 'Start your current homework: ') + esc(hwTitle(todo[0])) + '</a>';
     h += journey(L) + album(hw);
-    h += '<h2>📝 ' + T('الواجبات', 'Homework') + '</h2>' + (hw.length ? hw.map(x => { const st = stLabel(x);
-      return '<div class="card' + (st[0] === 'todo' || st[0] === 'redo' ? ' todo' : '') + '"><div class="row"><b>' + esc(hwTitle(x)) + '</b><span class="st ' + st[0] + '">' + st[1] + '</span><span class="date">' + fmt(x.sent_at) + '</span></div>' +
-        (x.due_date ? '<div class="small muted">' + T('آخر ميعاد: ', 'Due: ') + fmt(x.due_date) + '</div>' : '') +
-        (x.last && x.last.max_score ? '<div><b style="color:var(--ok);font-size:1.2rem">' + x.last.score + ' / ' + x.last.max_score + '</b></div>' : '') +
-        (x.last && x.last.feedback ? '<div class="fb">💬 ' + esc(x.last.feedback) + '</div>' : '') +
-        (x.last && x.last.feedback_audio ? '<div class="fb">🎧 ' + T('رد المعلم الصوتي', 'Your teacher\'s voice reply') + '<audio controls preload="none" style="width:100%;margin-top:4px" data-fbv="' + esc(x.last.feedback_audio) + '"></audio></div>' : '') +
-        ((x.last && x.last.notes) || []).filter(n => n && n.audio).map(n => '<div class="fb">🎧 <b>' + esc(n.q || '') + '</b><audio controls preload="none" style="width:100%;margin-top:4px" data-fbv="' + esc(n.audio) + '"></audio></div>').join('') +
-        '<div class="row" style="margin-top:8px"><a class="btn' + (st[0] === 'todo' || st[0] === 'redo' ? '' : ' ghost') + '" href="' + hwUrl(x.token) + '">' + (st[0] === 'todo' ? T('ابدأ الواجب ▶', 'Start ▶') : T('افتح', 'Open')) + '</a></div></div>'; }).join('')
-      : '<div class="card muted">' + T('لا توجد واجبات بعد.', 'No homework yet.') + '</div>');
+    h += '<h2>📝 ' + T('الواجبات', 'Homework') + '</h2><div id="hwBox"></div>';
     const C = P.corrections || [];
     h += '<h2 id="corrections">🎧 ' + T('تقارير التلاوة', 'Recitation corrections') + '</h2>' + (C.length ? C.map((c, i) => {
         const su = [...new Set((c.items || []).map(x => lang === 'en' ? ('Surah ' + (SEN[x.surah] || x.surah)) : ('سورة ' + (x.surahName || x.surah))))].join(' · ');
@@ -162,16 +164,75 @@ body{background:#FFF8EC}
         (r.rating ? '<div class="small">⭐ ' + esc(r.rating) + '</div>' : '') + sec('📖', 'الدرس', 'Lesson', r.lesson) + sec('🎵', 'التجويد', 'Tajweed', r.tajwid) + sec('🔤', 'العربي', 'Arabic', r.arabic) + sec('🕌', 'الإسلاميات', 'Islamic studies', r.islamic) +
         sec('📝', 'الواجب', 'Homework', [].concat(r.hw || [], r.arabichw || [], r.islamichw || [])) + quranHw(r, hw, hwUrl) + (r.encourage ? '<div class="fb">🌟 ' + esc(r.encourage) + '</div>' : '') + '</div>';
     }
-    h += '<h2>📚 ' + T('دروسي', 'My lessons') + '</h2>' + (L.length ? L.map(l => { const en = lang === 'en', sm = en && Array.isArray(l.summary_en) && l.summary_en.length ? l.summary_en : l.summary; return '<div class="card"><div class="row"><b dir="auto">' + esc((en && l.title_en) || l.title || '') + '</b><span class="date">' + fmt(l.date) + '</span></div>' +
+    h += '<h2>📚 ' + T('دروسي', 'My lessons') + '</h2><div id="lsBox"></div>';
+    h += '<h2>🎮 ' + T('العب وراجع', 'Play and review') + '</h2><div class="card"><div>' + T('ألعاب القرآن والتجويد والعربية — كلها مجانية.', 'Qur’an, tajweed and Arabic games — all free.') + '</div><div class="row" style="margin-top:8px"><a class="btn" href="' + TQ.site + '" target="_blank" rel="noopener">' + T('افتح الألعاب ↗', 'Open the games ↗') + '</a></div></div>';
+    h += '<div class="foot">Mohamed Mobark · ' + T('المعلم محمد مبارك', 'Teacher Mohamed Mobark') + '</div>';
+    app.innerHTML = h; drawHw(); drawLs();
+    app.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openCr(b.dataset.cr, b));
+  }
+
+  const saveF = () => { try{ localStorage.setItem('tq-portal-f', JSON.stringify({hw: F.hw, sub: F.sub, mon: F.mon, old: F.old})); }catch(_){} };
+  const chip = (on, val, label, key) => '<button type="button" class="chip' + (on ? ' on' : '') + '" data-f="' + key + '" data-v="' + esc(val) + '" aria-pressed="' + on + '">' + label + '</button>';
+  const moreBtn = (key, open, n) => n > SHORT ? '<button type="button" class="btn ghost more" data-more="' + key + '">' + (open ? '▲ ' + T('عرض أقل', 'Show less') : '▼ ' + T('عرض الكل', 'Show all') + ' (' + n + ')') + '</button>' : '';
+  function wire(box, redraw){
+    box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const k = b.dataset.f, v = b.dataset.v; F[k] = k === 'old' ? v === '1' : v; if(k !== 'old'){ F.hwAll = F.hwAll && k !== 'hw'; } saveF(); redraw(); });
+    box.querySelectorAll('select[data-fs]').forEach(sel => sel.onchange = () => { F[sel.dataset.fs] = sel.value; saveF(); redraw(); });
+    box.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const k = b.dataset.more; F[k] = !F[k]; redraw(); if(!F[k]) box.scrollIntoView({block: 'nearest'}); });
+  }
+  /* 📝 homework: all / to do / done, newest first, 3 shown */
+  function drawHw(){
+    const box = document.getElementById('hwBox'); if(!box) return;
+    const all = P.homework || [], isTodo = x => { const c = stLabel(x)[0]; return c === 'todo' || c === 'redo'; };
+    const nT = all.filter(isTodo).length, nD = all.length - nT;
+    if(F.hw === 'todo' && !nT || F.hw === 'done' && !nD) F.hw = 'all';
+    const sel = all.filter(x => F.hw === 'all' || (F.hw === 'todo') === isTodo(x)), list = F.hwAll ? sel : sel.slice(0, SHORT);
+    const fl = all.length > SHORT ? '<div class="fl">' + chip(F.hw === 'all', 'all', T('الكل', 'All') + ' <span class="cnt">' + all.length + '</span>', 'hw') +
+      (nT ? chip(F.hw === 'todo', 'todo', '⏳ ' + T('لم يُحل', 'To do') + ' <span class="cnt">' + nT + '</span>', 'hw') : '') +
+      (nD ? chip(F.hw === 'done', 'done', '✓ ' + T('تم', 'Done') + ' <span class="cnt">' + nD + '</span>', 'hw') : '') + '</div>' : '';
+    box.innerHTML = fl + hwCards(list) + moreBtn('hwAll', F.hwAll, sel.length);
+    box.querySelectorAll('[data-fbv]').forEach(a => db.storage.from('recordings').createSignedUrl(a.dataset.fbv, 21600).then(u => { if(u.data) a.src = u.data.signedUrl; }));
+    wire(box, drawHw);
+  }
+  function hwCards(list){
+    return (list.length ? list.map(x => { const st = stLabel(x);
+      return '<div class="card' + (st[0] === 'todo' || st[0] === 'redo' ? ' todo' : '') + '"><div class="row"><b>' + esc(hwTitle(x)) + '</b><span class="st ' + st[0] + '">' + st[1] + '</span><span class="date">' + fmt(x.sent_at) + '</span></div>' +
+        (x.due_date ? '<div class="small muted">' + T('آخر ميعاد: ', 'Due: ') + fmt(x.due_date) + '</div>' : '') +
+        (x.last && x.last.max_score ? '<div><b style="color:var(--ok);font-size:1.2rem">' + x.last.score + ' / ' + x.last.max_score + '</b></div>' : '') +
+        (x.last && x.last.feedback ? '<div class="fb">💬 ' + esc(x.last.feedback) + '</div>' : '') +
+        (x.last && x.last.feedback_audio ? '<div class="fb">🎧 ' + T('رد المعلم الصوتي', 'Your teacher\'s voice reply') + '<audio controls preload="none" style="width:100%;margin-top:4px" data-fbv="' + esc(x.last.feedback_audio) + '"></audio></div>' : '') +
+        ((x.last && x.last.notes) || []).filter(n => n && n.audio).map(n => '<div class="fb">🎧 <b>' + esc(n.q || '') + '</b><audio controls preload="none" style="width:100%;margin-top:4px" data-fbv="' + esc(n.audio) + '"></audio></div>').join('') +
+        '<div class="row" style="margin-top:8px"><a class="btn' + (st[0] === 'todo' || st[0] === 'redo' ? '' : ' ghost') + '" href="' + hwUrl(x.token) + '">' + (st[0] === 'todo' ? T('ابدأ الواجب ▶', 'Start ▶') : T('افتح', 'Open')) + '</a></div></div>'; }).join('')
+      : '<div class="card muted">' + T('لا توجد واجبات بعد.', 'No homework yet.') + '</div>');
+  }
+  /* 📚 lessons: subject chips, month menu, newest/oldest, 3 shown */
+  const SUBJ = [['quran', /قرآن|قران|qur|تجويد|tajw/i, '📖 القرآن', '📖 Qur’an'], ['arabic', /عرب|arab|قراءة|read|نور البيان|منهاج|menhaj/i, '🔤 العربية', '🔤 Arabic'], ['islamic', /إسلام|اسلام|islam|فقه|عقيد|سيرة|حديث|fiqh/i, '🕌 الإسلاميات', '🕌 Islamic studies']];
+  const subOf = l => { const t = String(l.subject || ''); if(!t) return ''; const m = SUBJ.find(x => x[1].test(t)); return m ? m[0] : t; };
+  const subLabel = k => { const m = SUBJ.find(x => x[0] === k); return m ? T(m[2], m[3]) : esc(k); };
+  const dOf = d => { const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), i = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); const x = m ? new Date(+m[3], m[2] - 1, +m[1]) : i ? new Date(+i[1], i[2] - 1, +i[3]) : new Date(d); return isNaN(x) ? null : x; };
+  const monOf = l => { const x = dOf(l.date); return x ? x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') : ''; };
+  const monLabel = k => { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString(lang === 'en' ? 'en-GB' : 'ar-EG', {month: 'long', year: 'numeric'}); };
+  function drawLs(){
+    const box = document.getElementById('lsBox'); if(!box) return;
+    const all = (P.lessons || []).slice().sort((a, b) => ((dOf(b.date) || 0) - (dOf(a.date) || 0)) * (F.old ? -1 : 1));
+    const subs = [...new Set(all.map(subOf).filter(Boolean))], mons = [...new Set(all.map(monOf).filter(Boolean))].sort().reverse();
+    if(F.sub !== 'all' && subs.indexOf(F.sub) < 0) F.sub = 'all';
+    if(F.mon !== 'all' && mons.indexOf(F.mon) < 0) F.mon = 'all';
+    const sel = all.filter(l => (F.sub === 'all' || subOf(l) === F.sub) && (F.mon === 'all' || monOf(l) === F.mon)), list = F.lsAll ? sel : sel.slice(0, SHORT);
+    let fl = '';
+    if(all.length > SHORT){
+      fl = '<div class="fl">' + (subs.length > 1 ? chip(F.sub === 'all', 'all', T('كل المواد', 'All subjects'), 'sub') + subs.map(k => chip(F.sub === k, k, subLabel(k), 'sub')).join('') : '') + '</div><div class="fl">' +
+        (mons.length > 1 ? '<select data-fs="mon" aria-label="' + T('الشهر', 'Month') + '"><option value="all">📅 ' + T('كل الشهور', 'All months') + '</option>' + mons.map(m => '<option value="' + m + '"' + (F.mon === m ? ' selected' : '') + '>' + monLabel(m) + '</option>').join('') + '</select>' : '') +
+        chip(!F.old, '0', T('الأحدث أولًا', 'Newest first'), 'old') + chip(F.old, '1', T('الأقدم أولًا', 'Oldest first'), 'old') + '</div>';
+    }
+    box.innerHTML = fl + (sel.length || !all.length ? lsCards(list) : '<div class="card muted">' + T('لا توجد دروس بهذا الاختيار.', 'No lessons match this choice.') + '</div>') + moreBtn('lsAll', F.lsAll, sel.length);
+    wire(box, drawLs);
+  }
+  function lsCards(list){
+    return (list.length ? list.map(l => { const en = lang === 'en', sm = en && Array.isArray(l.summary_en) && l.summary_en.length ? l.summary_en : l.summary; return '<div class="card"><div class="row"><b dir="auto">' + esc((en && l.title_en) || l.title || '') + '</b><span class="date">' + fmt(l.date) + '</span></div>' +
         (Array.isArray(sm) && sm.length ? '<ul class="small">' + sm.map(x => '<li dir="auto">' + esc(x) + '</li>').join('') + '</ul>' : '') +
         ((en && l.homework_en) || l.homework ? '<div class="small muted" dir="auto">📝 ' + esc((en && l.homework_en) || l.homework) + '</div>' : '') +
         '<div class="row" style="margin-top:8px">' + (l.url ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.url) + '">🎓 ' + T('الدرس', 'Lesson') + '</a>' : '') + (l.hw ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(l.hw) + '">🎨 ' + T('صفحة الواجب', 'Homework page') + '</a>' : '') + '</div></div>'; }).join('')
       : '<div class="card muted">' + T('لا توجد دروس مسجلة بعد.', 'No lessons here yet.') + '</div>');
-    h += '<h2>🎮 ' + T('العب وراجع', 'Play and review') + '</h2><div class="card"><div>' + T('ألعاب القرآن والتجويد والعربية — كلها مجانية.', 'Qur’an, tajweed and Arabic games — all free.') + '</div><div class="row" style="margin-top:8px"><a class="btn" href="' + TQ.site + '" target="_blank" rel="noopener">' + T('افتح الألعاب ↗', 'Open the games ↗') + '</a></div></div>';
-    h += '<div class="foot">Mohamed Mobark · ' + T('المعلم محمد مبارك', 'Teacher Mohamed Mobark') + '</div>';
-    app.innerHTML = h;
-    app.querySelectorAll('[data-fbv]').forEach(a => db.storage.from('recordings').createSignedUrl(a.dataset.fbv, 21600).then(u => { if(u.data) a.src = u.data.signedUrl; }));
-    app.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => openCr(b.dataset.cr, b));
   }
 
   /* 🗺️ my journey: the last lessons as stations on a winding road, then the next (locked) one */
