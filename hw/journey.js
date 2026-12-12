@@ -5,6 +5,8 @@
    Modes: 'read'  («بيقرأ»)        reads and picks, a timer on each question.
           'learn' («لسه بيتعلم»)   hears first, the key word pops up big, no timer.
    Teacher: ⏸ pause / ▶ resume (Space), ⏭ skip (→ / ←), ✕ end.
+   💬 cheer bar (sound effects + big message, no voice) · 🖍️ interactive board: pen / highlighter / eraser, colours, undo, clear,
+   chalkboard / whiteboard (D or G1 = pen on/off, G2 = next tool; pen + palm rejection; ink is cleared on each new question).
    TQJ.run({s, from, to, types:['next','prev','first','end','hear','hunt','miss','order','hide'], n:6, rounds:2, mode, theme, name, xo, onExit}) */
 (function(){
   const API = 'https://api.quran.com/api/v4/', WBW = 'https://audio.qurancdn.com/', HUS = 'https://everyayah.com/data/Husary_Muallim_128kbps/';
@@ -58,6 +60,24 @@
 .jres{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
 .jres span{background:var(--j2);border-radius:999px;padding:4px 12px;font-weight:700}
 .jconf{position:fixed;inset:0;pointer-events:none;z-index:75}
+.jcheer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.jcheer button{font:inherit;font-weight:800;background:#fff;border:2px solid var(--jline);border-radius:16px;min-height:52px;padding:2px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:transform .12s}
+.jcheer button b{font-size:1.5rem}.jcheer button small{font-size:.75rem;color:var(--jmut)}
+.jcheer button:active{transform:scale(.92)}
+.jmsg{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.jmsg b{font:800 clamp(2rem,7vw,4.2rem)/1.3 var(--f-ui);color:#fff;background:linear-gradient(135deg,#1E78E0,#8E6BE8 60%,#F2A100);text-shadow:0 2px 6px rgba(0,0,0,.2);border-radius:32px;padding:18px 40px;box-shadow:0 18px 50px rgba(0,0,0,.22);text-align:center;animation:jin .35s ease-out}
+.jink{position:fixed;inset:0;z-index:60;pointer-events:none;touch-action:none}
+.jink.on{pointer-events:auto;cursor:crosshair}
+.jboard{position:fixed;inset:0;z-index:59;background:#2F5D50;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;box-shadow:inset 0 0 0 14px #A9744F,inset 0 0 0 18px #7E5235}
+.jboard.white{background:#FFFFFF;background-image:linear-gradient(#EEF3F8 1px,transparent 1px),linear-gradient(90deg,#EEF3F8 1px,transparent 1px);background-size:32px 32px;box-shadow:inset 0 0 0 10px #DCE6F0}
+.jpen{position:fixed;inset-inline-start:10px;top:50%;transform:translateY(-50%);z-index:65;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #DCE6F0;border-radius:18px;padding:8px;box-shadow:0 10px 28px rgba(31,42,55,.14)}
+.jpen button{width:46px;height:46px;border-radius:12px;border:2px solid transparent;background:#F4F7FB;font-size:1.25rem;cursor:pointer;display:grid;place-items:center}
+.jpen button.on{border-color:#1E78E0;background:#E8F2FF}
+.jpen .sw{width:30px;height:30px;border-radius:50%;margin:0 auto;border:3px solid #fff;box-shadow:0 0 0 1px #DCE6F0;padding:0}
+.jpen .sw.on{box-shadow:0 0 0 3px #1E78E0}
+.jpen hr{border:0;border-top:1px solid #DCE6F0;margin:2px 0;width:100%}
+.jpen.min>*:not([data-pt=toggle]){display:none}
+@media (max-width:600px){.jpen{top:auto;bottom:8px;transform:none;flex-direction:row;flex-wrap:wrap;max-width:calc(100vw - 20px)}.jpen button{width:40px;height:40px}}
 @keyframes jin{from{transform:scale(.5);opacity:0}}
 @keyframes jpop{50%{transform:scale(1.25)}}
 @media (max-width:600px){.jw{font-size:calc(1.6rem * var(--jz,1))}.jopt{font-size:calc(1.25rem * var(--jz,1))}}`;
@@ -108,6 +128,56 @@
     const bindWords = root => root.querySelectorAll('[data-w]').forEach(el => el.addEventListener('click', () => { if(el.dataset.lock) return; const [n, k] = el.dataset.w.split(':').map(Number); const v = X.find(y => y.n === n); if(!v) return;
       root.querySelectorAll('.jw.say').forEach(y => y.classList.remove('say')); el.classList.add('say'); sayWord(v.words[k]); }));
 
+    /* ---------- 💬 التشجيع: the teacher taps a cheer → sound effect (no voice) + big message + confetti ---------- */
+    const ac = () => { const a = window.__qac = window.__qac || new (window.AudioContext || window.webkitAudioContext)(); if(a.state === 'suspended') a.resume(); return a; };
+    function clap(){ if(FX.muted) return; try{ const a = ac(); for(let k = 0; k < 14; k++){ const t = a.currentTime + k * .09 + Math.random() * .03, len = .06, buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = buf.getChannelData(0);
+      for(let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 3);
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), gn = a.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 700; gn.gain.value = .55; src.buffer = buf; src.connect(bp).connect(gn).connect(a.destination); src.start(t); } }catch(_){} }
+    function chime(k){ if(FX.muted) return; try{ const a = ac(), N = [[523, 659, 784, 1047], [659, 784, 988, 1319], [587, 740, 880, 1175], [523, 784, 1047, 1568]][k % 4];
+      N.concat([N[3] * 1.26]).forEach((f, j) => { const t = a.currentTime + j * .11, o = a.createOscillator(), gn = a.createGain(); o.type = 'triangle'; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.22, t + .02); gn.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(gn).connect(a.destination); o.start(t); o.stop(t + .55); });
+      for(let j = 0; j < 8; j++){ const t = a.currentTime + .5 + j * .05, o = a.createOscillator(), gn = a.createGain(); o.type = 'sine'; o.frequency.value = 2000 + Math.random() * 2500; gn.gain.setValueAtTime(.06, t); gn.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(gn).connect(a.destination); o.start(t); o.stop(t + .16); } }catch(_){} }
+    const CH = [['👏', 'تصفيق', 'Applause', 'أحسنت', 'Well done'], ['🌟', 'ممتاز', 'Excellent', 'ممتاز', 'Excellent'], ['💯', 'ما شاء الله', 'Mashaʾ Allah', 'ما شاء الله', 'Mashaʾ Allah'],
+      ['❤️', 'قراءة جميلة', 'Beautiful', 'قراءة جميلة', 'Beautiful reading'], ['💪', 'واصل', 'Keep going', 'واصل، أنت تستطيع', 'Keep going, you can do it'], ['🤲', 'بارك الله فيك', 'Barak Allahu fik', 'بارك الله فيك', 'Barak Allahu fik']];
+    function cheer(k){ const c = CH[k]; if(k === 0) clap(); else chime(k); confetti(k === 0 ? 30 : 22);
+      const d = document.createElement('div'); d.className = 'jmsg'; d.innerHTML = '<b>' + c[0] + ' ' + L(c[3], c[4]) + (o.name ? L(' يا ', ', ') + o.name : '') + '!</b>'; document.body.appendChild(d);
+      setTimeout(() => d.style.cssText = 'opacity:0;transition:opacity .4s', 1500); setTimeout(() => d.remove(), 1950); }
+    const cheerBar = () => '<div class="jcheer">' + CH.map((c, k) => '<button type="button" data-ch="' + k + '" title="' + L(c[1], c[2]) + '"><b>' + c[0] + '</b><small>' + L(c[1], c[2]) + '</small></button>').join('') + '</div>';
+
+    /* ---------- 🖍️ السبورة التفاعلية: a pen layer over the page + a blank board (chalk / white) ---------- */
+    const P = {on: false, tool: 'pen', color: '#E0524B', board: '', strokes: []};
+    const cv = document.createElement('canvas'); cv.className = 'jink'; document.body.appendChild(cv);
+    const bd = document.createElement('div'); bd.className = 'jboard'; bd.hidden = true; document.body.appendChild(bd);
+    const bar = document.createElement('div'); bar.className = 'jpen min'; document.body.appendChild(bar);
+    const ctx = cv.getContext('2d'); let cur = null, penSeen = false;
+    const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; ctx.setTransform(r, 0, 0, r, 0, 0); paint(); };
+    const COLS = ['#E0524B', '#1E78E0', '#1FA463', '#F2A100', '#8E6BE8', '#1F2A37', '#FFFFFF'];
+    function paint(){ ctx.clearRect(0, 0, innerWidth, innerHeight); P.strokes.forEach(st => { if(st.pts.length < 1) return; ctx.save();
+      ctx.globalCompositeOperation = st.tool === 'erase' ? 'destination-out' : 'source-over'; ctx.globalAlpha = st.tool === 'hl' ? .35 : 1; ctx.strokeStyle = st.color; ctx.lineCap = ctx.lineJoin = 'round';
+      const w = st.tool === 'hl' ? 22 : st.tool === 'erase' ? 34 : 4; ctx.beginPath(); st.pts.forEach((p, i) => { ctx.lineWidth = st.tool === 'pen' ? w * (.5 + (p.p || .5)) : w; if(!i) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      if(st.pts.length === 1) ctx.lineTo(st.pts[0].x + .1, st.pts[0].y); ctx.stroke(); ctx.restore(); }); }
+    cv.addEventListener('pointerdown', e => { if(!P.on) return; if(e.pointerType === 'pen') penSeen = true; if(penSeen && e.pointerType === 'touch') return;   /* palm rejection */
+      cv.setPointerCapture(e.pointerId); cur = {tool: P.tool, color: P.tool === 'hl' ? (P.color === '#FFFFFF' ? '#FFE066' : P.color) : P.color, pts: [{x: e.clientX, y: e.clientY, p: e.pressure}]}; P.strokes.push(cur); paint(); });
+    cv.addEventListener('pointermove', e => { if(!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.pts.push({x: v.clientX, y: v.clientY, p: v.pressure})); paint(); });
+    const up = () => { cur = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    function penBar(){
+      bar.className = 'jpen' + (P.on ? '' : ' min');
+      bar.innerHTML = '<button type="button" data-pt="toggle" class="' + (P.on ? 'on' : '') + '" title="' + L('القلم (G1)', 'Pen (G1)') + '">' + (P.on ? '✋' : '🖍️') + '</button>' +
+        [['pen', '✏️', 'قلم', 'Pen'], ['hl', '🖌️', 'هايلايتر', 'Highlighter'], ['erase', '🧽', 'ممحاة', 'Eraser']].map(t => '<button type="button" data-pt="' + t[0] + '" class="' + (P.tool === t[0] ? 'on' : '') + '" title="' + L(t[2], t[3]) + '">' + t[1] + '</button>').join('') + '<hr>' +
+        COLS.map(c => '<button type="button" class="sw' + (P.color === c ? ' on' : '') + '" data-pc="' + c + '" style="background:' + c + '"></button>').join('') + '<hr>' +
+        '<button type="button" data-pt="undo" title="' + L('تراجع', 'Undo') + '">↶</button><button type="button" data-pt="clear" title="' + L('امسح الكل', 'Clear all') + '">🗑️</button>' +
+        '<button type="button" data-pt="chalk" class="' + (P.board === 'chalk' ? 'on' : '') + '" title="' + L('سبورة طباشير', 'Chalkboard') + '">🟩</button>' +
+        '<button type="button" data-pt="white" class="' + (P.board === 'white' ? 'on' : '') + '" title="' + L('سبورة بيضاء', 'Whiteboard') + '">⬜</button>';
+      bar.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { const t = b.dataset.pt;
+        if(t === 'toggle') setPen(!P.on); else if(t === 'undo'){ P.strokes.pop(); paint(); } else if(t === 'clear'){ P.strokes = []; paint(); }
+        else if(t === 'chalk' || t === 'white'){ P.board = P.board === t ? '' : t; bd.hidden = !P.board; bd.className = 'jboard' + (P.board === 'white' ? ' white' : ''); if(P.board){ P.strokes = []; paint(); P.tool = 'pen'; if(P.color === '#1F2A37' && t === 'chalk') P.color = '#FFFFFF'; if(P.color === '#FFFFFF' && t === 'white') P.color = '#1F2A37'; setPen(true); } else penBar(); }
+        else { P.tool = t; setPen(true); } });
+      bar.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { P.color = b.dataset.pc; if(P.tool === 'erase') P.tool = 'pen'; setPen(true); });
+    }
+    function setPen(on){ P.on = on; cv.classList.toggle('on', on); if(!on && P.board){ P.board = ''; bd.hidden = true; } penBar(); }
+    fit(); addEventListener('resize', fit); penBar();
+    window.TQG = Object.assign(window.TQG || {}, {g1(){ setPen(!P.on); return P.on; }, g2(){ const T2 = ['pen', 'hl', 'erase']; P.tool = T2[(T2.indexOf(P.tool) + 1) % 3]; setPen(true); }});
+    const clearInk = () => { if(!P.board){ P.strokes = []; paint(); } };
+
     /* ---------- build the questions ---------- */
     function make(t){
       const R = A.filter(v => v.words.length >= 2), pick = a => a[Math.random() * a.length | 0];
@@ -146,7 +216,8 @@
         '<span class="jctl"><button type="button" data-z="-1" title="' + L('صغّر', 'Smaller') + '">🔍−</button><button type="button" data-z="1" title="' + L('كبّر', 'Bigger') + '">🔍+</button>' +
         '<button type="button" data-pause class="' + (paused ? 'on' : '') + '" title="' + L('إيقاف مؤقت (مسافة)', 'Pause (Space)') + '">' + (paused ? '▶️' : '⏸️') + '</button>' +
         '<button type="button" data-skip title="' + L('تخطَّ السؤال (→)', 'Skip (→)') + '">⏭️</button><button type="button" data-quit title="' + L('إنهاء', 'End') + '">✕</button></span></div>' +
-        '<div class="jcard">' + body + (paused ? pauseBox() : '') + '</div>';
+        '<div class="jcard">' + body + (paused ? pauseBox() : '') + '</div>' + cheerBar();
+      wrap.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => cheer(+b.dataset.ch));
       wrap.querySelector('[data-pause]').onclick = togglePause;
       wrap.querySelector('[data-skip]').onclick = () => next(true);
       wrap.querySelector('[data-quit]').onclick = () => end(true);
@@ -192,7 +263,7 @@
 
     /* ---------- show one question ---------- */
     function show(){
-      gen++; clearInterval(timer); stopAu(); after = null;
+      gen++; clearInterval(timer); stopAu(); after = null; clearInk();
       const q = Q[qi]; if(!q) return end();
       if(qi > 0 && Q[qi - 1].round !== q.round && !q.shownRound){ q.shownRound = 1; return roundBreak(q.round); }
       let body = head(q), my = gen;
@@ -254,6 +325,7 @@
         d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); };
     }
     const key = e => { if(!document.body.contains(wrap) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName)) return;
+      if(e.key === 'd' || e.key === 'D'){ setPen(!P.on); return; }
       if(e.code === 'Space'){ e.preventDefault(); togglePause(); } else if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ if(qi < Q.length) next(true); } };
     document.addEventListener('keydown', key);
 
@@ -265,7 +337,7 @@
       return Promise.race([Promise.all([...new Set(X.flatMap(v => v.words.map(w => w.p).concat(v.end ? [v.end.p] : [])))].map(qcf)), new Promise(r => setTimeout(r, 4000))]); })
       .then(() => { Q = plan(); if(!Q.length) throw 0; show(); })
       .catch(() => { wrap.innerHTML = '<div class="jcard"><div class="jq" style="text-align:center;margin-top:100px">⚠️ ' + L('لم تُحمَّل الآيات. تأكد من الإنترنت وحاول مرة أخرى.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="jbtns"><button type="button" class="jbig alt" data-back>↩</button></div></div>'; wrap.querySelector('[data-back]').onclick = () => o.onExit && o.onExit(); });
-    return {stop(){ gen++; clearInterval(timer); stopAu(); document.removeEventListener('keydown', key); }, redraw(){ if(Q[qi]) show(); }};
+    return {stop(){ gen++; clearInterval(timer); stopAu(); document.removeEventListener('keydown', key); removeEventListener('resize', fit); cv.remove(); bd.remove(); bar.remove(); }, redraw(){ if(Q[qi]) show(); }};
   }
   window.TQJ = {run};
 })();
