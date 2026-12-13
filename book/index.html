@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>الكتاب التفاعلي · Interactive book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<!-- «الكتاب التفاعلي» — prototype (2026-12-13): a reading book (Al-Menhaj L1 first) that is always ready, no prep.
+     book/index.html?b=menhaj&p=106&k=<student key>&n=<name>
+     Data: book/data/books.js (page image + every card's text and box). Everything else is automatic from that data:
+     colours of heavy / lithawy letters, letter-by-letter split, games, marks, «وقفنا هنا».
+     No audio yet (Mohamed will record his own voice later).
+     Progress is kept per student on this device for the prototype; phase 1 moves it to Supabase so the generator can open
+     «كمّل من حيث وقفنا» and write «قرأنا من ص… إلى ص…» in the report. -->
+<style>
+:root{--bg:#F5F8FB;--card:#fff;--ink:#1F2A37;--mut:#5B6B7C;--line:#DCE6F0;--p:#127F7C;--p2:#E4F4F3;--acc:#F2A100;--ok:#1FA463;--re:#E8590C;--f:'Cairo',system-ui,sans-serif;--ar:'Amiri',serif}
+body.kid{--bg:#FFF8EC;--p:#1E78E0;--p2:#E8F2FF;--acc:#FF8A00}
+body.kid.girl{--bg:#FFF5FA;--p:#D9579B;--p2:#FDEAF4;--acc:#8E6BE8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top h1{margin:0;font-size:1.05rem;color:var(--p);white-space:nowrap}
+.top .sp{flex:1}
+.pill{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 12px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.pill.on{border-color:var(--p);background:var(--p2);color:var(--p)}
+.seg{display:inline-flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 12px;font-weight:800;color:var(--mut)}
+.seg button.on{background:var(--p);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:12px}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(31,42,55,.05)}
+.banner b{color:var(--p)}
+.stat{display:flex;gap:8px;flex-wrap:wrap}
+.stat span{background:var(--p2);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.9rem}
+.grid{display:grid;grid-template-columns:1fr 290px;gap:12px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.paper{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(31,42,55,.07);padding:12px;position:relative;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ph .t{font-weight:800;color:var(--p);font-size:1.1rem}
+.ph .n{margin-inline-start:auto;display:flex;gap:6px;align-items:center;font-weight:800}
+.ph .n button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1.1rem}
+/* scan view */
+.scan{position:relative;direction:ltr}
+.scan img{width:100%;display:block;border-radius:12px}
+.hot{position:absolute;border:4px solid transparent;border-radius:14px;background:transparent;transition:background .2s,border-color .2s}
+.hot:hover{border-color:rgba(18,127,124,.35)}
+.hot.ok{border-color:var(--ok);background:rgba(31,164,99,.10)}
+.hot.re{border-color:var(--re);background:rgba(232,89,12,.10)}
+.hot.cur{border-color:var(--acc);background:rgba(242,161,0,.16);box-shadow:0 0 0 4px rgba(242,161,0,.25)}
+.hot.cover::after{content:'';position:absolute;inset:6px;border-radius:10px;background:#F1F5F9}
+.hot.cover::before{content:'؟';position:absolute;inset:0;display:grid;place-items:center;z-index:1;font:800 34px var(--f);color:#94A3B8}
+/* clean view */
+.clean{display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:12px;direction:rtl}
+.wc{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;min-height:118px;display:grid;place-items:center;font:700 calc(3.4rem * var(--z,1))/1.6 var(--ar);transition:transform .15s,border-color .2s,background .2s}
+.wc:hover{transform:translateY(-2px);border-color:var(--p)}
+.wc.ok{border-color:var(--ok);background:#EEFAF3}.wc.re{border-color:var(--re);background:#FFF2EA}.wc.cur{border-color:var(--acc);box-shadow:0 0 0 4px rgba(242,161,0,.25)}
+.wc .m{position:absolute;top:6px;inset-inline-start:8px;font:800 .95rem var(--f)}
+.wc.hid .ar-h{opacity:0}
+body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.85rem;color:var(--mut);font-weight:700}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+/* side panel */
+.side{display:flex;flex-direction:column;gap:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(31,42,55,.05)}
+.box h3{margin:0 0 8px;font-size:1rem;color:var(--p)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.games button{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:64px;padding:6px;font-weight:800;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.games button b{font-size:1.4rem}
+.games button:hover{border-color:var(--p);background:var(--p2)}
+.players{display:flex;flex-wrap:wrap;gap:6px}
+.players span{border-radius:999px;padding:4px 10px;background:#F1F5F9;font-weight:800}
+.players span.turn{background:var(--acc);color:#fff;box-shadow:0 0 0 3px rgba(242,161,0,.25)}
+.players input{border:2px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;min-width:0;width:120px}
+.big{display:block;width:100%;border:0;border-radius:14px;min-height:52px;font-weight:800;font-size:1.05rem;background:var(--p);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.big.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.reveal{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#EEF2F6}
+.reveal img{width:100%;height:100%;object-fit:cover;display:block}
+.reveal .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.reveal .tiles i{background:linear-gradient(135deg,#CBD5E1,#E2E8F0);border:1px solid #fff;transition:opacity .6s}
+.reveal .tiles i.off{opacity:0}
+/* focus (zoom a card) */
+.focus{position:fixed;inset:0;z-index:50;background:rgba(245,248,251,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.focus .w{font:700 min(24vw,160px)/1.6 var(--ar);color:var(--ink);direction:rtl;animation:zin .3s ease-out}
+.focus .sy{display:flex;gap:14px;direction:rtl;flex-wrap:wrap;justify-content:center}
+.focus .sy span{font:700 min(12vw,68px)/1.7 var(--ar);background:#fff;border:3px solid var(--line);border-radius:22px;padding:0 .3em;opacity:.25;transition:opacity .3s,transform .3s,border-color .3s}
+.focus .sy span.on{opacity:1;transform:scale(1.08);border-color:var(--acc)}
+.focus .hk{font-weight:800;color:var(--mut);font-size:1.1rem;text-align:center}
+.focus .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.focus .row button{min-width:150px}
+.big.ok{background:var(--ok)}.big.re{background:var(--re)}
+.game{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:16px;gap:12px;overflow:auto}
+.game .q{font-weight:800;font-size:1.4rem;text-align:center}
+.game .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(900px,100%)}
+.game .tile{background:#fff;border:3px solid var(--line);border-radius:20px;min-height:110px;display:grid;place-items:center;font:700 3.2rem/1.5 var(--ar)}
+.game .tile.ok{border-color:var(--ok);background:#EEFAF3}.game .tile.no{border-color:#E0524B;background:#FDECEA}
+.game .slot{min-height:120px;min-width:260px;border:3px dashed var(--line);border-radius:20px;display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 14px;direction:rtl;font:700 3.6rem/1.5 var(--ar);background:#fff}
+.game .bar{display:flex;gap:10px;align-items:center;width:min(900px,100%)}
+.game .bar .sp{flex:1}
+.flash{font:700 min(30vw,200px)/1.5 var(--ar);background:#fff;border:4px solid var(--acc);border-radius:32px;padding:0 .4em;transition:opacity .4s}
+.wheel{width:min(70vw,360px);aspect-ratio:1;border-radius:50%;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.15);transition:transform 3.2s cubic-bezier(.17,.67,.2,1);position:relative}
+.wheel-pin{width:0;height:0;border-inline:16px solid transparent;border-top:28px solid #E0524B;margin-bottom:-18px;z-index:2}
+.toast{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:70;font:800 clamp(1.6rem,5vw,3rem) var(--f);color:#fff;background:linear-gradient(135deg,var(--p),var(--acc));padding:12px 30px;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.2);pointer-events:none;animation:zin .3s ease-out}
+@keyframes zin{from{transform:scale(.6);opacity:0}}
+.toast{animation:none}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:80}
+.word{white-space:nowrap;display:inline-block}
+.note{font-size:.8rem;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>📖 <span id="bt">الكتاب التفاعلي</span></h1>
+  <div class="seg" id="sView"><button data-v="scan">📄 صفحة الكتاب</button><button data-v="clean">🔤 وضع القراءة</button></div>
+  <div class="seg" id="sAge"><button data-a="kid">🧒 صغير</button><button data-a="adult">🧑 كبير</button></div>
+  <div class="seg" id="sMode"><button data-m="read">📖 يقرأ</button><button data-m="learn">🌱 يتعلّم</button></div>
+  <span class="sp"></span>
+  <button class="pill" id="bMark" title="وضع التصحيح: اضغط على البطاقة لتعليمها">✅ علّم</button>
+  <button class="pill" id="bSave">📌 وقفنا هنا</button>
+</div>
+<div class="wrap">
+  <div class="banner" id="banner"></div>
+  <div class="grid">
+    <div class="paper">
+      <div class="ph"><span class="t" id="pt"></span><span class="n"><button id="prev" title="الصفحة السابقة">→</button><span id="pn"></span><button id="next" title="الصفحة التالية">←</button></span></div>
+      <div id="view"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>🎮 ألعاب الصفحة <small style="color:var(--mut);font-weight:700">(تلقائية)</small></h3><div class="games" id="games"></div></div>
+      <div class="box"><h3>👥 الطلاب</h3><div class="players" id="players"></div><div class="note">طالب واحد = حلقة فردية. أكثر من اسم = مجموعة: الدور ينتقل بعد كل بطاقة، ولكل طالب نقاطه.</div></div>
+      <div class="box"><h3>🖼️ الصورة المخفية</h3><div class="reveal"><img src="img/reward-1.jpg" alt=""><div class="tiles" id="tiles"></div></div><div class="note">كل بطاقة ✅ تكشف قطعة من الصورة.</div></div>
+    </div>
+  </div>
+</div>
+<script src="data/books.js"></script>
+<script>
+(function(){
+  const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
+  const KEY = 'tq-book:' + BK + ':' + (qs.get('k') || qs.get('n') || 'demo');
+  let S = {}; try{ S = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(_){}
+  S.marks = S.marks || {}; S.log = S.log || []; S.players = S.players || (qs.get('n') ? [{n: qs.get('n'), p: 0}] : [{n: 'الطالب', p: 0}]); S.turn = S.turn || 0;
+  const pages = Object.keys(B.pages).map(Number).sort((a, b) => a - b);
+  let P = +(qs.get('p') || S.page || pages[0]); if(!B.pages[P]) P = pages[0];
+  let view = S.view || 'scan', age = S.age || (qs.get('age') || 'kid'), mode = S.mode || 'learn', marking = false, cur = -1;
+  const startPage = P, sessionStart = Date.now();
+  const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} };
+  const $ = s => document.querySelector(s), pg = () => B.pages[P], items = () => pg().items;
+  const mk = i => (S.marks[P] || {})[i];
+
+  /* ---------- automatic letter colours (the book's legend) + letter-by-letter split ---------- */
+  const H = /[ً-ْٰ]/, HEAVY = 'خصضغطق', FAT = 'َ', DAM = 'ُ';
+  const COL = {heavy: '#127F7C', heavyNow: '#5BB5B9', lithH: '#1A9E55', lithL: '#5CC96A'};
+  const split = w => w.match(/[^ً-ْٰ][ً-ْٰ]*/g) || [w];
+  const colOf = s => { const c = s[0]; if(c === 'ظ') return COL.lithH; if(c === 'ث' || c === 'ذ') return COL.lithL; if(HEAVY.includes(c)) return COL.heavy;
+    if(c === 'ر' && (s.includes(FAT) || s.includes(DAM))) return COL.heavyNow; return null; };
+  const colored = w => '<span class="word" dir="rtl">' + split(w).map(s => { const c = colOf(s); return c ? '<span style="color:' + c + '">' + s + '</span>' : s; }).join('') + '</span>';
+  const HN = {'َ': 'فتحة', 'ِ': 'كسرة', 'ُ': 'ضمّة', 'ْ': 'سكون'};
+  const HE = {'َ': 'a', 'ِ': 'i', 'ُ': 'u', 'ْ': '—'};
+  const harakaOf = s => { const m = s.match(/[َُِْ]/); return m ? m[0] : ''; };
+  const stripH = w => w.replace(/[ً-ْٰ]/g, '');
+
+  /* ---------- page ---------- */
+  function render(){
+    document.body.className = (age === 'kid' ? 'kid' : '') + (qs.get('g') === 'f' ? ' girl' : '');
+    $('#bt').textContent = B.title.ar;
+    $('#pt').textContent = pg().unit.ar + ' · ' + pg().title.ar; $('#pn').textContent = 'ص ' + P;
+    $('#prev').disabled = P === pages[0]; $('#next').disabled = P === pages[pages.length - 1];
+    $('#sView').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+    $('#sAge').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === age));
+    $('#sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    $('#bMark').classList.toggle('on', marking);
+    const it = items();
+    if(view === 'scan'){
+      $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt="">' + it.map((x, i) => '<button class="hot ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + x.box[0] + '%;top:' + x.box[1] + '%;width:' + x.box[2] + '%;height:' + x.box[3] + '%" aria-label="' + x.t + '"></button>').join('') + '</div>';
+      $('#legend').innerHTML = '';
+    } else {
+      $('#view').innerHTML = '<div class="clean" style="--c:' + (pg().cols || 4) + '">' + it.map((x, i) => '<button class="wc ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + colored(x.t) + '</button>').join('') + '</div>';
+      $('#legend').innerHTML = '<span><i style="background:' + COL.heavy + '"></i>مفخّم دائمًا</span><span><i style="background:' + COL.heavyNow + '"></i>مفخّم هنا</span><span><i style="background:' + COL.lithH + '"></i>لثوي مفخّم</span><span><i style="background:' + COL.lithL + '"></i>لثوي مرقّق</span><span><i style="background:#1F2A37"></i>مرقّق</span>';
+    }
+    $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
+    banner(); players(); tiles(); save();
+  }
+  function banner(){
+    const it = items(), m = S.marks[P] || {}, ok = Object.values(m).filter(v => v === 'ok').length, re = Object.values(m).filter(v => v === 're').length, last = S.log[S.log.length - 1];
+    $('#banner').innerHTML = '<span>👋 ' + (S.players.map(p => p.n).join('، ')) + '</span>' +
+      (last ? '<span>📌 آخر مرة (' + last.d + '): وقفنا عند <b>ص ' + last.to + '</b>' + (last.re && last.re.length ? ' — راجع ' + last.re.length + ' بطاقة 🔁' : '') + '</span>' : '<span>📌 أول مرة في الكتاب</span>') +
+      '<span class="stat"><span>✅ ' + ok + ' / ' + it.length + '</span><span>🔁 ' + re + '</span></span>';
+  }
+  function players(){
+    const g = S.players.length > 1;
+    $('#players').innerHTML = S.players.map((p, i) => '<span class="' + (g && i === S.turn ? 'turn' : '') + '" data-pl="' + i + '" title="اضغط مرتين للحذف">' + (g && i === S.turn ? '▶ ' : '') + p.n + ' ⭐' + p.p + '</span>').join('') + '<input id="pin" placeholder="+ اسم طالب">';
+    $('#pin').onkeydown = e => { if(e.key === 'Enter' && e.target.value.trim()){ S.players.push({n: e.target.value.trim(), p: 0}); render(); setTimeout(() => $('#pin').focus(), 0); } };
+    $('#players').querySelectorAll('[data-pl]').forEach(s => s.ondblclick = () => { if(S.players.length > 1){ S.players.splice(+s.dataset.pl, 1); S.turn = 0; render(); } });
+  }
+  function tiles(){ const it = items(), ok = Object.values(S.marks[P] || {}).filter(v => v === 'ok').length, n = Math.round(ok / it.length * 16);
+    $('#tiles').innerHTML = Array.from({length: 16}, (_, i) => '<i class="' + (ORDER[i] < n ? 'off' : '') + '"></i>').join(''); }
+  const ORDER = [5, 10, 0, 15, 2, 8, 13, 7, 3, 12, 6, 1, 14, 9, 4, 11];
+
+  /* ---------- marking a card: ✅ / 🔁 (+ group turns, points, picture tiles) ---------- */
+  function mark(i, v){
+    S.marks[P] = S.marks[P] || {}; const was = S.marks[P][i]; S.marks[P][i] = v;
+    const pl = S.players[S.turn % S.players.length];
+    if(v === 'ok' && was !== 'ok'){ pl.p++; cheer(pl.n); }
+    if(S.players.length > 1) S.turn = (S.turn + 1) % S.players.length;
+    const all = items().every((_, k) => S.marks[P][k] === 'ok'); render(); if(all) setTimeout(() => { toast('🏆 الصفحة كلها ممتازة!'); confetti(70); }, 400);
+  }
+  function tapCard(i){
+    cur = i;
+    if(marking){ const v = mk(i); mark(i, v === 'ok' ? 're' : v === 're' ? undefined : 'ok'); return; }
+    focus(i);
+  }
+
+  /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
+  function focus(i){
+    const w = items()[i].t, sy = split(w), d = document.createElement('div'); d.className = 'focus';
+    const who = S.players.length > 1 ? '<div class="hk">دور: <b style="color:var(--acc)">' + S.players[S.turn].n + '</b></div>' : '';
+    d.innerHTML = who + (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + (age === 'kid' || view === 'clean' ? colored(w) : w) + '</div>' +
+      '<div class="hk" id="fh">' + (mode === 'learn' ? 'حرفًا حرفًا… ثم الكلمة كلها' : 'اقرأ الكلمة') + '</div>' +
+      '<div class="row"><button class="big ok" data-v="ok">✅ قرأها صحيحة</button><button class="big re" data-v="re">🔁 يحتاج إلى مراجعة</button><button class="big alt" data-v="x">✕ إغلاق</button></div>';
+    document.body.appendChild(d);
+    if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { sp.forEach(x => x.classList.remove('on')); s.classList.add('on');
+        const h = harakaOf(sy[k]); d.querySelector('#fh').textContent = stripH(sy[k]) + (h ? ' + ' + HN[h] + ' (' + HE[h] + ')' : ''); }, 700 + k * 1100));
+      setTimeout(() => { sp.forEach(x => x.classList.add('on')); d.querySelector('#fh').textContent = 'الآن الكلمة كلها: ' + w; }, 700 + sy.length * 1100); }
+    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
+  }
+
+  /* ---------- games built automatically from the page data ---------- */
+  const GAMES = [['flash', '⚡', 'بطاقات البرق'], ['find', '🎯', 'أين الكلمة؟'], ['build', '🧩', 'ركّب الكلمة'], ['wheel', '🎡', 'عجلة الدور'],
+    ['hide', '🙈', 'الحركات المخفية'], ['hunt', '🔎', 'صيد الحرف المفخّم'], ['review', '🔁', 'راجع الأخطاء'], ['race', '⏱️', 'سباق الصفحة']];
+  $('#games').innerHTML = GAMES.map(g => '<button data-g="' + g[0] + '"><b>' + g[1] + '</b>' + g[2] + '</button>').join('');
+  $('#games').querySelectorAll('[data-g]').forEach(b => b.onclick = () => game(b.dataset.g));
+  const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function shell(title){ const d = document.createElement('div'); d.className = 'game';
+    d.innerHTML = '<div class="bar"><b style="font-size:1.2rem;color:var(--p)">' + title + '</b><span class="sp"></span><span class="pill" id="gs">⭐ 0</span><button class="pill" id="gx">✕ إغلاق</button></div><div id="gb" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"></div>';
+    document.body.appendChild(d); d.querySelector('#gx').onclick = () => { d.remove(); render(); }; return d; }
+  function game(k){
+    const it = items(), idx = it.map((_, i) => i);
+    if(k === 'flash'){ const d = shell('⚡ بطاقات البرق'), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0, t = mode === 'learn' ? 2500 : 1200;
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 انتهت البطاقات!</div>'; confetti(50); return; } const i = q.pop();
+        gb.innerHTML = '<div class="q">اقرأ بسرعة!</div><div class="flash">' + colored(it[i].t) + '</div><div class="focus-row" style="display:flex;gap:10px"></div>';
+        const f = gb.querySelector('.flash'); setTimeout(() => { f.style.opacity = '.05'; gb.querySelector('.focus-row').innerHTML = '<button class="big ok" style="width:auto;padding:0 24px" data-v="ok">✅ صحيح</button><button class="big re" style="width:auto;padding:0 24px" data-v="re">🔁 مرة أخرى</button><button class="big alt" style="width:auto;padding:0 24px" data-v="show">👁 أظهر</button>';
+          gb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if(b.dataset.v === 'show'){ f.style.opacity = 1; return; } if(b.dataset.v === 'ok'){ n++; d.querySelector('#gs').textContent = '⭐ ' + n; } else q.unshift(i); one(); }); }, t); };
+      one(); }
+    if(k === 'find' || k === 'hunt'){ const d = shell(k === 'find' ? '🎯 أين الكلمة؟' : '🔎 صيد الحرف المفخّم'), gb = d.querySelector('#gb'); let n = 0;
+      if(k === 'hunt'){ const tgt = idx.filter(i => split(it[i].t).some(s => colOf(s) === COL.heavy || colOf(s) === COL.heavyNow || colOf(s) === COL.lithH)); let found = 0;
+        gb.innerHTML = '<div class="q">اضغط على كل كلمة فيها حرف مفخّم (' + tgt.length + ')</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '">' + x.t + '</button>').join('') + '</div>';
+        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if(b.classList.contains('ok')) return;
+          if(tgt.includes(i)){ b.classList.add('ok'); b.innerHTML = colored(it[i].t); found++; d.querySelector('#gs').textContent = '⭐ ' + found; if(found === tgt.length){ toast('🏆 وجدتها كلها!'); confetti(60); } }
+          else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); return; }
+      let q = shuffle(idx);
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 أحسنت!</div>'; confetti(50); return; } const i = q.pop(), opts = shuffle([i].concat(shuffle(idx.filter(j => j !== i)).slice(0, 3)));
+        gb.innerHTML = '<div class="q">أين هذه الكلمة؟</div><div class="flash" style="font-size:min(22vw,140px)">' + it[i].t + '</div><div class="opts">' + opts.map(j => '<button class="tile" data-i="' + j + '">' + it[j].t + '</button>').join('') + '</div>';
+        if(mode === 'read') setTimeout(() => { const f = gb.querySelector('.flash'); if(f) f.style.opacity = '.04'; }, 1500);
+        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(+b.dataset.i === i){ b.classList.add('ok'); n++; d.querySelector('#gs').textContent = '⭐ ' + n; confetti(18); setTimeout(one, 700); } else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
+      one(); }
+    if(k === 'build'){ const d = shell('🧩 ركّب الكلمة'), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 ركّبت كل الكلمات!</div>'; confetti(50); return; } const i = q.pop(), sy = split(it[i].t);
+        const extra = shuffle(idx.filter(j => j !== i)).slice(0, 2).map(j => split(it[j].t)[0]).filter(s => !sy.includes(s));
+        let pos = 0; gb.innerHTML = '<div class="q">' + (mode === 'learn' ? 'ركّب: <span style="font-family:var(--ar);font-size:1.6em">' + it[i].t + '</span>' : 'رتّب المقاطع لتكوّن كلمة من الصفحة') + '</div><div class="slot" id="sl"></div><div class="opts">' + shuffle(sy.concat(extra)).map(s => '<button class="tile" data-s="' + s + '">' + s + '</button>').join('') + '</div>';
+        gb.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if(b.dataset.s === sy[pos]){ b.style.visibility = 'hidden'; pos++; gb.querySelector('#sl').innerHTML = colored(sy.slice(0, pos).join(''));
+            if(pos === sy.length){ n++; d.querySelector('#gs').textContent = '⭐ ' + n; confetti(24); setTimeout(one, 900); } }
+          else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
+      one(); }
+    if(k === 'wheel'){ const d = shell('🎡 عجلة الدور'), gb = d.querySelector('#gb'), C = ['#FFB020', '#1E78E0', '#1FA463', '#E05AA0', '#8E6BE8', '#12B5CB'], n = it.length, rot = {a: 0};
+      gb.innerHTML = '<div class="q">' + (S.players.length > 1 ? 'دور: <b style="color:var(--acc)">' + S.players[S.turn].n + '</b> — ' : '') + 'لِف العجلة واقرأ الكلمة!</div><div class="wheel-pin"></div><div class="wheel" id="wh" style="background:conic-gradient(' + it.map((_, i) => C[i % 6] + ' ' + (i / n * 360) + 'deg ' + ((i + 1) / n * 360) + 'deg').join(',') + ')"></div><button class="big" style="width:auto;padding:0 40px" id="spin">🎡 لِف!</button><div id="wr"></div>';
+      gb.querySelector('#spin').onclick = () => { const i = Math.random() * n | 0; rot.a += 360 * 5 + (360 - (i + .5) / n * 360) - (rot.a % 360); gb.querySelector('#wh').style.transform = 'rotate(' + rot.a + 'deg)';
+        setTimeout(() => { gb.querySelector('#wr').innerHTML = '<div class="flash" style="font-size:min(18vw,110px)">' + colored(it[i].t) + '</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="big ok" style="width:auto;padding:0 24px" data-v="ok">✅</button><button class="big re" style="width:auto;padding:0 24px" data-v="re">🔁</button></div>';
+          gb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { mark(i, b.dataset.v); d.remove(); game('wheel'); }); }, 3300); }; }
+    if(k === 'hide'){ const d = shell('🙈 الحركات المخفية'), gb = d.querySelector('#gb');
+      gb.innerHTML = '<div class="q">الحركات مخفية! اقرأ الكلمة، ثم اضغط لتتأكد.</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '">' + stripH(x.t) + '</button>').join('') + '</div>';
+      gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { b.innerHTML = colored(it[+b.dataset.i].t); b.classList.add('ok'); }); }
+    if(k === 'review'){ const m = S.marks[P] || {}, q = idx.filter(i => m[i] === 're'); if(!q.length){ toast('لا توجد أخطاء للمراجعة 👍'); return; } cur = q[0]; focus(q[0]); }
+    if(k === 'race'){ const d = shell('⏱️ سباق الصفحة'), gb = d.querySelector('#gb'), best = (S.best || {})[P]; let t0 = 0, iv = null;
+      gb.innerHTML = '<div class="q">اقرأ الصفحة كلها بسرعة وصحّة!' + (best ? ' أفضل وقت: <b>' + best.toFixed(1) + ' ث</b>' : '') + '</div><div class="flash" id="tm" style="font-family:var(--f);font-size:min(20vw,120px)">0.0</div><div class="opts">' + it.map(x => '<div class="tile" style="font-size:2.4rem">' + colored(x.t) + '</div>').join('') + '</div><button class="big" style="width:auto;padding:0 40px" id="go">▶ ابدأ</button>';
+      gb.querySelector('#go').onclick = e => { if(!iv){ t0 = Date.now(); iv = setInterval(() => gb.querySelector('#tm').textContent = ((Date.now() - t0) / 1000).toFixed(1), 100); e.target.textContent = '⏹ انتهيت'; }
+        else { clearInterval(iv); const s = (Date.now() - t0) / 1000; S.best = S.best || {}; const nb = !S.best[P] || s < S.best[P]; if(nb) S.best[P] = s; save(); e.target.remove(); gb.querySelector('.q').innerHTML = nb ? '🏆 رقم قياسي جديد: ' + s.toFixed(1) + ' ث' : 'الوقت: ' + s.toFixed(1) + ' ث (الأفضل ' + S.best[P].toFixed(1) + ')'; if(nb) confetti(60); } }; }
+  }
+
+  /* ---------- small effects (no voice) ---------- */
+  function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => { d.style.transition = 'opacity .4s'; d.style.opacity = 0; }, 1300); setTimeout(() => d.remove(), 1800); }
+  function cheer(n){ toast(['🌟 ممتاز', '👏 أحسنت', '💯 ما شاء الله', '❤️ قراءة جميلة'][Math.random() * 4 | 0] + (n && n !== 'الطالب' ? ' يا ' + n : '') + '!'); confetti(20); chime(); }
+  function chime(){ try{ const a = window.__ac = window.__ac || new (window.AudioContext || window.webkitAudioContext)(); if(a.state === 'suspended') a.resume();
+    [659, 784, 988].forEach((f, j) => { const t = a.currentTime + j * .1, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .45); }); }catch(_){} }
+  function confetti(n){ const c = document.createElement('canvas'); c.className = 'conf'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const x = c.getContext('2d');
+    const C = ['#FFB020', '#1E78E0', '#1FA463', '#E05AA0', '#8E6BE8'], Q = Array.from({length: n * 2}, () => ({x: innerWidth / 2 + (Math.random() - .5) * 300, y: innerHeight * .35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 12 - 4, r: Math.random() * 6 + 4, c: C[Math.random() * 5 | 0], a: 0}));
+    let f = 0; (function s(){ x.clearRect(0, 0, c.width, c.height); Q.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .45; p.a += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .66); x.restore(); }); if(++f < 55) requestAnimationFrame(s); else c.remove(); })(); }
+
+  /* ---------- controls ---------- */
+  $('#sView').onclick = e => { const b = e.target.closest('[data-v]'); if(b){ view = b.dataset.v; render(); } };
+  $('#sAge').onclick = e => { const b = e.target.closest('[data-a]'); if(b){ age = b.dataset.a; render(); } };
+  $('#sMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ mode = b.dataset.m; render(); } };
+  $('#bMark').onclick = () => { marking = !marking; render(); if(marking) toast('وضع التصحيح: اضغط مرة ✅ ومرتين 🔁'); };
+  $('#prev').onclick = () => { const i = pages.indexOf(P); if(i > 0){ P = pages[i - 1]; cur = -1; render(); } };
+  $('#next').onclick = () => { const i = pages.indexOf(P); if(i < pages.length - 1){ P = pages[i + 1]; cur = -1; render(); } };
+  $('#bSave').onclick = () => { const m = S.marks[P] || {}, re = Object.keys(m).filter(i => m[i] === 're');
+    S.log.push({d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000)}); save(); render();
+    toast('📌 تم الحفظ: وقفنا عند ص ' + P); };
+  addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game').forEach(x => x.remove()); });
+  render();
+})();
+</script>
+</body>
+</html>
