@@ -72,6 +72,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .players{display:flex;flex-wrap:wrap;gap:6px}
 .players span{border-radius:999px;padding:4px 10px;background:#F1F5F9;font-weight:800}
 .players span.turn{background:var(--acc);color:#fff;box-shadow:0 0 0 3px rgba(242,161,0,.25)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);width:100%}
+.grp small{width:100%;color:var(--mut);font-weight:700}
+.grp span{cursor:pointer}.grp b[data-x]{color:#B42318;cursor:pointer;padding:0 2px}
 .players input{border:2px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;min-width:0;width:120px}
 .big{display:block;width:100%;border:0;border-radius:14px;min-height:52px;font-weight:800;font-size:1.05rem;background:var(--p);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .big.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
@@ -153,7 +156,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
   const KEY = 'tq-book:' + BK + ':' + (qs.get('k') || qs.get('n') || 'demo');
   let S = {}; try{ S = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(_){}
-  S.marks = S.marks || {}; S.log = S.log || []; S.name = S.name || qs.get('n') || ''; S.stars = S.stars || 0;
+  S.marks = S.marks || {}; S.log = S.log || []; S.name = S.name || qs.get('n') || ''; S.stars = S.stars || 0; S.players = S.players || []; S.turn = S.turn || 0;
   const pages = Object.keys(B.pages).map(Number).sort((a, b) => a - b);
   let P = +(qs.get('p') || S.page || pages[0]); if(!B.pages[P]) P = pages[0];
   let view = S.view || 'scan', age = S.age || qs.get('age') || 'kid', mode = S.mode || 'learn', lang = S.lang || qs.get('lang') || 'ar', src = 'page', marking = false, cur = -1;
@@ -166,6 +169,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   /* the three sources of words on a page: the book page itself, extra practice, Qur'an words */
   const SRC = {page: ['📄', 'الصفحة', 'The page'], practice: ['🏋️', 'تدريب إضافي', 'Extra practice'], quran: ['📖', 'من القرآن', 'From the Qur\'an']};
   const items = () => src === 'page' ? pg().items : src === 'practice' ? (pg().practice || []).map(t => ({t})) : (pg().quran || []);
+  const esc = t => String(t).replace(/[<>&"]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;'})[c]);
+  const grp = () => S.players.length > 1, who = () => grp() ? S.players[S.turn % S.players.length] : null;
   const MK = () => P + ':' + src, mk = i => (S.marks[MK()] || {})[i];
 
   /* ---------- automatic letter colours (the book's legend) + letter-by-letter split ---------- */
@@ -202,14 +207,18 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#bt').innerHTML = Tt(B.title.ar, B.title.en);
     $('#pt').innerHTML = Tt(pg().unit.ar + ' · ' + pg().title.ar, pg().unit.en + ' · ' + pg().title.en); $('#pn').textContent = Tt('ص ', 'p. ') + P;
     $('#prev').disabled = P === pages[0]; $('#next').disabled = P === pages[pages.length - 1];
-    $('#src').innerHTML = Object.keys(SRC).filter(k => k === 'page' || (pg()[k] || []).length).map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + SRC[k][0] + ' ' + Tt(SRC[k][1], SRC[k][2]) + ' <small>(' + (k === 'page' ? pg().items.length : pg()[k].length) + ')</small></button>').join('');
+    $('#src').innerHTML = Object.keys(SRC).filter(k => k === 'page' || (pg()[k] || []).length).map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + SRC[k][0] + ' ' + Tt(SRC[k][1], SRC[k][2]) + ' <small>(' + (k === 'page' ? (pg().items.length || Tt('شرح', 'explanation')) : pg()[k].length) + ')</small></button>').join('');
     $('#src').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; cur = -1; render(); });
     $('#sView').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     $('#sAge').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === age));
     $('#sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     $('#bMark').classList.toggle('on', marking);
-    const it = items();
-    if(view === 'scan' && src === 'page'){
+    const it = items(), expl = src === 'page' && !it.length;
+    document.querySelector('.side .box').style.display = expl ? 'none' : '';
+    if(expl){
+      $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt=""></div>';
+      $('#legend').innerHTML = '<span>💡 ' + T('صفحة شرح: اقرأها مع المعلم، ثم انتقل إلى التمرين.', 'Explanation page: read it with the teacher, then go on to the exercise.') + '</span>';
+    } else if(view === 'scan' && src === 'page'){
       $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt="">' + it.map((x, i) => '<button class="hot ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + x.box[0] + '%;top:' + x.box[1] + '%;width:' + x.box[2] + '%;height:' + x.box[3] + '%" aria-label="' + x.t + '"></button>').join('') + '</div>';
       $('#legend').innerHTML = '';
     } else {
@@ -224,13 +233,22 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   }
   function banner(){
     const it = items(), m = S.marks[MK()] || {}, ok = Object.values(m).filter(v => v === 'ok').length, re = Object.values(m).filter(v => v === 're').length, last = S.log[S.log.length - 1];
-    $('#banner').innerHTML = '<span>👋 ' + (S.name || Tt('أهلًا', 'Welcome')) + '</span>' +
+    $('#banner').innerHTML = '<span>👋 ' + (esc(S.name) || Tt('أهلًا', 'Welcome')) + '</span>' +
       (last ? '<span>📌 ' + Tt('آخر مرة', 'Last time') + ' (' + last.d + '): ' + Tt('وقفنا عند', 'we stopped at') + ' <b>' + Tt('ص ', 'p. ') + last.to + '</b>' + (last.re && last.re.length ? ' — ' + Tt('راجع', 'review') + ' ' + last.re.length + ' 🔁' : '') + '</span>' : '<span>📌 ' + Tt('أول مرة في الكتاب', 'First time in the book') + '</span>') +
-      '<span class="stat"><span>✅ ' + ok + ' / ' + it.length + '</span><span>🔁 ' + re + '</span><span>⭐ ' + S.stars + '</span></span>';
+      (grp() ? '<span>🎯 ' + Tt('الدور على', 'Turn') + ': <b>' + esc(who().n) + '</b></span>' : '') + '<span class="stat"><span>✅ ' + ok + ' / ' + it.length + '</span><span>🔁 ' + re + '</span><span>⭐ ' + S.stars + '</span></span>';
   }
+  /* one student by default; adding 2+ players turns on the group: turns + points per player */
   function student(){
-    $('#players').innerHTML = '<input id="pin" value="' + (S.name || '').replace(/"/g, '') + '" placeholder="' + Tt('اسم الطالب', 'Student name') + '" style="width:100%">';
+    const pl = S.players, t = S.turn % Math.max(1, pl.length);
+    $('#players').innerHTML = '<input id="pin" value="' + esc(S.name || '') + '" placeholder="' + Tt('اسم الطالب', 'Student name') + '" style="width:100%">' +
+      '<div class="grp"><small>👥 ' + Tt('مجموعة (اختياري): أضف لاعبين، ويأخذ كلٌّ دوره', 'Group (optional): add players; each takes a turn') + '</small>' +
+      pl.map((p, i) => '<span class="' + (grp() && i === t ? 'turn' : '') + '" data-p="' + i + '">' + esc(p.n) + ' ⭐' + p.s + ' <b data-x="' + i + '" title="' + Tt('حذف', 'Remove') + '">×</b></span>').join('') +
+      '<input id="padd" placeholder="' + Tt('اسم لاعب', 'Player name') + '"><button class="pill" id="pplus">➕</button>' + (pl.length ? '<button class="pill" id="preset">↺ ' + Tt('صفّر النقاط', 'Reset points') + '</button>' : '') + '</div>';
     $('#pin').onchange = e => { S.name = e.target.value.trim(); save(); banner(); };
+    const add = () => { const v = $('#padd').value.trim(); if(!v) return; S.players.push({n: v, s: 0}); save(); render(); setTimeout(() => $('#padd') && $('#padd').focus(), 0); };
+    $('#padd').onkeydown = e => { if(e.key === 'Enter') add(); }; $('#pplus').onclick = add;
+    $('#players').querySelectorAll('[data-p]').forEach(b => b.onclick = e => { const x = e.target.closest('[data-x]'); if(x){ S.players.splice(+x.dataset.x, 1); S.turn = 0; } else S.turn = +b.dataset.p; save(); render(); });
+    const r = $('#preset'); if(r) r.onclick = () => { S.players.forEach(p => p.s = 0); S.turn = 0; save(); render(); };
   }
   const ORDER = [5, 10, 0, 15, 2, 8, 13, 7, 3, 12, 6, 1, 14, 9, 4, 11];
   function tiles(){ const it = items(), ok = Object.values(S.marks[MK()] || {}).filter(v => v === 'ok').length, n = Math.round(ok / Math.max(1, it.length) * 16);
@@ -239,7 +257,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   /* ---------- marking a card: ✅ / 🔁 ---------- */
   function mark(i, v){
     const k = MK(); S.marks[k] = S.marks[k] || {}; const was = S.marks[k][i]; S.marks[k][i] = v;
-    if(v === 'ok' && was !== 'ok'){ S.stars++; cheer(); }
+    const w = who(); if(v === 'ok' && was !== 'ok'){ S.stars++; if(w) w.s++; cheer(w && w.n); }
+    if(w && v) S.turn = (S.turn + 1) % S.players.length;
     const all = items().every((_, j) => S.marks[k][j] === 'ok'); render(); if(all) setTimeout(() => { toast('🏆 ' + Tt('كلها ممتازة!', 'All of them, excellent!')); confetti(70); }, 400);
   }
   function tapCard(i){ cur = i; if(marking){ const v = mk(i); mark(i, v === 'ok' ? 're' : v === 're' ? undefined : 'ok'); return; } focus(i); }
@@ -312,8 +331,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 
   /* ---------- small effects (sound effects only, no voice) ---------- */
   function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => { d.style.transition = 'opacity .4s'; d.style.opacity = 0; }, 1300); setTimeout(() => d.remove(), 1800); }
-  function cheer(){ const c = [['🌟 ممتاز', '🌟 Excellent'], ['👏 أحسنت', '👏 Well done'], ['💯 ما شاء الله', '💯 Mashaʾ Allah'], ['❤️ قراءة جميلة', '❤️ Beautiful reading']][Math.random() * 4 | 0];
-    toast(Tt(c[0], c[1]) + (S.name ? Tt(' يا ', ', ') + S.name : '') + '!'); confetti(20); chime(); }
+  function cheer(nm){ nm = nm || S.name; const c = [['🌟 ممتاز', '🌟 Excellent'], ['👏 أحسنت', '👏 Well done'], ['💯 ما شاء الله', '💯 Mashaʾ Allah'], ['❤️ قراءة جميلة', '❤️ Beautiful reading']][Math.random() * 4 | 0];
+    toast(Tt(c[0], c[1]) + (nm ? Tt(' يا ', ', ') + nm : '') + '!'); confetti(20); chime(); }
   function chime(){ try{ const a = window.__ac = window.__ac || new (window.AudioContext || window.webkitAudioContext)(); if(a.state === 'suspended') a.resume();
     [659, 784, 988].forEach((f, j) => { const t = a.currentTime + j * .1, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .45); }); }catch(_){} }
   function confetti(n){ const c = document.createElement('canvas'); c.className = 'conf'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const x = c.getContext('2d');
