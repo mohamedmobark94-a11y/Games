@@ -148,6 +148,22 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
 .ccard{position:relative;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:3px solid transparent;transition:transform .15s}
 .ccard:hover{transform:translateY(-4px)}
 .ccard.open{border-color:var(--acc)}
+.fl{display:flex;flex-direction:column;align-items:center;gap:14px;flex:1;justify-content:center}
+.flrow{display:flex;align-items:center;gap:28px}
+.flb{width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:46px;box-shadow:var(--sh);cursor:pointer}
+.flb[data-d="-1"]::after{content:'❮'}.flb[data-d="1"]::after{content:'❯'}
+[dir=rtl] .flb[data-d="-1"]::after{content:'❯'}[dir=rtl] .flb[data-d="1"]::after{content:'❮'}
+.flb:active{transform:scale(.92)}
+.flcard{width:460px;min-height:400px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.flt{font-family:Amiri,serif;font-size:220px;line-height:1.15;cursor:pointer}
+.fln{display:flex;gap:14px;align-items:center;background:#137f80;color:#fff;border-radius:999px;padding:8px 30px;font-size:40px;font-weight:700}
+.fln b{font-family:Amiri,serif;font-size:44px}
+.fln.hid{visibility:hidden}
+.flbar{display:flex;gap:10px;align-items:center}
+.flbar button.chip{cursor:pointer;border:0}
+.flstrip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:1350px}
+.flstrip button{font-family:Amiri,serif;font-size:30px;width:52px;height:52px;border-radius:12px;border:2px solid transparent;background:var(--card);box-shadow:var(--sh);cursor:pointer}
+.flstrip button.on{border-color:var(--acc);background:var(--acc);color:#fff}
 .ccard .ph{width:100%}
 .ccard .ce{font-size:64px;line-height:1.1}
 .ccard .cw{font-size:60px;line-height:1.6}
@@ -369,6 +385,7 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
    hotspot({img, ask, spots:[{x, y, r, t, ok, why}], cue:true})          tap the right part of the picture
    beforeAfter({a:{img, t}, b:{img, t}, text})                           slide to compare two pictures
    storyScenes({scenes:[{img, t, ay:[s,a]}], ask:{q, opts, a}})          a story in 3–4 pictures
+   flash({items:[{t:'ب', n:{ar:'بَاء',en:'Bāʾ'}, src}], hide:false})     one big letter/word at a time + its name; ◀ ▶ arrows, strip to jump, 👁 hide names
    ====================================================================== */
 (function(){
 const W=window, D=W.TQDECK||{}, URLQ=new URLSearchParams(location.search);
@@ -526,6 +543,18 @@ W.text=o=>add(o,()=>`${o.big?`<div class="big q" style="text-align:center;font-s
 W.cards=o=>add(o,()=>{const n=o.items.length,c=o.cols||(n<=4?n:n<=6?3:4);return `<div class="cgrid" style="grid-template-columns:repeat(${c},1fr)">${o.items.map((x,i)=>`<button class="ccard" data-i="${i}">
  ${x.img?pic(x.img,'sq'):x.e?`<div class="ce">${x.e}</div>`:''}${x.w?`<div class="cw q">${x.w}</div>`:''}${x.t?`<div class="ct">${L(x.t)}</div>`:''}${x.m?`<div class="cm">${L(x.m)}</div><span class="tap">👆</span>`:''}</button>`).join('')}</div>${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`},
  el=>{const seen=new Set();$$('.ccard',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i];b.classList.add('open');const zt=ZT(x.w||L1(x.t||''));if(o.zoom!==false&&zt)zoom(zt,zt);if(x.ay||x.src)hear(x.ay||x.src);if(!seen.has(i)){seen.add(i);fx.tap();anim(b,'bounce')}if(seen.size===o.items.length)win(el)})});
+
+W.flash=o=>add(o,()=>`<div class="fl"><div class="flrow"><button class="flb" data-d="-1" aria-label="prev"></button><div class="flcard"><div class="flt" dir="rtl"></div><div class="fln"></div></div><button class="flb" data-d="1" aria-label="next"></button></div>
+ <div class="flbar"><button class="chip" data-eye>👁 ${L({ar:'الأسماء',en:'Names'})}</button>${o.items.some(x=>x.src)?`<button class="chip" data-snd>🔊</button>`:''}<span class="chip flc"></span></div><div class="flstrip" dir="rtl">${o.items.map((x,i)=>`<button data-j="${i}">${x.t}</button>`).join('')}</div></div>`,
+ el=>{let i=0,hide=!!o.hide;const t=$('.flt',el),n=$('.fln',el),c=$('.flc',el),js=$$('[data-j]',el),seen=new Set();
+  const show=k=>{i=Math.max(0,Math.min(o.items.length-1,k));const x=o.items[i];t.innerHTML=x.t;n.innerHTML=x.n?(typeof x.n==='string'?x.n:`<span>${x.n.en||''}</span><b dir="rtl">${x.n.ar||''}</b>`):'';n.classList.toggle('hid',hide);c.textContent=AN(i+1)+' / '+AN(o.items.length);js.forEach((b,k)=>b.classList.toggle('on',k===i));anim($('.flcard',el),'bounce');seen.add(i);if(seen.size===o.items.length)win(el)};
+  $$('.flb',el).forEach(b=>b.onclick=()=>{fx.tap();show(i+(+b.dataset.d))});
+  js.forEach(b=>b.onclick=()=>{fx.tap();show(+b.dataset.j)});
+  $('[data-eye]',el).onclick=()=>{hide=!hide;n.classList.toggle('hid',hide)};
+  const sb=$('[data-snd]',el);if(sb)sb.onclick=()=>{const x=o.items[i];if(x.src)hear(x.src)};
+  t.onclick=()=>{n.classList.remove('hid')};
+  el._key=e=>{if(!el.classList.contains('on')||/INPUT|TEXTAREA/.test(e.target.tagName))return;const r=e.key==='ArrowRight',l=e.key==='ArrowLeft';if(!r&&!l)return;const d=(r?1:-1)*(LANG==='en'?1:-1);const k=i+d;if(k<0||k>=o.items.length)return;e.stopImmediatePropagation();e.preventDefault();fx.tap();show(k)};
+  addEventListener('keydown',el._key,true);show(0)});
 
 W.orderSteps=o=>add(o,()=>`<div class="chip" style="align-self:center">${L(o.sub||UI.tapOrder)}</div><div class="ord"><div class="oslots">${o.items.map((_,i)=>`<div class="oslot"><b>${AN(i+1)}</b><span></span></div>`).join('')}</div><div class="opool"></div></div>`,
  el=>{let pos=0;const sl=$$('.oslot',el),pool=$('.opool',el);pool.innerHTML=shuffle(o.items.map((t,i)=>[t,i])).map(([t,i])=>`<button class="tile ${qc(t)}" data-i="${i}">${L(t)}</button>`).join('');
