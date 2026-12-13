@@ -179,7 +179,14 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const split = w => w.match(/[^ً-ْٰۥۦ][ً-ْٰ]*/g) || [w];
   const colOf = s => { const c = s[0]; if(c === 'ظ') return COL.lithH; if(c === 'ث' || c === 'ذ') return COL.lithL; if(HEAVY.includes(c)) return COL.heavy;
     if(c === 'ر' && (s.includes(FAT) || s.includes(DAM))) return COL.heavyNow; return null; };
-  const colored = w => '<span class="word" dir="rtl">' + split(w).map(s => { const c = colOf(s); return c ? '<span style="color:' + c + '">' + s + '</span>' : s; }).join('') + '</span>';
+  /* context rules from the book: Rā' sākina is heavy after fatha/ḍamma and light after kasra; Alif takes the colour of the letter before it */
+  const colored = w => { let pc = null, ph = '';
+    return '<span class="word" dir="rtl">' + split(w).map(s => { let c = colOf(s); const base = stripH(s);
+      if(!base.trim()){ pc = null; ph = ''; return s; }
+      if(s[0] === 'ر' && s.includes('ْ')) c = ph === 'ِ' ? null : COL.heavyNow;
+      if(base === 'ا' && !harakaOf(s)) c = pc;
+      pc = c; ph = harakaOf(s);
+      return c ? '<span style="color:' + c + '">' + s + '</span>' : s; }).join('') + '</span>'; };
   const show = x => src === 'quran' ? '<span class="word" dir="rtl">' + x.t + '</span>' : colored(x.t);   /* Qur'an text stays exactly as in the mushaf */
   const HN = {'َ': ['فتحة', 'fatha', 'a'], 'ِ': ['كسرة', 'kasra', 'i'], 'ُ': ['ضمّة', 'ḍamma', 'u'], 'ْ': ['سكون', 'sukūn', '—']};
   const harakaOf = s => { const m = s.match(/[َُِْ]/); return m ? m[0] : ''; };
