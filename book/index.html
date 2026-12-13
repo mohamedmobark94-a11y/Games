@@ -40,6 +40,10 @@ button{font:inherit;cursor:pointer}
 .ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ph .t{font-weight:800;color:var(--p);font-size:1.1rem}
 .ph .n{margin-inline-start:auto;display:flex;gap:6px;align-items:center;font-weight:800}
+.ph .n input{width:128px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 1rem var(--f);text-align:center}
+.wc .ln{position:absolute;bottom:4px;inset-inline:0;font:700 .8rem var(--f);color:#137f80;line-height:1.2}
+.lnp{display:flex;gap:12px;align-items:center;background:#137f80;color:#fff;border-radius:999px;padding:6px 26px;font:800 1.7rem var(--f)}.lnp b{font:700 1.9rem var(--ar)}
+.focus .nv{position:fixed;top:50%;transform:translateY(-50%);width:76px;height:76px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:2.2rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}.focus .nv:disabled{opacity:.25}.focus .nv.pv{inset-inline-start:max(90px,12vw)}.focus .nv.nx{inset-inline-end:max(90px,12vw)}.focus .fc{font:800 1rem var(--f);color:var(--mut)}
 .ph .n button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1.1rem}
 /* scan view */
 .scan{position:relative;direction:ltr}
@@ -153,7 +157,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   <div class="grid">
     <div class="paper">
       <div class="src" id="src"></div>
-      <div class="ph"><span class="t" id="pt"></span><span class="n"><button id="prev" title="الصفحة السابقة">→</button><span id="pn"></span><button id="next" title="الصفحة التالية">←</button></span></div>
+      <div class="ph"><span class="t" id="pt"></span><span class="n"><button id="prev" title="الصفحة السابقة">→</button><input id="pj" list="pjl" inputmode="search" title="اكتب رقم الصفحة أو اسمها ثم Enter"><datalist id="pjl"></datalist><button id="next" title="الصفحة التالية">←</button></span></div>
       <div id="view"></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -225,6 +229,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const HN = {'َ': ['فتحة', 'fatha', 'a'], 'ِ': ['كسرة', 'kasra', 'i'], 'ُ': ['ضمّة', 'ḍamma', 'u'], 'ْ': ['سكون', 'sukūn', '—']};
   const harakaOf = s => { const m = s.match(/[َُِْ]/); return m ? m[0] : ''; };
   const stripH = w => w.replace(/[ً-ْٰ]/g, '');
+  const LN = {'ا':['أَلِف','Alif'],'أ':['أَلِف','Alif'],'ء':['هَمْزَة','Hamzah'],'ب':['بَاء','Bāʾ'],'ت':['تَاء','Tāʾ'],'ث':['ثَاء','Thāʾ'],'ج':['جِيم','Jīm'],'ح':['حَاء','Ḥāʾ'],'خ':['خَاء','Khāʾ'],'د':['دَال','Dāl'],'ذ':['ذَال','Dhāl'],'ر':['رَاء','Rāʾ'],'ز':['زَاي','Zāy'],'س':['سِين','Sīn'],'ش':['شِين','Shīn'],'ص':['صَاد','Ṣād'],'ض':['ضَاد','Ḍād'],'ط':['طَاء','Ṭāʾ'],'ظ':['ظَاء','Ẓāʾ'],'ع':['عَيْن','ʿAyn'],'غ':['غَيْن','Ghayn'],'ف':['فَاء','Fāʾ'],'ق':['قَاف','Qāf'],'ك':['كَاف','Kāf'],'ل':['لَام','Lām'],'م':['مِيم','Mīm'],'ن':['نُون','Nūn'],'ه':['هَاء','Hāʾ'],'و':['وَاو','Wāw'],'ي':['يَاء','Yāʾ']};
+  const lname = x => src === 'quran' ? null : LN[stripH(x.t).replace(/[ـ\s]/g, '')] || null;
   const sname = s => { const n = (B.surahs || {})[s]; return n ? (lang === 'en' ? n[1] : n[0]) : s; };
 
   /* ---------- page ---------- */
@@ -246,7 +252,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     document.body.className = (age === 'kid' ? 'kid' : '') + (qs.get('g') === 'f' ? ' girl' : '');
     labels();
     $('#bt').innerHTML = Tt(B.title.ar, B.title.en);
-    $('#pt').innerHTML = Tt(pg().unit.ar + ' · ' + pg().title.ar, pg().unit.en + ' · ' + pg().title.en); $('#pn').textContent = Tt('ص ', 'p. ') + P;
+    $('#pt').innerHTML = Tt(pg().unit.ar + ' · ' + pg().title.ar, pg().unit.en + ' · ' + pg().title.en); $('#pj').value = Tt('ص ', 'p. ') + P; $('#pj').placeholder = Tt('رقم أو اسم الصفحة', 'Page no. or name');
     $('#prev').disabled = P === pages[0]; $('#next').disabled = P === pages[pages.length - 1];
     $('#src').innerHTML = Object.keys(SRC).filter(k => k === 'page' || (pg()[k] || []).length).map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + SRC[k][0] + ' ' + Tt(SRC[k][1], SRC[k][2]) + ' <small>(' + (k === 'page' ? (pg().items.length || Tt('شرح', 'explanation')) : pg()[k].length) + ')</small></button>').join('');
     $('#src').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; cur = -1; render(); });
@@ -264,7 +270,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       $('#legend').innerHTML = '';
     } else {
       const q = src === 'quran';
-      $('#view').innerHTML = '<div class="clean" style="--c:' + (q ? 3 : pg().cols || 4) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) +
+      $('#view').innerHTML = '<div class="clean" style="--c:' + (q ? 3 : pg().cols || 4) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) + (lname(x) ? '<span class="ln">' + lname(x)[1] + ' · <span dir="rtl">' + lname(x)[0] + '</span></span>' : '') +
         (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
       $('#legend').innerHTML = q ? '<span>📖 ' + T('الكلمات من الآيات كما في المصحف (quran.com)', 'Words from the ayat, as in the mushaf (quran.com)') + '</span>' :
         [[COL.heavy, 'مفخّم دائمًا', 'Always heavy'], [COL.heavyNow, 'مفخّم هنا', 'Heavy here'], [COL.lithH, 'لثوي مفخّم', 'Heavy lithawy'], [COL.lithL, 'لثوي مرقّق', 'Light lithawy'], ['#1F2A37', 'مرقّق', 'Light']].map(c => '<span><i style="background:' + c[0] + '"></i>' + Tt(c[1], c[2]) + '</span>').join('');
@@ -307,15 +313,18 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
   function focus(i){
     const x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), d = document.createElement('div'); d.className = 'focus';
-    d.innerHTML = (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + show(x) + '</div>' +
+    d.innerHTML = (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + show(x) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
       (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
+      '<button class="nv pv" data-n="-1"></button><button class="nv nx" data-n="1"></button><div class="fc">' + (i + 1) + ' / ' + items().length + '</div>' +
       '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt('قرأها صحيحة', 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button><button class="big alt" data-v="x">✕ ' + Tt('إغلاق', 'Close') + '</button></div>';
     document.body.appendChild(d);
     if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.remove('on')); s.classList.add('on');
         const h = harakaOf(sy[k]), n = HN[h]; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
       setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.add('on')); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
     d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
+    const n = items().length, rtl = getComputedStyle(d).direction === 'rtl';
+    d.querySelectorAll('.nv').forEach(b => { const j = i + +b.dataset.n; b.innerHTML = '<span dir="ltr">' + ((+b.dataset.n > 0) === rtl ? '❮' : '❯') + '</span>'; b.disabled = j < 0 || j >= n; b.onclick = () => { if(j < 0 || j >= n) return; d.remove(); cur = j; render(); focus(j); }; });
   }
 
   /* ---------- games built automatically from the words of the chosen source ---------- */
@@ -419,6 +428,11 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   $('#bToc').onclick = toc;
   $('#bLang').onclick = () => { lang = lang === 'ar' ? 'both' : lang === 'both' ? 'en' : 'ar'; render(); };
   $('#bMark').onclick = () => { marking = !marking; render(); if(marking) toast(Tt('وضع التصحيح: ضغطة ✅ وضغطتان 🔁', 'Marking: one tap ✅, two taps 🔁')); };
+  { const pj = $('#pj'), dl = $('#pjl'); dl.innerHTML = pages.map(n => '<option value="' + n + ' · ' + esc(B.pages[n].title.ar) + '">').join('');
+    const jump = () => { const v = String(pj.value).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim(), m = v.match(/^(?:ص|p\.?)?\s*(\d+)/i);
+      let n = m ? +m[1] : null; if(n === null && v){ const nz = t => String(t).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[ً-ْٰ]/g, '').toLowerCase(), q = nz(v); n = pages.find(k => nz(B.pages[k].title.ar + ' ' + B.pages[k].title.en + ' ' + B.pages[k].unit.ar).includes(q)); }
+      if(n && B.pages[n]){ P = +n; cur = -1; src = 'page'; render(); scrollTo(0, 0); pj.blur(); } else { toast(Tt('لا توجد صفحة بهذا الاسم', 'No page found')); } };
+    pj.onfocus = () => pj.select(); pj.onkeydown = e => { if(e.key === 'Enter') jump(); }; pj.onchange = () => { if(/^\d/.test(pj.value)) jump(); }; }
   $('#prev').onclick = () => { const i = pages.indexOf(P); if(i > 0){ P = pages[i - 1]; cur = -1; src = 'page'; render(); } };
   $('#next').onclick = () => { const i = pages.indexOf(P); if(i < pages.length - 1){ P = pages[i + 1]; cur = -1; src = 'page'; render(); } };
   $('#bSave').onclick = () => { const re = []; Object.keys(SRC).forEach(k => { const m = S.marks[P + ':' + k] || {}; Object.keys(m).forEach(i => { if(m[i] === 're') re.push(k + ':' + i); }); });
@@ -426,7 +440,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     S.log.push(entry); save(); if(cloudOn){ clearTimeout(cloudT); cloudSave(); } render();
     try{ if(window.parent !== window) window.parent.postMessage({tqBook: Object.assign({book: BK, title: B.title}, entry)}, '*'); }catch(_){}
     toast('📌 ' + Tt('تم الحفظ: وقفنا عند ص ', 'Saved: we stopped at p. ') + P); };
-  addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game,.toc').forEach(x => x.remove()); });
+  addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; const fo = document.querySelector('.focus'); if(fo && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ const rtl = getComputedStyle(fo).direction === 'rtl', fw = (e.key === 'ArrowLeft') === rtl, b = fo.querySelector('.nv.' + (fw ? 'nx' : 'pv')); if(b && !b.disabled) b.click(); return; } if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game,.toc').forEach(x => x.remove()); });
   window.__brd = TQBoard.mount({lang: () => lang});
   render(); cloudLoad().catch(e => console.warn(e));
 })();
