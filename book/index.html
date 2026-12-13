@@ -149,6 +149,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   </div>
 </div>
 <script src="data/books.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../app/config.js"></script>
 <script src="../assets/gkeys.js"></script>
 <script src="../assets/tq-board.js"></script>
 <script>
@@ -161,7 +163,23 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   let P = +(qs.get('p') || S.page || pages[0]); if(!B.pages[P]) P = pages[0];
   let view = S.view || 'scan', age = S.age || qs.get('age') || 'kid', mode = S.mode || 'learn', lang = S.lang || qs.get('lang') || 'ar', src = 'page', marking = false, cur = -1;
   const startPage = P, sessionStart = Date.now();
-  const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; S.lang = lang; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} };
+  /* progress: this browser (localStorage) always; and the platform (docs «bookprog», one row per student) when the teacher is signed in */
+  const SK = qs.get('k'); let db = null, cloudT = 0, cloudOn = false;
+  try{ if(SK && window.supabase && window.TQ) db = supabase.createClient(TQ.url, TQ.key); }catch(_){}
+  const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; S.lang = lang; S.book = BK; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){}
+    if(cloudOn){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1200); } };
+  async function cloudSave(){ try{ S.updated = new Date().toISOString(); const r = await db.from('docs').upsert({collection: 'bookprog', id: SK + ':' + BK, data: S}); if(r.error) console.warn('bookprog', r.error.message); }catch(e){ console.warn(e); } }
+  async function cloudLoad(){
+    if(!db) return; const ss = await db.auth.getSession(); if(!ss.data || !ss.data.session) return;
+    const r = await db.from('docs').select('data').eq('collection', 'bookprog').eq('id', SK + ':' + BK).maybeSingle();
+    if(r.error){ console.warn('bookprog', r.error.message); return; }
+    const C = (r.data || {}).data;
+    if(C){ const marks = Object.assign({}, S.marks, C.marks || {}), seen = {}, log = (C.log || []).concat(S.log).filter(x => { const k = x.d + ':' + x.from + ':' + x.to; if(seen[k]) return false; return seen[k] = true; });
+      S = Object.assign({}, S, C, {marks, log, stars: Math.max(S.stars || 0, C.stars || 0), players: (C.players && C.players.length) ? C.players : S.players});
+      if(!qs.get('p') && S.page && B.pages[S.page]) P = +S.page;
+      view = S.view || view; age = S.age || age; mode = S.mode || mode; lang = S.lang || lang; }
+    cloudOn = true; render(); toast('☁️ ' + Tt('التقدّم محفوظ على المنصة', 'Progress saved on the platform'));
+  }
   const $ = s => document.querySelector(s), pg = () => B.pages[P];
   /* language: ع / ع+EN / EN — UI only; the reading itself is always Arabic */
   const T = (ar, en) => lang === 'en' ? en : lang === 'both' ? ar + '<span class="en">' + en + '</span>' : ar;
@@ -355,11 +373,13 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   $('#prev').onclick = () => { const i = pages.indexOf(P); if(i > 0){ P = pages[i - 1]; cur = -1; src = 'page'; render(); } };
   $('#next').onclick = () => { const i = pages.indexOf(P); if(i < pages.length - 1){ P = pages[i + 1]; cur = -1; src = 'page'; render(); } };
   $('#bSave').onclick = () => { const re = []; Object.keys(SRC).forEach(k => { const m = S.marks[P + ':' + k] || {}; Object.keys(m).forEach(i => { if(m[i] === 're') re.push(k + ':' + i); }); });
-    S.log.push({d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000)}); save(); render();
+    const entry = {d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000)};
+    S.log.push(entry); save(); if(cloudOn){ clearTimeout(cloudT); cloudSave(); } render();
+    try{ if(window.parent !== window) window.parent.postMessage({tqBook: Object.assign({book: BK, title: B.title}, entry)}, '*'); }catch(_){}
     toast('📌 ' + Tt('تم الحفظ: وقفنا عند ص ', 'Saved: we stopped at p. ') + P); };
   addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game').forEach(x => x.remove()); });
   window.__brd = TQBoard.mount({lang: () => lang});
-  render();
+  render(); cloudLoad().catch(e => console.warn(e));
 })();
 </script>
 </body>
