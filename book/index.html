@@ -14,13 +14,14 @@
      Progress is kept per student on this device for the prototype; phase 1 moves it to Supabase so the generator can open
      «كمّل من حيث وقفنا» and write «قرأنا من ص… إلى ص…» in the report. -->
 <style>
+@font-face{font-family:'QHafs';src:url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format('woff2');font-display:swap}
 :root{--bg:#F5F8FB;--card:#fff;--ink:#1F2A37;--mut:#5B6B7C;--line:#DCE6F0;--p:#127F7C;--p2:#E4F4F3;--acc:#F2A100;--ok:#1FA463;--re:#E8590C;--f:'Cairo',system-ui,sans-serif;--ar:'Amiri',serif}
 body.kid{--bg:#FFF8EC;--p:#1E78E0;--p2:#E8F2FF;--acc:#FF8A00}
 body.kid.girl{--bg:#FFF5FA;--p:#D9579B;--p2:#FDEAF4;--acc:#8E6BE8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{position:sticky;top:0;z-index:20;padding-inline-end:70px!important;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .top h1{margin:0;font-size:1.05rem;color:var(--p);white-space:nowrap}
 .top .sp{flex:1}
 .pill{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 12px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
@@ -104,6 +105,15 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 @keyframes zin{from{transform:scale(.6);opacity:0}}
 .toast{animation:none}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:80}
+.src{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.src button{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:44px;padding:0 14px;font-weight:800;color:var(--ink)}
+.src button.on{border-color:var(--p);background:var(--p2);color:var(--p)}
+.src button small{color:var(--mut);font-weight:700}
+.wc.qw{font-family:'QHafs','Amiri Quran',var(--ar);min-height:150px;align-content:center;gap:2px}
+.wc .ay{display:block;font:400 1.05rem/1.9 'QHafs','Amiri Quran',var(--ar);color:var(--mut);white-space:normal;padding:0 6px}
+.wc .ay b{color:var(--p);font-weight:400;background:var(--p2);border-radius:6px;padding:0 3px}
+.wc .rf{display:block;font:700 .78rem var(--f);color:var(--mut)}
+.en{display:block;font-size:.78em;color:var(--mut);font-weight:700}
 .word{white-space:nowrap;display:inline-block}
 .note{font-size:.8rem;color:var(--mut);margin-top:6px}
 </style>
@@ -115,6 +125,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   <div class="seg" id="sAge"><button data-a="kid">🧒 صغير</button><button data-a="adult">🧑 كبير</button></div>
   <div class="seg" id="sMode"><button data-m="read">📖 يقرأ</button><button data-m="learn">🌱 يتعلّم</button></div>
   <span class="sp"></span>
+  <button class="pill" id="bLang" title="Language · اللغة">ع</button>
   <button class="pill" id="bMark" title="وضع التصحيح: اضغط على البطاقة لتعليمها">✅ علّم</button>
   <button class="pill" id="bSave">📌 وقفنا هنا</button>
 </div>
@@ -122,164 +133,187 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   <div class="banner" id="banner"></div>
   <div class="grid">
     <div class="paper">
+      <div class="src" id="src"></div>
       <div class="ph"><span class="t" id="pt"></span><span class="n"><button id="prev" title="الصفحة السابقة">→</button><span id="pn"></span><button id="next" title="الصفحة التالية">←</button></span></div>
       <div id="view"></div>
       <div class="legend" id="legend"></div>
     </div>
     <div class="side">
-      <div class="box"><h3>🎮 ألعاب الصفحة <small style="color:var(--mut);font-weight:700">(تلقائية)</small></h3><div class="games" id="games"></div></div>
-      <div class="box"><h3>👥 الطلاب</h3><div class="players" id="players"></div><div class="note">طالب واحد = حلقة فردية. أكثر من اسم = مجموعة: الدور ينتقل بعد كل بطاقة، ولكل طالب نقاطه.</div></div>
-      <div class="box"><h3>🖼️ الصورة المخفية</h3><div class="reveal"><img src="img/reward-1.jpg" alt=""><div class="tiles" id="tiles"></div></div><div class="note">كل بطاقة ✅ تكشف قطعة من الصورة.</div></div>
+      <div class="box"><h3 id="hGames"></h3><div class="games" id="games"></div></div>
+      <div class="box"><h3 id="hStu">👤 الطالب</h3><div class="players" id="players"></div></div>
+      <div class="box"><h3 id="hPic"></h3><div class="reveal"><img src="img/reward-1.jpg" alt=""><div class="tiles" id="tiles"></div></div><div class="note" id="nPic"></div></div>
     </div>
   </div>
 </div>
 <script src="data/books.js"></script>
+<script src="../assets/gkeys.js"></script>
+<script src="../assets/tq-board.js"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
   const KEY = 'tq-book:' + BK + ':' + (qs.get('k') || qs.get('n') || 'demo');
   let S = {}; try{ S = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(_){}
-  S.marks = S.marks || {}; S.log = S.log || []; S.players = S.players || (qs.get('n') ? [{n: qs.get('n'), p: 0}] : [{n: 'الطالب', p: 0}]); S.turn = S.turn || 0;
+  S.marks = S.marks || {}; S.log = S.log || []; S.name = S.name || qs.get('n') || ''; S.stars = S.stars || 0;
   const pages = Object.keys(B.pages).map(Number).sort((a, b) => a - b);
   let P = +(qs.get('p') || S.page || pages[0]); if(!B.pages[P]) P = pages[0];
-  let view = S.view || 'scan', age = S.age || (qs.get('age') || 'kid'), mode = S.mode || 'learn', marking = false, cur = -1;
+  let view = S.view || 'scan', age = S.age || qs.get('age') || 'kid', mode = S.mode || 'learn', lang = S.lang || qs.get('lang') || 'ar', src = 'page', marking = false, cur = -1;
   const startPage = P, sessionStart = Date.now();
-  const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} };
-  const $ = s => document.querySelector(s), pg = () => B.pages[P], items = () => pg().items;
-  const mk = i => (S.marks[P] || {})[i];
+  const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; S.lang = lang; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} };
+  const $ = s => document.querySelector(s), pg = () => B.pages[P];
+  /* language: ع / ع+EN / EN — UI only; the reading itself is always Arabic */
+  const T = (ar, en) => lang === 'en' ? en : lang === 'both' ? ar + '<span class="en">' + en + '</span>' : ar;
+  const Tt = (ar, en) => lang === 'en' ? en : lang === 'both' ? ar + ' · ' + en : ar;   /* plain text (titles, toasts) */
+  /* the three sources of words on a page: the book page itself, extra practice, Qur'an words */
+  const SRC = {page: ['📄', 'الصفحة', 'The page'], practice: ['🏋️', 'تدريب إضافي', 'Extra practice'], quran: ['📖', 'من القرآن', 'From the Qur\'an']};
+  const items = () => src === 'page' ? pg().items : src === 'practice' ? (pg().practice || []).map(t => ({t})) : (pg().quran || []);
+  const MK = () => P + ':' + src, mk = i => (S.marks[MK()] || {})[i];
 
   /* ---------- automatic letter colours (the book's legend) + letter-by-letter split ---------- */
-  const H = /[ً-ْٰ]/, HEAVY = 'خصضغطق', FAT = 'َ', DAM = 'ُ';
+  const HEAVY = 'خصضغطق', FAT = 'َ', DAM = 'ُ';
   const COL = {heavy: '#127F7C', heavyNow: '#5BB5B9', lithH: '#1A9E55', lithL: '#5CC96A'};
-  const split = w => w.match(/[^ً-ْٰ][ً-ْٰ]*/g) || [w];
+  const split = w => w.match(/[^ً-ْٰۥۦ][ً-ْٰ]*/g) || [w];
   const colOf = s => { const c = s[0]; if(c === 'ظ') return COL.lithH; if(c === 'ث' || c === 'ذ') return COL.lithL; if(HEAVY.includes(c)) return COL.heavy;
     if(c === 'ر' && (s.includes(FAT) || s.includes(DAM))) return COL.heavyNow; return null; };
   const colored = w => '<span class="word" dir="rtl">' + split(w).map(s => { const c = colOf(s); return c ? '<span style="color:' + c + '">' + s + '</span>' : s; }).join('') + '</span>';
-  const HN = {'َ': 'فتحة', 'ِ': 'كسرة', 'ُ': 'ضمّة', 'ْ': 'سكون'};
-  const HE = {'َ': 'a', 'ِ': 'i', 'ُ': 'u', 'ْ': '—'};
+  const show = x => src === 'quran' ? '<span class="word" dir="rtl">' + x.t + '</span>' : colored(x.t);   /* Qur'an text stays exactly as in the mushaf */
+  const HN = {'َ': ['فتحة', 'fatha', 'a'], 'ِ': ['كسرة', 'kasra', 'i'], 'ُ': ['ضمّة', 'ḍamma', 'u'], 'ْ': ['سكون', 'sukūn', '—']};
   const harakaOf = s => { const m = s.match(/[َُِْ]/); return m ? m[0] : ''; };
   const stripH = w => w.replace(/[ً-ْٰ]/g, '');
+  const sname = s => { const n = (B.surahs || {})[s]; return n ? (lang === 'en' ? n[1] : n[0]) : s; };
 
   /* ---------- page ---------- */
+  function labels(){
+    document.documentElement.lang = lang === 'en' ? 'en' : 'ar';
+    const L2 = (sel, k, ar, en) => { const b = document.querySelector(sel + ' [data-' + k + ']'); };
+    $('#sView').innerHTML = '<button data-v="scan">📄 ' + Tt('صفحة الكتاب', 'Book page') + '</button><button data-v="clean">🔤 ' + Tt('وضع القراءة', 'Reading view') + '</button>';
+    $('#sAge').innerHTML = '<button data-a="kid">🧒 ' + Tt('صغير', 'Child') + '</button><button data-a="adult">🧑 ' + Tt('كبير', 'Adult') + '</button>';
+    $('#sMode').innerHTML = '<button data-m="read">📖 ' + Tt('يقرأ', 'Reads') + '</button><button data-m="learn">🌱 ' + Tt('يتعلّم', 'Learning') + '</button>';
+    $('#bLang').textContent = lang === 'ar' ? 'ع' : lang === 'both' ? 'ع+EN' : 'EN';
+    $('#bMark').innerHTML = '✅ ' + Tt('علّم', 'Mark'); $('#bMark').title = Tt('وضع التصحيح: ضغطة ✅ وضغطتان 🔁', 'Marking: one tap ✅, two taps 🔁');
+    $('#bSave').innerHTML = '📌 ' + Tt('وقفنا هنا', 'We stopped here');
+    $('#hGames').innerHTML = '🎮 ' + T('ألعاب الصفحة', 'Page games') + ' <small style="color:var(--mut);font-weight:700">(' + Tt('تلقائية', 'automatic') + ')</small>';
+    $('#hStu').innerHTML = '👤 ' + T('الطالب', 'Student'); $('#hPic').innerHTML = '🖼️ ' + T('الصورة المخفية', 'Hidden picture'); $('#nPic').innerHTML = T('كل بطاقة ✅ تكشف قطعة من الصورة.', 'Each ✅ card uncovers a piece of the picture.');
+    $('#games').innerHTML = GAMES.map(g => '<button data-g="' + g[0] + '"><b>' + g[1] + '</b>' + T(g[2], g[3]) + '</button>').join('');
+    $('#games').querySelectorAll('[data-g]').forEach(b => b.onclick = () => game(b.dataset.g));
+  }
   function render(){
     document.body.className = (age === 'kid' ? 'kid' : '') + (qs.get('g') === 'f' ? ' girl' : '');
-    $('#bt').textContent = B.title.ar;
-    $('#pt').textContent = pg().unit.ar + ' · ' + pg().title.ar; $('#pn').textContent = 'ص ' + P;
+    labels();
+    $('#bt').innerHTML = Tt(B.title.ar, B.title.en);
+    $('#pt').innerHTML = Tt(pg().unit.ar + ' · ' + pg().title.ar, pg().unit.en + ' · ' + pg().title.en); $('#pn').textContent = Tt('ص ', 'p. ') + P;
     $('#prev').disabled = P === pages[0]; $('#next').disabled = P === pages[pages.length - 1];
+    $('#src').innerHTML = Object.keys(SRC).filter(k => k === 'page' || (pg()[k] || []).length).map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + SRC[k][0] + ' ' + Tt(SRC[k][1], SRC[k][2]) + ' <small>(' + (k === 'page' ? pg().items.length : pg()[k].length) + ')</small></button>').join('');
+    $('#src').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; cur = -1; render(); });
     $('#sView').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     $('#sAge').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === age));
     $('#sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     $('#bMark').classList.toggle('on', marking);
     const it = items();
-    if(view === 'scan'){
+    if(view === 'scan' && src === 'page'){
       $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt="">' + it.map((x, i) => '<button class="hot ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + x.box[0] + '%;top:' + x.box[1] + '%;width:' + x.box[2] + '%;height:' + x.box[3] + '%" aria-label="' + x.t + '"></button>').join('') + '</div>';
       $('#legend').innerHTML = '';
     } else {
-      $('#view').innerHTML = '<div class="clean" style="--c:' + (pg().cols || 4) + '">' + it.map((x, i) => '<button class="wc ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + colored(x.t) + '</button>').join('') + '</div>';
-      $('#legend').innerHTML = '<span><i style="background:' + COL.heavy + '"></i>مفخّم دائمًا</span><span><i style="background:' + COL.heavyNow + '"></i>مفخّم هنا</span><span><i style="background:' + COL.lithH + '"></i>لثوي مفخّم</span><span><i style="background:' + COL.lithL + '"></i>لثوي مرقّق</span><span><i style="background:#1F2A37"></i>مرقّق</span>';
+      const q = src === 'quran';
+      $('#view').innerHTML = '<div class="clean" style="--c:' + (q ? 3 : pg().cols || 4) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) +
+        (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
+      $('#legend').innerHTML = q ? '<span>📖 ' + T('الكلمات من الآيات كما في المصحف (quran.com)', 'Words from the ayat, as in the mushaf (quran.com)') + '</span>' :
+        [[COL.heavy, 'مفخّم دائمًا', 'Always heavy'], [COL.heavyNow, 'مفخّم هنا', 'Heavy here'], [COL.lithH, 'لثوي مفخّم', 'Heavy lithawy'], [COL.lithL, 'لثوي مرقّق', 'Light lithawy'], ['#1F2A37', 'مرقّق', 'Light']].map(c => '<span><i style="background:' + c[0] + '"></i>' + Tt(c[1], c[2]) + '</span>').join('');
     }
     $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
-    banner(); players(); tiles(); save();
+    banner(); student(); tiles(); save(); if(window.__brd) __brd.redraw();
   }
   function banner(){
-    const it = items(), m = S.marks[P] || {}, ok = Object.values(m).filter(v => v === 'ok').length, re = Object.values(m).filter(v => v === 're').length, last = S.log[S.log.length - 1];
-    $('#banner').innerHTML = '<span>👋 ' + (S.players.map(p => p.n).join('، ')) + '</span>' +
-      (last ? '<span>📌 آخر مرة (' + last.d + '): وقفنا عند <b>ص ' + last.to + '</b>' + (last.re && last.re.length ? ' — راجع ' + last.re.length + ' بطاقة 🔁' : '') + '</span>' : '<span>📌 أول مرة في الكتاب</span>') +
-      '<span class="stat"><span>✅ ' + ok + ' / ' + it.length + '</span><span>🔁 ' + re + '</span></span>';
+    const it = items(), m = S.marks[MK()] || {}, ok = Object.values(m).filter(v => v === 'ok').length, re = Object.values(m).filter(v => v === 're').length, last = S.log[S.log.length - 1];
+    $('#banner').innerHTML = '<span>👋 ' + (S.name || Tt('أهلًا', 'Welcome')) + '</span>' +
+      (last ? '<span>📌 ' + Tt('آخر مرة', 'Last time') + ' (' + last.d + '): ' + Tt('وقفنا عند', 'we stopped at') + ' <b>' + Tt('ص ', 'p. ') + last.to + '</b>' + (last.re && last.re.length ? ' — ' + Tt('راجع', 'review') + ' ' + last.re.length + ' 🔁' : '') + '</span>' : '<span>📌 ' + Tt('أول مرة في الكتاب', 'First time in the book') + '</span>') +
+      '<span class="stat"><span>✅ ' + ok + ' / ' + it.length + '</span><span>🔁 ' + re + '</span><span>⭐ ' + S.stars + '</span></span>';
   }
-  function players(){
-    const g = S.players.length > 1;
-    $('#players').innerHTML = S.players.map((p, i) => '<span class="' + (g && i === S.turn ? 'turn' : '') + '" data-pl="' + i + '" title="اضغط مرتين للحذف">' + (g && i === S.turn ? '▶ ' : '') + p.n + ' ⭐' + p.p + '</span>').join('') + '<input id="pin" placeholder="+ اسم طالب">';
-    $('#pin').onkeydown = e => { if(e.key === 'Enter' && e.target.value.trim()){ S.players.push({n: e.target.value.trim(), p: 0}); render(); setTimeout(() => $('#pin').focus(), 0); } };
-    $('#players').querySelectorAll('[data-pl]').forEach(s => s.ondblclick = () => { if(S.players.length > 1){ S.players.splice(+s.dataset.pl, 1); S.turn = 0; render(); } });
+  function student(){
+    $('#players').innerHTML = '<input id="pin" value="' + (S.name || '').replace(/"/g, '') + '" placeholder="' + Tt('اسم الطالب', 'Student name') + '" style="width:100%">';
+    $('#pin').onchange = e => { S.name = e.target.value.trim(); save(); banner(); };
   }
-  function tiles(){ const it = items(), ok = Object.values(S.marks[P] || {}).filter(v => v === 'ok').length, n = Math.round(ok / it.length * 16);
-    $('#tiles').innerHTML = Array.from({length: 16}, (_, i) => '<i class="' + (ORDER[i] < n ? 'off' : '') + '"></i>').join(''); }
   const ORDER = [5, 10, 0, 15, 2, 8, 13, 7, 3, 12, 6, 1, 14, 9, 4, 11];
+  function tiles(){ const it = items(), ok = Object.values(S.marks[MK()] || {}).filter(v => v === 'ok').length, n = Math.round(ok / Math.max(1, it.length) * 16);
+    $('#tiles').innerHTML = Array.from({length: 16}, (_, i) => '<i class="' + (ORDER[i] < n ? 'off' : '') + '"></i>').join(''); }
 
-  /* ---------- marking a card: ✅ / 🔁 (+ group turns, points, picture tiles) ---------- */
+  /* ---------- marking a card: ✅ / 🔁 ---------- */
   function mark(i, v){
-    S.marks[P] = S.marks[P] || {}; const was = S.marks[P][i]; S.marks[P][i] = v;
-    const pl = S.players[S.turn % S.players.length];
-    if(v === 'ok' && was !== 'ok'){ pl.p++; cheer(pl.n); }
-    if(S.players.length > 1) S.turn = (S.turn + 1) % S.players.length;
-    const all = items().every((_, k) => S.marks[P][k] === 'ok'); render(); if(all) setTimeout(() => { toast('🏆 الصفحة كلها ممتازة!'); confetti(70); }, 400);
+    const k = MK(); S.marks[k] = S.marks[k] || {}; const was = S.marks[k][i]; S.marks[k][i] = v;
+    if(v === 'ok' && was !== 'ok'){ S.stars++; cheer(); }
+    const all = items().every((_, j) => S.marks[k][j] === 'ok'); render(); if(all) setTimeout(() => { toast('🏆 ' + Tt('كلها ممتازة!', 'All of them, excellent!')); confetti(70); }, 400);
   }
-  function tapCard(i){
-    cur = i;
-    if(marking){ const v = mk(i); mark(i, v === 'ok' ? 're' : v === 're' ? undefined : 'ok'); return; }
-    focus(i);
-  }
+  function tapCard(i){ cur = i; if(marking){ const v = mk(i); mark(i, v === 'ok' ? 're' : v === 're' ? undefined : 'ok'); return; } focus(i); }
 
   /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
   function focus(i){
-    const w = items()[i].t, sy = split(w), d = document.createElement('div'); d.className = 'focus';
-    const who = S.players.length > 1 ? '<div class="hk">دور: <b style="color:var(--acc)">' + S.players[S.turn].n + '</b></div>' : '';
-    d.innerHTML = who + (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + (age === 'kid' || view === 'clean' ? colored(w) : w) + '</div>' +
-      '<div class="hk" id="fh">' + (mode === 'learn' ? 'حرفًا حرفًا… ثم الكلمة كلها' : 'اقرأ الكلمة') + '</div>' +
-      '<div class="row"><button class="big ok" data-v="ok">✅ قرأها صحيحة</button><button class="big re" data-v="re">🔁 يحتاج إلى مراجعة</button><button class="big alt" data-v="x">✕ إغلاق</button></div>';
+    const x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), d = document.createElement('div'); d.className = 'focus';
+    d.innerHTML = (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + show(x) + '</div>' +
+      (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
+      '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
+      '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt('قرأها صحيحة', 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button><button class="big alt" data-v="x">✕ ' + Tt('إغلاق', 'Close') + '</button></div>';
     document.body.appendChild(d);
-    if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { sp.forEach(x => x.classList.remove('on')); s.classList.add('on');
-        const h = harakaOf(sy[k]); d.querySelector('#fh').textContent = stripH(sy[k]) + (h ? ' + ' + HN[h] + ' (' + HE[h] + ')' : ''); }, 700 + k * 1100));
-      setTimeout(() => { sp.forEach(x => x.classList.add('on')); d.querySelector('#fh').textContent = 'الآن الكلمة كلها: ' + w; }, 700 + sy.length * 1100); }
+    if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.remove('on')); s.classList.add('on');
+        const h = harakaOf(sy[k]), n = HN[h]; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
+      setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.add('on')); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
     d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
   }
 
-  /* ---------- games built automatically from the page data ---------- */
-  const GAMES = [['flash', '⚡', 'بطاقات البرق'], ['find', '🎯', 'أين الكلمة؟'], ['build', '🧩', 'ركّب الكلمة'], ['wheel', '🎡', 'عجلة الدور'],
-    ['hide', '🙈', 'الحركات المخفية'], ['hunt', '🔎', 'صيد الحرف المفخّم'], ['review', '🔁', 'راجع الأخطاء'], ['race', '⏱️', 'سباق الصفحة']];
-  $('#games').innerHTML = GAMES.map(g => '<button data-g="' + g[0] + '"><b>' + g[1] + '</b>' + g[2] + '</button>').join('');
-  $('#games').querySelectorAll('[data-g]').forEach(b => b.onclick = () => game(b.dataset.g));
+  /* ---------- games built automatically from the words of the chosen source ---------- */
+  const GAMES = [['flash', '⚡', 'بطاقات البرق', 'Flash cards'], ['find', '🎯', 'أين الكلمة؟', 'Find the word'], ['build', '🧩', 'ركّب الكلمة', 'Build the word'], ['wheel', '🎡', 'العجلة', 'Spin the wheel'],
+    ['hide', '🙈', 'الحركات المخفية', 'Hidden marks'], ['hunt', '🔎', 'صيد المفخّم', 'Heavy-letter hunt'], ['review', '🔁', 'راجع الأخطاء', 'Review mistakes'], ['race', '⏱️', 'سباق القراءة', 'Reading race']];
   const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const btn = (cls, v, t) => '<button class="big ' + cls + '" style="width:auto;padding:0 24px" data-v="' + v + '">' + t + '</button>';
   function shell(title){ const d = document.createElement('div'); d.className = 'game';
-    d.innerHTML = '<div class="bar"><b style="font-size:1.2rem;color:var(--p)">' + title + '</b><span class="sp"></span><span class="pill" id="gs">⭐ 0</span><button class="pill" id="gx">✕ إغلاق</button></div><div id="gb" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"></div>';
+    d.innerHTML = '<div class="bar"><b style="font-size:1.2rem;color:var(--p)">' + title + ' <small style="color:var(--mut)">' + SRC[src][0] + ' ' + Tt(SRC[src][1], SRC[src][2]) + '</small></b><span class="sp"></span><span class="pill" id="gs">⭐ 0</span><button class="pill" id="gx">✕ ' + Tt('إغلاق', 'Close') + '</button></div><div id="gb" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"></div>';
     document.body.appendChild(d); d.querySelector('#gx').onclick = () => { d.remove(); render(); }; return d; }
   function game(k){
-    const it = items(), idx = it.map((_, i) => i);
-    if(k === 'flash'){ const d = shell('⚡ بطاقات البرق'), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0, t = mode === 'learn' ? 2500 : 1200;
-      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 انتهت البطاقات!</div>'; confetti(50); return; } const i = q.pop();
-        gb.innerHTML = '<div class="q">اقرأ بسرعة!</div><div class="flash">' + colored(it[i].t) + '</div><div class="focus-row" style="display:flex;gap:10px"></div>';
-        const f = gb.querySelector('.flash'); setTimeout(() => { f.style.opacity = '.05'; gb.querySelector('.focus-row').innerHTML = '<button class="big ok" style="width:auto;padding:0 24px" data-v="ok">✅ صحيح</button><button class="big re" style="width:auto;padding:0 24px" data-v="re">🔁 مرة أخرى</button><button class="big alt" style="width:auto;padding:0 24px" data-v="show">👁 أظهر</button>';
-          gb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if(b.dataset.v === 'show'){ f.style.opacity = 1; return; } if(b.dataset.v === 'ok'){ n++; d.querySelector('#gs').textContent = '⭐ ' + n; } else q.unshift(i); one(); }); }, t); };
+    const it = items(), idx = it.map((_, i) => i), G = GAMES.find(g => g[0] === k), title = G[1] + ' ' + Tt(G[2], G[3]), W = i => show(it[i]);
+    const star = (d, n) => d.querySelector('#gs').textContent = '⭐ ' + n;
+    if(k === 'flash'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0, t = mode === 'learn' ? 2500 : 1200;
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 ' + Tt('انتهت البطاقات!', 'All cards done!') + '</div>'; confetti(50); return; } const i = q.pop();
+        gb.innerHTML = '<div class="q">' + Tt('اقرأ بسرعة!', 'Read fast!') + '</div><div class="flash">' + W(i) + '</div><div class="fr" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div>';
+        const f = gb.querySelector('.flash'); setTimeout(() => { if(!f.isConnected) return; f.style.opacity = '.05'; gb.querySelector('.fr').innerHTML = btn('ok', 'ok', '✅ ' + Tt('صحيح', 'Right')) + btn('re', 're', '🔁 ' + Tt('مرة أخرى', 'Again')) + btn('alt', 'show', '👁 ' + Tt('أظهر', 'Show'));
+          gb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if(b.dataset.v === 'show'){ f.style.opacity = 1; return; } if(b.dataset.v === 'ok'){ n++; star(d, n); } else q.unshift(i); one(); }); }, t); };
       one(); }
-    if(k === 'find' || k === 'hunt'){ const d = shell(k === 'find' ? '🎯 أين الكلمة؟' : '🔎 صيد الحرف المفخّم'), gb = d.querySelector('#gb'); let n = 0;
-      if(k === 'hunt'){ const tgt = idx.filter(i => split(it[i].t).some(s => colOf(s) === COL.heavy || colOf(s) === COL.heavyNow || colOf(s) === COL.lithH)); let found = 0;
-        gb.innerHTML = '<div class="q">اضغط على كل كلمة فيها حرف مفخّم (' + tgt.length + ')</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '">' + x.t + '</button>').join('') + '</div>';
-        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if(b.classList.contains('ok')) return;
-          if(tgt.includes(i)){ b.classList.add('ok'); b.innerHTML = colored(it[i].t); found++; d.querySelector('#gs').textContent = '⭐ ' + found; if(found === tgt.length){ toast('🏆 وجدتها كلها!'); confetti(60); } }
-          else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); return; }
-      let q = shuffle(idx);
-      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 أحسنت!</div>'; confetti(50); return; } const i = q.pop(), opts = shuffle([i].concat(shuffle(idx.filter(j => j !== i)).slice(0, 3)));
-        gb.innerHTML = '<div class="q">أين هذه الكلمة؟</div><div class="flash" style="font-size:min(22vw,140px)">' + it[i].t + '</div><div class="opts">' + opts.map(j => '<button class="tile" data-i="' + j + '">' + it[j].t + '</button>').join('') + '</div>';
+    if(k === 'hunt'){ const d = shell(title), gb = d.querySelector('#gb'), tgt = idx.filter(i => split(it[i].t).some(s => [COL.heavy, COL.heavyNow, COL.lithH].includes(colOf(s)))); let found = 0;
+      gb.innerHTML = '<div class="q">' + Tt('اضغط على كل كلمة فيها حرف مفخّم', 'Tap every word with a heavy letter') + ' (' + tgt.length + ')</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '"><span class="word">' + x.t + '</span></button>').join('') + '</div>';
+      gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if(b.classList.contains('ok')) return;
+        if(tgt.includes(i)){ b.classList.add('ok'); b.innerHTML = colored(it[i].t); found++; star(d, found); if(found === tgt.length){ toast('🏆 ' + Tt('وجدتها كلها!', 'You found them all!')); confetti(60); } }
+        else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); }
+    if(k === 'find'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 ' + Tt('أحسنت!', 'Well done!') + '</div>'; confetti(50); return; } const i = q.pop(), opts = shuffle([i].concat(shuffle(idx.filter(j => j !== i)).slice(0, 3)));
+        gb.innerHTML = '<div class="q">' + Tt('أين هذه الكلمة؟', 'Where is this word?') + '</div><div class="flash" style="font-size:min(22vw,140px)">' + W(i) + '</div><div class="opts">' + opts.map(j => '<button class="tile" data-i="' + j + '">' + W(j) + '</button>').join('') + '</div>';
         if(mode === 'read') setTimeout(() => { const f = gb.querySelector('.flash'); if(f) f.style.opacity = '.04'; }, 1500);
-        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(+b.dataset.i === i){ b.classList.add('ok'); n++; d.querySelector('#gs').textContent = '⭐ ' + n; confetti(18); setTimeout(one, 700); } else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
+        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(+b.dataset.i === i){ b.classList.add('ok'); n++; star(d, n); confetti(18); setTimeout(one, 700); } else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
       one(); }
-    if(k === 'build'){ const d = shell('🧩 ركّب الكلمة'), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
-      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 ركّبت كل الكلمات!</div>'; confetti(50); return; } const i = q.pop(), sy = split(it[i].t);
+    if(k === 'build'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
+      const one = () => { if(!q.length){ gb.innerHTML = '<div class="q">🎉 ' + Tt('ركّبت كل الكلمات!', 'You built every word!') + '</div>'; confetti(50); return; } const i = q.pop(), sy = split(it[i].t);
         const extra = shuffle(idx.filter(j => j !== i)).slice(0, 2).map(j => split(it[j].t)[0]).filter(s => !sy.includes(s));
-        let pos = 0; gb.innerHTML = '<div class="q">' + (mode === 'learn' ? 'ركّب: <span style="font-family:var(--ar);font-size:1.6em">' + it[i].t + '</span>' : 'رتّب المقاطع لتكوّن كلمة من الصفحة') + '</div><div class="slot" id="sl"></div><div class="opts">' + shuffle(sy.concat(extra)).map(s => '<button class="tile" data-s="' + s + '">' + s + '</button>').join('') + '</div>';
-        gb.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if(b.dataset.s === sy[pos]){ b.style.visibility = 'hidden'; pos++; gb.querySelector('#sl').innerHTML = colored(sy.slice(0, pos).join(''));
-            if(pos === sy.length){ n++; d.querySelector('#gs').textContent = '⭐ ' + n; confetti(24); setTimeout(one, 900); } }
+        let pos = 0; gb.innerHTML = '<div class="q">' + (mode === 'learn' ? Tt('ركّب: ', 'Build: ') + '<span style="font-family:var(--ar);font-size:1.6em">' + it[i].t + '</span>' : Tt('رتّب المقاطع لتكوّن كلمة', 'Put the parts in order to make a word')) + '</div><div class="slot" id="sl"></div><div class="opts">' + shuffle(sy.concat(extra)).map(s => '<button class="tile" data-s="' + s + '">' + s + '</button>').join('') + '</div>';
+        gb.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { if(b.dataset.s === sy[pos]){ b.style.visibility = 'hidden'; pos++; gb.querySelector('#sl').innerHTML = src === 'quran' ? '<span class="word">' + sy.slice(0, pos).join('') + '</span>' : colored(sy.slice(0, pos).join(''));
+            if(pos === sy.length){ n++; star(d, n); confetti(24); setTimeout(one, 900); } }
           else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
       one(); }
-    if(k === 'wheel'){ const d = shell('🎡 عجلة الدور'), gb = d.querySelector('#gb'), C = ['#FFB020', '#1E78E0', '#1FA463', '#E05AA0', '#8E6BE8', '#12B5CB'], n = it.length, rot = {a: 0};
-      gb.innerHTML = '<div class="q">' + (S.players.length > 1 ? 'دور: <b style="color:var(--acc)">' + S.players[S.turn].n + '</b> — ' : '') + 'لِف العجلة واقرأ الكلمة!</div><div class="wheel-pin"></div><div class="wheel" id="wh" style="background:conic-gradient(' + it.map((_, i) => C[i % 6] + ' ' + (i / n * 360) + 'deg ' + ((i + 1) / n * 360) + 'deg').join(',') + ')"></div><button class="big" style="width:auto;padding:0 40px" id="spin">🎡 لِف!</button><div id="wr"></div>';
-      gb.querySelector('#spin').onclick = () => { const i = Math.random() * n | 0; rot.a += 360 * 5 + (360 - (i + .5) / n * 360) - (rot.a % 360); gb.querySelector('#wh').style.transform = 'rotate(' + rot.a + 'deg)';
-        setTimeout(() => { gb.querySelector('#wr').innerHTML = '<div class="flash" style="font-size:min(18vw,110px)">' + colored(it[i].t) + '</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="big ok" style="width:auto;padding:0 24px" data-v="ok">✅</button><button class="big re" style="width:auto;padding:0 24px" data-v="re">🔁</button></div>';
+    if(k === 'wheel'){ const d = shell(title), gb = d.querySelector('#gb'), C = ['#FFB020', '#1E78E0', '#1FA463', '#E05AA0', '#8E6BE8', '#12B5CB'], n = it.length; let a = 0;
+      gb.innerHTML = '<div class="q">' + Tt('لِف العجلة واقرأ الكلمة!', 'Spin the wheel and read the word!') + '</div><div class="wheel-pin"></div><div class="wheel" id="wh" style="background:conic-gradient(' + it.map((_, i) => C[i % 6] + ' ' + (i / n * 360) + 'deg ' + ((i + 1) / n * 360) + 'deg').join(',') + ')"></div><button class="big" style="width:auto;padding:0 40px" id="spin">🎡 ' + Tt('لِف!', 'Spin!') + '</button><div id="wr"></div>';
+      gb.querySelector('#spin').onclick = () => { const i = Math.random() * n | 0; a += 360 * 5 + (360 - (i + .5) / n * 360) - (a % 360); gb.querySelector('#wh').style.transform = 'rotate(' + a + 'deg)';
+        setTimeout(() => { gb.querySelector('#wr').innerHTML = '<div class="flash" style="font-size:min(18vw,110px)">' + W(i) + '</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px">' + btn('ok', 'ok', '✅') + btn('re', 're', '🔁') + '</div>';
           gb.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { mark(i, b.dataset.v); d.remove(); game('wheel'); }); }, 3300); }; }
-    if(k === 'hide'){ const d = shell('🙈 الحركات المخفية'), gb = d.querySelector('#gb');
-      gb.innerHTML = '<div class="q">الحركات مخفية! اقرأ الكلمة، ثم اضغط لتتأكد.</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '">' + stripH(x.t) + '</button>').join('') + '</div>';
-      gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { b.innerHTML = colored(it[+b.dataset.i].t); b.classList.add('ok'); }); }
-    if(k === 'review'){ const m = S.marks[P] || {}, q = idx.filter(i => m[i] === 're'); if(!q.length){ toast('لا توجد أخطاء للمراجعة 👍'); return; } cur = q[0]; focus(q[0]); }
-    if(k === 'race'){ const d = shell('⏱️ سباق الصفحة'), gb = d.querySelector('#gb'), best = (S.best || {})[P]; let t0 = 0, iv = null;
-      gb.innerHTML = '<div class="q">اقرأ الصفحة كلها بسرعة وصحّة!' + (best ? ' أفضل وقت: <b>' + best.toFixed(1) + ' ث</b>' : '') + '</div><div class="flash" id="tm" style="font-family:var(--f);font-size:min(20vw,120px)">0.0</div><div class="opts">' + it.map(x => '<div class="tile" style="font-size:2.4rem">' + colored(x.t) + '</div>').join('') + '</div><button class="big" style="width:auto;padding:0 40px" id="go">▶ ابدأ</button>';
-      gb.querySelector('#go').onclick = e => { if(!iv){ t0 = Date.now(); iv = setInterval(() => gb.querySelector('#tm').textContent = ((Date.now() - t0) / 1000).toFixed(1), 100); e.target.textContent = '⏹ انتهيت'; }
-        else { clearInterval(iv); const s = (Date.now() - t0) / 1000; S.best = S.best || {}; const nb = !S.best[P] || s < S.best[P]; if(nb) S.best[P] = s; save(); e.target.remove(); gb.querySelector('.q').innerHTML = nb ? '🏆 رقم قياسي جديد: ' + s.toFixed(1) + ' ث' : 'الوقت: ' + s.toFixed(1) + ' ث (الأفضل ' + S.best[P].toFixed(1) + ')'; if(nb) confetti(60); } }; }
+    if(k === 'hide'){ const d = shell(title), gb = d.querySelector('#gb');
+      gb.innerHTML = '<div class="q">' + Tt('الحركات مخفية! اقرأ الكلمة، ثم اضغط لتتأكد.', 'The marks are hidden! Read the word, then tap to check.') + '</div><div class="opts">' + it.map((x, i) => '<button class="tile" data-i="' + i + '"><span class="word">' + stripH(x.t) + '</span></button>').join('') + '</div>';
+      gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { b.innerHTML = W(+b.dataset.i); b.classList.add('ok'); }); }
+    if(k === 'review'){ const m = S.marks[MK()] || {}, q = idx.filter(i => m[i] === 're'); if(!q.length){ toast(Tt('لا توجد أخطاء للمراجعة 👍', 'Nothing to review 👍')); return; } cur = q[0]; focus(q[0]); }
+    if(k === 'race'){ const d = shell(title), gb = d.querySelector('#gb'), bk = MK(), best = (S.best || {})[bk]; let t0 = 0, iv = null;
+      gb.innerHTML = '<div class="q">' + Tt('اقرأ كل الكلمات بسرعة وصحّة!', 'Read all the words fast and right!') + (best ? ' ' + Tt('أفضل وقت', 'Best') + ': <b>' + best.toFixed(1) + '</b>' : '') + '</div><div class="flash" id="tm" style="font-family:var(--f);font-size:min(20vw,120px)">0.0</div><div class="opts">' + it.map((x, i) => '<div class="tile" style="font-size:2.4rem">' + W(i) + '</div>').join('') + '</div><button class="big" style="width:auto;padding:0 40px" id="go">▶ ' + Tt('ابدأ', 'Start') + '</button>';
+      gb.querySelector('#go').onclick = e => { if(!iv){ t0 = Date.now(); iv = setInterval(() => gb.querySelector('#tm').textContent = ((Date.now() - t0) / 1000).toFixed(1), 100); e.target.textContent = '⏹ ' + Tt('انتهيت', 'Done'); }
+        else { clearInterval(iv); const s = (Date.now() - t0) / 1000; S.best = S.best || {}; const nb = !S.best[bk] || s < S.best[bk]; if(nb) S.best[bk] = s; save(); e.target.remove();
+          gb.querySelector('.q').innerHTML = nb ? '🏆 ' + Tt('رقم قياسي جديد: ', 'New record: ') + s.toFixed(1) : Tt('الوقت: ', 'Time: ') + s.toFixed(1) + ' (' + Tt('الأفضل ', 'best ') + S.best[bk].toFixed(1) + ')'; if(nb) confetti(60); } }; }
   }
 
-  /* ---------- small effects (no voice) ---------- */
+  /* ---------- small effects (sound effects only, no voice) ---------- */
   function toast(t){ document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => { d.style.transition = 'opacity .4s'; d.style.opacity = 0; }, 1300); setTimeout(() => d.remove(), 1800); }
-  function cheer(n){ toast(['🌟 ممتاز', '👏 أحسنت', '💯 ما شاء الله', '❤️ قراءة جميلة'][Math.random() * 4 | 0] + (n && n !== 'الطالب' ? ' يا ' + n : '') + '!'); confetti(20); chime(); }
+  function cheer(){ const c = [['🌟 ممتاز', '🌟 Excellent'], ['👏 أحسنت', '👏 Well done'], ['💯 ما شاء الله', '💯 Mashaʾ Allah'], ['❤️ قراءة جميلة', '❤️ Beautiful reading']][Math.random() * 4 | 0];
+    toast(Tt(c[0], c[1]) + (S.name ? Tt(' يا ', ', ') + S.name : '') + '!'); confetti(20); chime(); }
   function chime(){ try{ const a = window.__ac = window.__ac || new (window.AudioContext || window.webkitAudioContext)(); if(a.state === 'suspended') a.resume();
     [659, 784, 988].forEach((f, j) => { const t = a.currentTime + j * .1, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .45); }); }catch(_){} }
   function confetti(n){ const c = document.createElement('canvas'); c.className = 'conf'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c); const x = c.getContext('2d');
@@ -290,13 +324,15 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   $('#sView').onclick = e => { const b = e.target.closest('[data-v]'); if(b){ view = b.dataset.v; render(); } };
   $('#sAge').onclick = e => { const b = e.target.closest('[data-a]'); if(b){ age = b.dataset.a; render(); } };
   $('#sMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b){ mode = b.dataset.m; render(); } };
-  $('#bMark').onclick = () => { marking = !marking; render(); if(marking) toast('وضع التصحيح: اضغط مرة ✅ ومرتين 🔁'); };
-  $('#prev').onclick = () => { const i = pages.indexOf(P); if(i > 0){ P = pages[i - 1]; cur = -1; render(); } };
-  $('#next').onclick = () => { const i = pages.indexOf(P); if(i < pages.length - 1){ P = pages[i + 1]; cur = -1; render(); } };
-  $('#bSave').onclick = () => { const m = S.marks[P] || {}, re = Object.keys(m).filter(i => m[i] === 're');
+  $('#bLang').onclick = () => { lang = lang === 'ar' ? 'both' : lang === 'both' ? 'en' : 'ar'; render(); };
+  $('#bMark').onclick = () => { marking = !marking; render(); if(marking) toast(Tt('وضع التصحيح: ضغطة ✅ وضغطتان 🔁', 'Marking: one tap ✅, two taps 🔁')); };
+  $('#prev').onclick = () => { const i = pages.indexOf(P); if(i > 0){ P = pages[i - 1]; cur = -1; src = 'page'; render(); } };
+  $('#next').onclick = () => { const i = pages.indexOf(P); if(i < pages.length - 1){ P = pages[i + 1]; cur = -1; src = 'page'; render(); } };
+  $('#bSave').onclick = () => { const re = []; Object.keys(SRC).forEach(k => { const m = S.marks[P + ':' + k] || {}; Object.keys(m).forEach(i => { if(m[i] === 're') re.push(k + ':' + i); }); });
     S.log.push({d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000)}); save(); render();
-    toast('📌 تم الحفظ: وقفنا عند ص ' + P); };
+    toast('📌 ' + Tt('تم الحفظ: وقفنا عند ص ', 'Saved: we stopped at p. ') + P); };
   addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game').forEach(x => x.remove()); });
+  window.__brd = TQBoard.mount({lang: () => lang});
   render();
 })();
 </script>
