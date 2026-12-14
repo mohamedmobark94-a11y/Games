@@ -57,7 +57,7 @@
     ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:3vh 3vw;z-index:2147483600;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#0B1E2D;border:3px solid #E2B85C';
     ov.innerHTML = '<iframe allow="autoplay; microphone" style="width:100%;height:100%;border:0;display:block"></iframe><button type="button" title="إغلاق (G4)" style="position:absolute;top:6px;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;border:2px solid #E2B85C;background:#fff;color:#0e4d3c;font:900 20px system-ui;cursor:pointer">✕</button>';
-    const url = SITE + 'hw/halaqa.html' + (q.toString() ? '?' + q : '');
+    q.set('v', '1214'); const url = SITE + 'hw/halaqa.html?' + q;
     ov.querySelector('iframe').src = window.TQG && TQG.wrap ? TQG.wrap(url) : url;   // the add-on wraps it in its own page (Quran.com blocks outside frames)
     ov.querySelector('button').onclick = g4;
     document.body.appendChild(ov);
