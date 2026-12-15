@@ -33,6 +33,8 @@ window.SUBJECTS={tajweed:{ar:'التجويد',en:'Tajweed',ico:'📖',c:'var(--t
     d:['ألعاب تسلية للاستراحة وتنشيط الحلقة بين الفقرات.','Fun games for a break and to keep the class lively between activities.']}};
 
 window.GAMES = [
+  {file:'letter-shapes.html', date:'2026-12-15', ico:'🧩', ar:'أَشْكَالُ الحَرْف', en:'Letter Shapes', age:['kids','teens','adults'], subj:'arabic',
+   desc:'الحرف يغيّر شكله في أول الكلمة ووسطها وآخرها: املأ الفراغ بالشكل الصحيح، واعرف الحروف الستة التي لا تتصل بما بعدها.', book:'الحروف المتصلة (نور البيان)'},
   {file:'xo-showdown.html', date:'2026-10-21', ico:'⭕', ar:'إِكْس أُو: مُنَافَسَةُ الفَصْل', en:'XO: The Class Showdown', age:['kids','teens','adults'], subj:'class',
    desc:'إكس أو للاستراحة: العبوا الكلاسيكية، أو اكسبوا كل خانة بسؤال سريع في الحروف والإسلاميات والعربية. فريقان أو ضد الكمبيوتر.', book:'لعبة تسلية'},
   {file:'memory-match.html', date:'2026-10-21', ico:'🧠', ar:'لُعْبَةُ الذَّاكِرَة', en:'Memory Match', age:['kids','teens'], subj:['arabic','class'],
@@ -104,6 +106,7 @@ window.LESSONS = [
    🌐 English descriptions (optional) — key = file name. If a file is missing here the Arabic desc is shown.
    ===================================================================== */
 window.DESC_EN = {
+  'letter-shapes.html':'A letter changes its shape at the start, middle and end of a word: fill the gap with the right shape, and learn the six letters that never join the next one.',
   'xo-showdown.html':'A fun break game: play classic XO, or win each square with a quick question on letters, Islam basics or Arabic. Two teams or against the computer.',
   'memory-match.html':'Flip two cards: an Arabic word and its picture. Two teams compete for pairs, or one student tries to finish in the fewest moves.',
   'guess-the-word.html':'A hidden Arabic word: pick the letters before you lose six hearts, with a picture and English hint.',
