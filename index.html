@@ -108,6 +108,7 @@ p.sub{margin:0 0 14px;color:var(--muted)}
 
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}.seccard{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;padding-bottom:14px;transition:transform .15s}.seccard:hover{transform:translateY(-3px);border-color:var(--accent)}.seccard img{width:100%;aspect-ratio:4/3;object-fit:cover}.seccard .emo{font-size:3.4rem;text-align:center;padding:26px 0 6px}.seccard b{padding:8px 14px 0;font-size:1.15rem}.seccard small{padding:0 14px;color:var(--muted)}.seccard.soon{opacity:.6}.seccard .new{position:absolute;top:10px;inset-inline-end:10px;background:var(--gold);color:#222;border-radius:999px;padding:2px 10px;font-style:normal;font-weight:800;font-size:.8rem}
 .card{--sc:var(--accent);position:relative;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 9%,var(--card)),var(--card) 55%);border:2px solid var(--line);border-top:5px solid var(--sc);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:transform .15s,border-color .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px rgb(0 0 0/.25)}
 .card.new{border-color:var(--gold)}
@@ -286,6 +287,16 @@ h2.sec{color:#123A2D}
   <section class="top2" aria-label="Highlights">
     <div class="spot" id="spot"></div>
     <div class="bow" id="bow"></div>
+  </section>
+
+  <section class="secs" id="sections" aria-labelledby="h-secs">
+    <h2 class="sec" id="h-secs"><span class="ar">الأقسام</span><span class="en">Sections</span></h2>
+    <div class="secgrid">
+      <a class="seccard" href="adhkar/"><img src="adhkar/img/food.jpg" alt="" loading="lazy"><b><span class="ar">الأذكار</span><span class="en">Daily Adhkar</span></b><small><span class="ar">أذكار اليوم والليلة للأطفال بالصوت والصورة</span><span class="en">Daily remembrances for kids, with audio and pictures</span></small><i class="new"><span class="ar">جديد</span><span class="en">New</span></i></a>
+      <div class="seccard soon"><span class="emo">📖</span><b><span class="ar">القصص</span><span class="en">Stories</span></b><small><span class="ar">قريبًا إن شاء الله</span><span class="en">Coming soon</span></small></div>
+      <div class="seccard soon"><span class="emo">🌷</span><b><span class="ar">آداب المسلم</span><span class="en">Muslim manners</span></b><small><span class="ar">قريبًا إن شاء الله</span><span class="en">Coming soon</span></small></div>
+      <div class="seccard soon"><span class="emo">🗺️</span><b><span class="ar">التفسير المصوّر</span><span class="en">Illustrated tafsir</span></b><small><span class="ar">قريبًا إن شاء الله</span><span class="en">Coming soon</span></small></div>
+    </div>
   </section>
 
   <section class="tools" id="library" aria-labelledby="h-lib">
