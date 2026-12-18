@@ -134,7 +134,7 @@
      When a student is chosen in the report, the lesson saved for the report's date (docs lessons, id YYYY-MM-DD-<key>)
      fills «Lesson Content» (its summary / headlines; headlines_en for an English report), «Homework», and the link box
      with the student's own page (student.html?k=…, not the homework link). A part the teacher wrote himself is never
-     written over (typing, voice typing or ✨ tidy all count); Nothing is filled until the teacher presses «⬇ املأ من الدرس» (the last report stays visible). */
+     written over until he presses «املأ من الدرس» (then old non-Qur'an lines in «Lesson Content»/«Homework» are replaced; Qur'an lines stay) (typing, voice typing or ✨ tidy all count); Nothing is filled until the teacher presses «⬇ املأ من الدرس» (the last report stays visible). */
   function lessonFill(){
     const $g = id => document.getElementById(id);
     if(window.__tqLessonFill || !$g('student') || !$g('list-lesson') || !$g('list-hw') || !$g('hwLink')) return;
@@ -238,6 +238,12 @@
         /* «املأ من الدرس»: the subject parts left from the last report (Arabic, Islamic Studies, tajwīd and their homework) go,
            so the report holds today's lesson only; the Qur'an part (where he stopped, revision) and the Qur'an homework are kept */
         if(force) ['arabic', 'arabichw', 'islamic', 'islamichw', 'tajwid'].forEach(k => { if($g('list-' + k)){ call('clearList', k); call('setToggle', k, false); } });
+        /* the general «Lesson Content» and «Homework» parts: lines from the old report about a subject (not the Qur'an) go too;
+           a line about the Qur'an (sūrah, āyāt, memorising, reciting, revision of a juz…) stays as it was */
+        const QUR = /(?:^|[\s:،,(«\-])(?:ال)?(?:سورة|سور|آية|آيات|قرآن|تسميع|حفظ|جزء|ربع|حزب|تلاوة|مراجعة سورة)(?=$|[\s:،,.)»\-٠-٩0-9])|\b(?:surah|sura|qur'?an|ayah|ayat|verses?|memori[sz]e|recit\w*|juz|hizb)\b/i;
+        if(force) ['lesson', 'hw'].forEach(k => { if(!$g('list-' + k)) return;
+          const keep = [...document.querySelectorAll('#list-' + k + ' textarea')].map(t => t.value.trim()).filter(x => x && QUR.test(x));
+          call('clearList', k); keep.forEach(x => call('addItem', k, x)); call('setToggle', k, keep.length > 0); hand[k] = false; });
         const a = contentOf(L);
         /* each line goes to its own part of the report («Islamic Studies: …» → Islamic Studies, «Tajwīd: …» → Tajwīd), like the generator's own import */
         const route = (x, fb, isHw) => { const r = call('routeLine', x, fb, isHw); return r && r.key && $g('list-' + r.key) ? r : {key: fb, text: x}; };
