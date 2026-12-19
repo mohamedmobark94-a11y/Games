@@ -279,7 +279,8 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
 .story .pic{position:relative}
 .story .ph{position:absolute;inset:0;opacity:0;transition:opacity .6s}
 .story .ph.on{opacity:1}
-.story .cap{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.story .cap{display:flex;flex-direction:column;gap:18px;justify-content:safe center;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:8px}
+.story .cap [data-ask]:not([hidden]){padding-bottom:12px}
 .story .sn{font:800 24px var(--fb);color:var(--acc)}
 .story .stx{font-size:33px;line-height:1.6}
 .sdts{display:flex;gap:10px}.sdts i{width:16px;height:16px;border-radius:50%;background:var(--line)}.sdts i.on{background:var(--pri)}.sdts i.d{background:var(--acc)}
@@ -689,6 +690,7 @@ W.storyScenes=o=>add(o,()=>`<div class="story"><div class="pic">${o.scenes.map((
    n.innerHTML=L(UI.scene)+' '+AN(i+1)+' / '+AN(sc.length);tx.innerHTML=L(sc[i].t);intro(tx);ay.innerHTML=sc[i].ay?`<button class="btn sm ghost">${L(UI.listen)}</button>`:'';if(sc[i].ay)$('button',ay).onclick=()=>hear(sc[i].ay);
    dd.innerHTML=sc.map((_,k)=>`<i class="${k===i?'on':seen.has(k)?'d':''}"></i>`).join('');pv.disabled=i===0;nx.disabled=i===sc.length-1;
    if(seen.size===sc.length){if(o.ask&&ak.hidden){ak.hidden=false;ak.innerHTML=`<div class="hq" style="font-size:28px">${L(o.ask.q)}</div><div class="opts" style="margin-top:10px">${o.ask.opts.map((t,k)=>`<button class="opt" data-k="${k}">${L(t)}</button>`).join('')}</div>`;
+     setTimeout(()=>{try{ak.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}catch(e){}},350);
      $$('.opt',ak).forEach(b=>b.onclick=()=>{if(+b.dataset.k===o.ask.a){b.classList.add('right');fx.ok(b);win(el)}else{b.classList.add('wrong');fx.bad(b)}})}else if(!o.ask)win(el)}};
   pv.onclick=()=>{if(i>0){i--;show();fx.tap()}};nx.onclick=()=>{if(i<sc.length-1){i++;show();fx.tap()}};show()},{noImg:true});
 
