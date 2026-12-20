@@ -79,7 +79,7 @@
     function rosterItems(D){
       const R = C.R, rules = C.rules, skip = new Set(rules.skip || []), hide = new Set(rules.hide || []), keys = rules.keys || {}, times = rules.times || {}, split = rules.split || {};
       const wd = dateOf(D).getDay(), tw = (wd + 1) % 7, out = [];
-      (R.students || []).forEach(s => {
+      (R.students || []).concat(rules.add || []).forEach(s => {
         if(!/^\d\d:\d\d$/.test(s.time || '') || hide.has(s.name)) return;
         const at = w => (times[s.name] && times[s.name][w]) || s.time, slots = [], sd = (rules.days || {})[s.name] || s.days || [];
         if(sd.indexOf(wd) >= 0 && hm(at(wd)) >= 360) slots.push({start: hm(at(wd)), tom: false});
@@ -229,7 +229,44 @@
       C.S.forEach(st => { if(seen[st.slug] || /^zz-/.test(st.slug)) return; seen[st.slug] = 1; out.push({slug: st.slug, name: nameOf(st, st.name_en || st.slug), mins: 30}); });
       return out;
     }
-    return {today, addDays, labelOf, load, ensure, move, extra, cancel, upcoming, undo, people, rosterItems: D => load().then(() => rosterItems(D))};
+    /* 📌 the roster name (deskRoster or dayRules.add) that gives this student his weekly classes */
+    function rosterNameOf(slug){
+      const rules = C.rules, keys = rules.keys || {}, split = rules.split || {};
+      const all = (C.R.students || []).concat(rules.add || []).filter(s => !(rules.hide || []).includes(s.name));
+      const r = all.find(s => keys[s.name] === slug) || all.find(s => (split[s.name] || []).includes(slug)) ||
+        all.find(s => !keys[s.name] && !split[s.name] && (stOf(s.name) || {}).slug === slug);
+      return r ? {name: r.name, split: split[r.name] || null, mins: +r.mins || 30} : null;
+    }
+    /* 📌 save the weekly rules (dayRules) */
+    async function saveRules(rules){
+      const r = await sb.from('kv').upsert({key: 'dayRules', value: JSON.stringify(rules)});
+      if(r.error) throw r.error; C = null; await load(true);
+    }
+    /* 📌 after the weekly rules changed: put these students' classes of day D at their new roster times
+       (the item keeps its lesson link, ticks and notes), drop the ones the roster no longer gives, add the new ones */
+    async function resync(D, slugs){
+      await load(true);
+      const S = new Set(slugs), base = rosterItems(D), cur = await getDay(D);
+      if(!cur) return ensure(D);
+      const used = new Set(), keep = [];
+      (cur.items || []).forEach(it => {
+        const c = canon(it);
+        if(!S.has(c)){ keep.push(it); return; }
+        const b = base.find(x => x.slug === c && !used.has(x.time));
+        if(!b) return;                                   // no class for him this day any more
+        used.add(b.time);
+        const y = Object.assign({}, it, {time: b.time, key: it.extra ? b.key : it.key});
+        delete y.extra; delete y.moved;
+        if(/^(➕|↔)/.test(y.note || '')) y.note = b.note;
+        keep.push(y);
+      });
+      cur.items = sortItems(keep);
+      cur.off = (cur.off || []).filter(x => !S.has(x));
+      if(cur.offInfo) slugs.forEach(x => { delete cur.offInfo[x]; });
+      cur.updated = stamp(); await putDay(D, cur);
+      return ensure(D, {force: true});
+    }
+    return {today, addDays, labelOf, load, ensure, move, extra, cancel, upcoming, undo, people, rosterNameOf, saveRules, resync, stOf: k => stOf(k), rosterItems: D => load().then(() => rosterItems(D))};
   }
 
   /* ---------- inside the report generator: the box under «دروس اليوم» ---------- */
@@ -556,7 +593,9 @@
         const res = r.data || {};
         if(res.need === 'ics') return askIcs(out);
         if(res.error) throw new Error(res.error);
-        const C = await K.load(true), all = res.events || [], unknown = [];
+        const C = await K.load(true), unknown = [], dup = new Set();
+        /* the calendar feed can repeat a moved occurrence: keep one of each */
+        const all = (res.events || []).filter(e => { const k = e.summary + '|' + e.date + '|' + e.time; if(dup.has(k)) return false; dup.add(k); return true; });
         /* a teaching day runs 6 AM → 6 AM: an event before 6 AM belongs to the day before */
         const dayOf = ev => hm(ev.time) < 360 ? addDays(ev.date, -1) : ev.date;
         plan = []; let evN = 0;
@@ -586,11 +625,19 @@
         msg(lbl + ': فيه ' + plan.length + ' تغيير — علّم اللي عايزه ودوس «طبّق»', '#8a6d0b');
         out.innerHTML = '<div style="margin-top:8px">' + plan.map((p, i) => '<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px dashed #cfe3d9;cursor:pointer"><input type="checkbox" data-cp="' + i + '" checked style="width:18px;height:18px;margin-top:2px"><span>' + esc(p.text) + '</span></label>').join('') +
           (unknown.length ? '<div style="font-size:12.5px;color:#6b7c74;margin-top:6px">اتسابت (مش طلاب): ' + esc(wk ? [...new Set(unknown.map(e => e.summary))].join(' · ') : unknown.map(e => e.summary + ' ' + e.time).join(' · ')) + '</div>' : '') +
+          (wk ? '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px;border-radius:10px;background:#fff7d6;cursor:pointer"><input type="checkbox" id="tqCalPin" checked style="width:18px;height:18px;margin-top:2px"><span><b>📌 ثبّتها كجدول أسبوعي ثابت</b> — المواعيد دي تتكرر كل أسبوع بعد كده (مش للأسبوع ده بس)</span></label>'
+            : '<div style="font-size:12.5px;color:#6b7c74;margin-top:8px">التغييرات هنا لليوم ده بس. عشان تثبّتها كل أسبوع اختار «الأسبوع كله».</div>') +
           '<button type="button" id="tqCalApply" style="' + btn + ';background:#8a6d0b;color:#fff;margin-top:10px;width:100%">✓ طبّق التغييرات المعلّمة</button></div>';
         $('tqCalApply').onclick = async () => {
           const pick = plan.filter((p, i) => { const c = out.querySelector('[data-cp="' + i + '"]'); return c && c.checked; });
           if(!pick.length) return msg('مفيش حاجة متعلّمة.');
           $('tqCalApply').disabled = true; msg('⏳ بيطبّق…'); let ok = 0; const bad = [];
+          if(wk && $('tqCalPin') && $('tqCalPin').checked){
+            try{ ok = await pin(pick, C, all, D0); msg('✓ اتثبّت ' + ok + ' تغيير في الجدول الأسبوعي الثابت', '#177a5b'); out.innerHTML = '';
+              try{ if(window.__tdRender) setTimeout(window.__tdRender, 800); }catch(_){} }
+            catch(e){ msg('⚠️ ' + (e.message || e), '#b42318'); $('tqCalApply').disabled = false; }
+            return;
+          }
           for(const p of pick){
             try{
               if(p.op === 'add') await K.extra(p.slug, p.date, p.time, p.mins);
@@ -605,6 +652,38 @@
         };
       }catch(e){ msg('⚠️ ' + (e.message || e), '#b42318'); }
     };
+    /* 📌 the ticked changes become the fixed weekly schedule: for every student they touch, his weekdays and
+       times are read from this week of the calendar and saved in dayRules (days + times, which win over the roster;
+       a student the roster does not have goes to dayRules.add). Then the 7 day lists are re-done from the new rules. */
+    async function pin(pick, C, all, D0){
+      const rules = JSON.parse(JSON.stringify(C.rules || {})); rules.days = rules.days || {}; rules.times = rules.times || {}; rules.keys = rules.keys || {};
+      const slugs = [...new Set(pick.map(p => p.slug))], slots = {};
+      all.forEach(ev => { const sl = slugsOf(ev.summary, C); if(!sl.length) return;
+        const len = (+ev.mins || 30) / sl.length, wd0 = new Date(ev.date + 'T12:00').getDay();
+        sl.forEach((slug, i) => { const a = hm(ev.time) + i * len, wd = (wd0 + (a >= 1440 ? 1 : 0)) % 7;
+          (slots[slug] = slots[slug] || []).push({wd, time: fmt(a), mins: Math.round(len)}); }); });
+      let n = 0; const done = new Set();
+      for(const slug of slugs){
+        const ro = K.rosterNameOf(slug), list = slots[slug] || [];
+        if(ro && done.has(ro.name)) continue;
+        if(ro){ done.add(ro.name);
+          const own = ro.split ? (slots[ro.split[0]] || []) : list;          // a shared slot follows its first student
+          const days = [...new Set(own.map(x => x.wd))].sort(), tm = {};
+          own.forEach(x => { tm[x.wd] = ro.split ? fmt(hm(x.time)) : x.time; });
+          rules.days[ro.name] = days; rules.times[ro.name] = tm; n++;
+        } else if(list.length){
+          const st = K.stOf(slug), name = (st && (st.name_en || st.name_ar)) || slug;
+          rules.add = (rules.add || []).filter(x => x.name !== name);
+          const days = [...new Set(list.map(x => x.wd))].sort(), tm = {}; list.forEach(x => { tm[x.wd] = x.time; });
+          rules.add.push({id: 'add-' + slug, name, time: list[0].time, mins: list[0].mins, days});
+          rules.keys[name] = slug; rules.days[name] = days; rules.times[name] = tm; n++;
+        }
+      }
+      rules.pinned = new Date().toISOString().slice(0, 10);
+      await K.saveRules(rules);
+      for(let k = 0; k < 7; k++) await K.resync(addDays(D0, k), slugs);
+      return n;
+    }
     function askIcs(out){
       msg('محتاج لينك جدولك مرة واحدة بس', '#8a6d0b');
       out.innerHTML = '<div style="margin-top:8px;font-size:13px;line-height:1.8">افتح <b>Google Calendar</b> على الكمبيوتر ← ⚙️ <b>الإعدادات</b> ← من الشمال اختار تقويمك (اسمك) ← انزل لـ <b>«دمج التقويم»</b> ← انسخ <b>«العنوان السري بتنسيق iCal»</b> والصقه هنا. اللينك ده سري وبيتحفظ عندك بس.</div>' +
