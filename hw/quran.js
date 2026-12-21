@@ -62,7 +62,8 @@
 .qlq{cursor:pointer;transition:color .15s}.qlq:hover{color:#1E78E0}
 .qlq.sel{color:#E11D48;-webkit-text-stroke:1.2px #E11D48;text-shadow:0 0 16px rgba(225,29,72,.9),0 0 5px #FFD24A;animation:qlxP 1s ease-in-out infinite alternate}
 .qlq.done{color:#1FA463;-webkit-text-stroke:.6px #1FA463}
-.qlz{margin:8px auto 0;max-width:720px;background:#FFF8E6;border:2px dashed #F2C14E;border-radius:18px;padding:10px 14px;text-align:center;direction:rtl}
+.qlz{margin:8px auto 0;max-width:720px;background:#FFF8E6;border:2px dashed #F2C14E;border-radius:18px;padding:10px 14px;text-align:center}
+html[lang=en] .qlz{direction:ltr}html[lang=en] .qlz .ans b{display:inline-block;direction:rtl}
 .qlz .q{font-weight:900;font-size:1.25rem;color:#7a4b00}
 .qlz .ans{font-size:1.35rem;font-weight:900;color:#0F7B5F;margin:6px 0}
 .qlz .ans b{font-family:'QHafs','Amiri Quran',serif;font-size:2.2rem;color:#E11D48;margin:0 6px}

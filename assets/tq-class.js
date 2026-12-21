@@ -6,13 +6,19 @@
 (function(){
   if(window.TQClass) return;
   const css = `
-.tqc-fab{position:fixed;right:14px;bottom:14px;z-index:9400;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#FFB547,#FF7A59);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.tqc-menu{position:fixed;right:14px;bottom:82px;z-index:9400;background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:10px;display:grid;grid-template-columns:repeat(4,74px);gap:8px;direction:rtl}
-.tqc-menu[hidden]{display:none}
-.tqc-menu button{border:2px solid #EEF2F7;background:#FBFCFE;border-radius:14px;padding:6px 2px;cursor:pointer;font:700 12px/1.3 Cairo,system-ui,sans-serif;color:#33475B}
-.tqc-menu button b{display:block;font-size:26px;line-height:1.2}
-.tqc-menu button:hover{border-color:#FFB547;background:#FFF8EC}
-.tqc-w{position:fixed;z-index:9300;background:#fff;border-radius:22px;box-shadow:0 16px 44px rgba(0,0,0,.28);min-width:230px;direction:rtl;font:600 16px/1.5 Cairo,system-ui,sans-serif;color:#1F2A37;overflow:hidden;touch-action:none}
+body.tqc-on{padding-bottom:96px!important}
+@media(min-width:900px){body.tqc-side{padding-right:326px!important}}
+.tqc-dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9400;display:flex;align-items:center;gap:2px;padding:8px 12px;background:#fff;border-radius:22px;box-shadow:0 10px 34px rgba(0,0,0,.22);max-width:calc(100vw - 20px);overflow-x:auto;direction:ltr}
+.tqc-dock button{flex:0 0 auto;min-width:76px;border:0;background:none;border-radius:14px;padding:6px 6px 4px;cursor:pointer;font:700 13px/1.25 Cairo,system-ui,sans-serif;color:#33475B;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tqc-dock button b{font-size:32px;line-height:1.1}
+.tqc-dock .side{display:flex;flex-direction:column;gap:4px}.tqc-dock .side button{min-width:44px;padding:4px}.tqc-dock .side button b{font-size:22px}
+.tqc-dock button:hover{background:#F4F7FB}
+.tqc-dock button.on{background:#FFF1DA;box-shadow:inset 0 -3px 0 #FFB547}
+.tqc-dock .sep{width:2px;align-self:stretch;background:#EEF2F7;margin:6px 4px;border-radius:2px}
+.tqc-dock.mini>button:not([data-mini]),.tqc-dock.mini .side,.tqc-dock.mini .sep{display:none}
+.tqc-tray{position:fixed;top:64px;bottom:92px;z-index:9300;width:300px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;pointer-events:none;padding:4px}
+.tqc-tray>.tqc-w{position:static;pointer-events:auto;flex:0 0 auto;width:auto}
+.tqc-w{position:fixed;z-index:9300;background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.22);min-width:230px;font:600 16px/1.5 Cairo,system-ui,sans-serif;color:#1F2A37;overflow:hidden;touch-action:none}
 .tqc-h{display:flex;align-items:center;gap:6px;padding:6px 10px;background:linear-gradient(90deg,#FFE7B8,#FFD3C4);cursor:grab;font-weight:800;user-select:none}
 .tqc-h span{flex:1}.tqc-h button{border:0;background:#fff8;border-radius:10px;width:30px;height:30px;cursor:pointer;font-size:15px}
 .tqc-b{padding:10px 12px;text-align:center}
@@ -91,25 +97,35 @@
   const tick = () => tone(1400, .05, 0, .12);
 
   /* a draggable card */
+  /* cards sit in a tidy column (the tray) on the side away from the pen bar; drag a card's title to take it out and place it anywhere,
+     «⊞» in the dock puts them all back in the column */
+  let TRAY = null;
+  function tray(){
+    if(!TRAY){ TRAY = document.createElement('div'); TRAY.className = 'tqc-tray'; document.body.appendChild(TRAY); }
+    TRAY.style.right = '10px';       // always on the right; the page moves aside so nothing is hidden behind the tools
+    return TRAY;
+  }
   function card(id, title, body, w){
     let el = document.getElementById('tqc-' + id);
     if(el){ el.style.zIndex = ++Z; return el; }
-    el = document.createElement('div'); el.className = 'tqc-w'; el.id = 'tqc-' + id; el.style.zIndex = ++Z;
-    const pos = ls.get('tqc-pos-' + id, null);
-    const n = Object.keys(OPEN).length;      // new cards are laid side by side from the right, so they don't cover each other
-    el.style.left = (pos ? pos[0] : Math.max(10, innerWidth - 90 - ((n % 3) + 1) * 300)) + 'px';
-    el.style.top = (pos ? pos[1] : 70 + Math.floor(n / 3) * 260 + (n % 2) * 20) + 'px';
+    el = document.createElement('div'); el.className = 'tqc-w'; el.id = 'tqc-' + id;
     el.innerHTML = '<div class="tqc-h"><span>' + title + '</span><button type="button" data-x title="✕">✕</button></div><div class="tqc-b"></div>';
     el.querySelector('.tqc-b').appendChild(body);
-    document.body.appendChild(el); OPEN[id] = el;
-    el.querySelector('[data-x]').onclick = () => { el.remove(); delete OPEN[id]; if(el._stop) el._stop(); };
+    tray().appendChild(el); OPEN[id] = el; dockMark();
+    el.querySelector('[data-x]').onclick = () => close(id);
     const h = el.querySelector('.tqc-h'); let dx, dy, drag = false;
-    h.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; drag = true; dx = e.clientX - el.offsetLeft; dy = e.clientY - el.offsetTop; h.setPointerCapture(e.pointerId); el.style.zIndex = ++Z; });
+    h.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; drag = true; const r = el.getBoundingClientRect();
+      if(el.parentNode === TRAY){ document.body.appendChild(el); el.style.width = r.width + 'px'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; dockMark(); }
+      dx = e.clientX - r.left; dy = e.clientY - r.top; h.setPointerCapture(e.pointerId); el.style.zIndex = ++Z; });
     h.addEventListener('pointermove', e => { if(!drag) return; el.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - dx)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - dy)) + 'px'; });
-    h.addEventListener('pointerup', () => { if(!drag) return; drag = false; ls.set('tqc-pos-' + id, [el.offsetLeft, el.offsetTop]); });
+    h.addEventListener('pointerup', () => { drag = false; });
     el.addEventListener('pointerdown', () => { el.style.zIndex = ++Z; });
     return el;
   }
+  function close(id){ const el = OPEN[id]; if(!el) return; if(el._stop) el._stop(); el.remove(); delete OPEN[id]; dockMark(); }
+  function tidy(){ Object.values(OPEN).forEach(el => { el.style.left = el.style.top = el.style.width = ''; tray().appendChild(el); }); dockMark(); }
+  let DOCK = null;
+  function dockMark(){ document.body.classList.toggle('tqc-side', !!(TRAY && TRAY.children.length)); if(!DOCK) return; DOCK.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', !!OPEN[b.dataset.t])); }
   const OPEN = {};
   const div = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
   const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -231,20 +247,27 @@
     mark(cur || '');
   }
   const TOOLS = [
-    {e: '⏱️', ar: 'مؤقت', en: 'Timer', f: timer}, {e: '🔁', ar: 'تكرار', en: 'Repeat', f: counter}, {e: '🚦', ar: 'إشارات', en: 'Signs', f: signs}, {e: '⭐', ar: 'ملصقات', en: 'Stickers', f: stickers},
-    {e: '⏲️', ar: 'إيقاف', en: 'Stopwatch', f: stopwatch}, {e: '🎲', ar: 'نرد', en: 'Dice', f: dice}, {e: '🎡', ar: 'عجلة', en: 'Wheel', f: wheel}, {e: '🎨', ar: 'خلفية', en: 'Background', f: backgrounds}
+    {id: 'timer', e: '⏱️', ar: 'مؤقت', en: 'Timer', f: timer}, {id: 'rep', e: '🔁', ar: 'تكرار', en: 'Repeat', f: counter}, {id: 'signs', e: '🚦', ar: 'إشارات', en: 'Signs', f: signs},
+    {id: 'stk', e: '⭐', ar: 'ملصقات', en: 'Stickers', f: stickers}, {id: 'sw', e: '⏲️', ar: 'ساعة إيقاف', en: 'Stopwatch', f: stopwatch}, {id: 'dice', e: '🎲', ar: 'نرد', en: 'Dice', f: dice},
+    {id: 'wheel', e: '🎡', ar: 'عجلة', en: 'Wheel', f: wheel}, {id: 'bg', e: '🎨', ar: 'خلفية', en: 'Background', f: backgrounds}
   ];
   function mount(o){
-    if(document.querySelector('.tqc-fab')) return window.TQClass;
+    if(document.querySelector('.tqc-dock')) return window.TQClass;
     O = Object.assign(O, o || {});
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    const fab = document.createElement('button'); fab.type = 'button'; fab.className = 'tqc-fab'; fab.textContent = '🧰'; fab.title = 'Classroom tools';
-    const menu = document.createElement('div'); menu.className = 'tqc-menu'; menu.hidden = true;
-    const draw = () => { menu.innerHTML = TOOLS.map((t, i) => '<button type="button" data-i="' + i + '"><b>' + t.e + '</b>' + L(t.ar, t.en) + '</button>').join('');
-      menu.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { menu.hidden = true; TOOLS[+x.dataset.i].f(); }); };
-    fab.onclick = () => { draw(); menu.hidden = !menu.hidden; };
-    document.addEventListener('pointerdown', e => { if(!menu.hidden && !menu.contains(e.target) && e.target !== fab) menu.hidden = true; });
-    document.body.append(fab, menu);
+    DOCK = document.createElement('div'); DOCK.className = 'tqc-dock' + (ls.get('tqc-mini', false) ? ' mini' : '');
+    /* like ClassroomScreen: pen on the left, the tools in the middle, tidy and shrink on the right */
+    const draw = () => { DOCK.innerHTML = '<div class="side"><button type="button" data-pen title="' + L('القلم والسبورة', 'Pen & board') + '"><b>✏️</b></button></div><i class="sep"></i>' + TOOLS.map(t => '<button type="button" data-t="' + t.id + '" title="' + L(t.ar, t.en) + '"><b>' + t.e + '</b>' + L(t.ar, t.en) + '</button>').join('') +
+        '<i class="sep"></i><div class="side"><button type="button" data-tidy title="' + L('رتّب الأدوات', 'Tidy') + '"><b>⊞</b></button></div>' +
+        '<button type="button" data-mini title="' + L('صغّر الشريط', 'Hide bar') + '"><b>' + (DOCK.classList.contains('mini') ? '🧰' : '↘️') + '</b>' + (DOCK.classList.contains('mini') ? L('الأدوات', 'Tools') : '') + '</button>';
+      DOCK.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const t = TOOLS.find(y => y.id === x.dataset.t); if(OPEN[t.id]) close(t.id); else t.f(); });
+      DOCK.querySelector('[data-tidy]').onclick = tidy;
+      DOCK.querySelector('[data-pen]').onclick = () => { try{ const on = window.TQG && TQG.g1 && TQG.g1(); DOCK.querySelector('[data-pen]').classList.toggle('on', !!on); }catch(_){} };
+      DOCK.querySelector('[data-mini]').onclick = () => { DOCK.classList.toggle('mini'); ls.set('tqc-mini', DOCK.classList.contains('mini')); document.body.classList.toggle('tqc-on', !DOCK.classList.contains('mini')); draw(); };
+      dockMark(); };
+    draw(); document.body.appendChild(DOCK); document.body.classList.toggle('tqc-on', !DOCK.classList.contains('mini'));
+    const relang = () => { draw(); const ids = TOOLS.filter(t => OPEN[t.id] && OPEN[t.id].parentNode === TRAY).map(t => t.id); ids.forEach(close); ids.forEach(id => TOOLS.find(t => t.id === id).f()); };
+    window.addEventListener('tq-lang', relang); try{ if(window.TQHW && TQHW.on) TQHW.on('lang', relang); }catch(_){}
     const def = {girl: 'flowers', teen: 'mint', boy: 'sky'}[O.theme] || 'sky';
     applyBg(ls.get('tqc-bg-' + who(), def));
     return window.TQClass;
