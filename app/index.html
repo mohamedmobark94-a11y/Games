@@ -559,11 +559,16 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">🧩 أنشطة الحلقة · Class activities</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">📝 آيات الواجب</button>' +
       '<button type="button" data-a="pick" style="' + b + ';background:#1E78E0;color:#fff">🕌 الآيات المختارة فوق</button>' +
-      '<button type="button" data-a="img" style="' + b + ';background:#fff;border:2px solid #F2C14E;color:#7a4b00">🖼️ صورة على السبورة</button></div>' +
-      '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div><input type="file" accept="image/*" data-f hidden>';
+      '<span data-book style="flex:1;min-width:140px;display:flex"></span></div>' +
+      '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div>';
     const host = anchor.id === 'qpOpenNote' ? anchor : anchor.closest('button');
     host.insertAdjacentElement('afterend', box);
     const msg = t => { box.querySelector('[data-msg]').textContent = t || ''; };
+    /* «📖 كمّل الكتاب من حيث وقفنا» sits here, in place of the old picture button (Mohamed 2026-12-21) */
+    const moveBook = () => { const bk = document.getElementById('tqBookBtn'), slot = box.querySelector('[data-book]'); if(!bk || !slot) return false;
+      if(bk.parentNode !== slot){ slot.appendChild(bk); bk.style.margin = '0'; bk.style.borderRadius = '10px'; bk.style.background = '#127F7C'; bk.style.color = '#fff'; bk.style.border = '0'; bk.style.fontSize = '14px'; bk.style.lineHeight = '1.35'; }
+      return true; };
+    if(!moveBook()){ let n = 0; const iv = setInterval(() => { if(moveBook() || ++n > 30) clearInterval(iv); }, 500); }
     let L = null;
     async function student(){
       const v = fold((document.getElementById('student') || {}).value); if(!v) return {name: ''};
@@ -613,23 +618,6 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     }
     box.querySelector('[data-a=hw]').onclick = () => { const r = fromHw(); if(!r) return msg('مفيش آيات في الواجب أو محتوى الدرس — اكتبها أو استخدم «الآيات المختارة فوق».'); msg(''); go(r); };
     box.querySelector('[data-a=pick]').onclick = () => { const r = fromPick(); if(!r) return msg('اختار السورة فوق الأول.'); msg(''); go(r); };
-    const fi = box.querySelector('[data-f]');
-    box.querySelector('[data-a=img]').onclick = async () => {
-      /* a picture copied to the clipboard first; otherwise pick a file */
-      try{ const items = await navigator.clipboard.read(); for(const it of items){ const tp = it.types.find(x => /^image\//.test(x)); if(tp){ return show(await it.getType(tp)); } } }catch(_){}
-      fi.click();
-    };
-    fi.onchange = () => { if(fi.files[0]) show(fi.files[0]); fi.value = ''; };
-    async function show(blob){
-      const w = await student();
-      const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-      const q = new URLSearchParams({img: '1', theme: w.theme || 'boy'}); if(w.name) q.set('name', w.name);
-      open(SITE + 'hw/halaqa.html?' + q.toString(), 'الصورة على السبورة' + (w.name ? ' · ' + w.name : ''), fr => {
-        const send = () => { try{ fr.contentWindow.postMessage({tqHalaqa: {img: url, name: w.name}}, '*'); }catch(_){} };
-        const on = e => { if(e.data && e.data.tqHalaqaReady && e.source === fr.contentWindow){ send(); removeEventListener('message', on); } };
-        addEventListener('message', on);
-      });
-    }
   }
   function genBook(){
     if(window.__tqBook) return; window.__tqBook = true;
@@ -637,7 +625,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const SITE = (window.TQ && TQ.site) || 'https://mohamedmobark94-a11y.github.io/Games/';
     const fold = v => String(v || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
     let L = null, cur = null, t = 0;
-    const btn = document.createElement('button'); btn.type = 'button';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'tqBookBtn';
     btn.style.cssText = 'display:block;margin:8px 0 2px;width:100%;padding:10px;border:1.5px solid #127F7C;border-radius:10px;background:#e8f6f5;color:#0b5856;font:inherit;font-weight:800;cursor:pointer';
     btn.textContent = '📖 الكتاب التفاعلي (المنهاج)';
     stu.insertAdjacentElement('afterend', btn);

@@ -73,6 +73,14 @@ body.tqc-on{padding-bottom:96px!important}
 @media(prefers-reduced-motion:reduce){.tqc-fx i{animation:none!important;opacity:.5}}
 body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0 4px #fff,0 0 10px #fff,0 0 18px #fff}
 .tqc-bgs button.pic{background-size:cover!important;background-position:center!important}
+.tqc-ruler{position:fixed;inset:0;z-index:9200;pointer-events:none}
+.tqc-ruler .dim{position:absolute;left:0;right:0;background:rgba(30,45,60,.42);pointer-events:none}
+.tqc-ruler .band{position:absolute;left:0;right:0;border-top:4px solid #FFB547;border-bottom:4px solid #FFB547;box-shadow:0 0 0 2px #fff inset;pointer-events:auto;cursor:ns-resize;touch-action:none}
+.tqc-ruler .band .ctl{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:8px;display:flex;gap:4px}
+.tqc-ruler .band .ctl button{width:34px;height:34px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;font-size:15px}
+.tqc-shade{position:fixed;left:0;right:0;bottom:0;z-index:9200;background:repeating-linear-gradient(45deg,#FFF6E0 0 22px,#FFEFC9 22px 44px);box-shadow:0 -8px 24px rgba(0,0,0,.2);touch-action:none}
+.tqc-shade .grip{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:120px;height:44px;border-radius:22px;background:#FFB547;color:#fff;font:900 18px Cairo,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:ns-resize;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.tqc-shade .x{position:absolute;top:8px;inset-inline-end:10px;width:34px;height:34px;border:0;border-radius:10px;background:#fff;cursor:pointer}
 .tqc-sw{font:900 52px/1.1 'Baloo Bhaijaan 2',Cairo,system-ui,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
 .tqc-done{animation:tqcPulse .5s ease-in-out 6 alternate}
 @keyframes tqcPulse{to{transform:scale(1.08);box-shadow:0 0 0 10px rgba(255,181,71,.5),0 16px 44px rgba(0,0,0,.28)}}
@@ -148,7 +156,7 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
   function close(id){ const el = OPEN[id]; if(!el) return; if(el._stop) el._stop(); el.remove(); delete OPEN[id]; dockMark(); }
   function tidy(){ Object.values(OPEN).forEach(el => { el.style.left = el.style.top = el.style.width = ''; tray().appendChild(el); }); dockMark(); }
   let DOCK = null;
-  function dockMark(){ document.body.classList.toggle('tqc-side', !!(TRAY && TRAY.children.length)); if(!DOCK) return; DOCK.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', !!OPEN[b.dataset.t])); }
+  function dockMark(){ document.body.classList.toggle('tqc-side', !!(TRAY && TRAY.children.length)); if(!DOCK) return; DOCK.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', !!OPEN[b.dataset.t] || (b.dataset.t === 'ruler' && !!RUL) || (b.dataset.t === 'shade' && !!SH))); }
   const OPEN = {};
   const div = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
   const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -292,6 +300,40 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
     b.querySelector('[data-mo]').onchange = e => { ls.set('tqc-motion', e.target.checked); applyBg(ls.get(key, DEF())); };
     mark(cur || DEF());
   }
+  /* 🔦 reading ruler: one bright band (a line of the page), the rest dimmed; drag it, or ↑ ↓; ± changes its height */
+  let RUL = null;
+  function ruler(){
+    if(RUL){ RUL.remove(); RUL = null; dockMark(); return; }
+    let y = ls.get('tqc-ruly', Math.round(innerHeight * .4)), h = ls.get('tqc-rulh', 90);
+    RUL = document.createElement('div'); RUL.className = 'tqc-ruler';
+    RUL.innerHTML = '<div class="dim" data-a></div><div class="band"><div class="ctl"><button type="button" data-h="-1">−</button><button type="button" data-h="1">+</button><button type="button" data-x>✕</button></div></div><div class="dim" data-b></div>';
+    document.body.appendChild(RUL);
+    const A = RUL.querySelector('[data-a]'), Bd = RUL.querySelector('.band'), Bt = RUL.querySelector('[data-b]');
+    const put = () => { y = Math.max(0, Math.min(innerHeight - h, y)); A.style.top = 0; A.style.height = y + 'px'; Bd.style.top = y + 'px'; Bd.style.height = h + 'px'; Bt.style.top = (y + h) + 'px'; Bt.style.bottom = 0; ls.set('tqc-ruly', y); ls.set('tqc-rulh', h); };
+    let dy = null;
+    Bd.addEventListener('pointerdown', e => { if(e.target.closest('button')) return; dy = e.clientY - y; Bd.setPointerCapture(e.pointerId); });
+    Bd.addEventListener('pointermove', e => { if(dy === null) return; y = e.clientY - dy; put(); });
+    Bd.addEventListener('pointerup', () => { dy = null; });
+    RUL.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { h = Math.max(40, Math.min(400, h + 20 * b.dataset.h)); put(); });
+    RUL.querySelector('[data-x]').onclick = ruler;
+    RUL._key = e => { if(/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName)) return; if(e.key === 'ArrowDown' && e.shiftKey){ y += h; put(); e.preventDefault(); } if(e.key === 'ArrowUp' && e.shiftKey){ y -= h; put(); e.preventDefault(); } };
+    addEventListener('keydown', RUL._key); const rm = RUL.remove.bind(RUL); RUL.remove = () => { removeEventListener('keydown', RUL._key); rm(); };
+    put(); dockMark();
+  }
+  /* 🙈 curtain: covers the screen from the bottom; drag the handle to uncover line by line (read, then check) */
+  let SH = null;
+  function shade(){
+    if(SH){ SH.remove(); SH = null; dockMark(); return; }
+    let top = Math.round(innerHeight * .35);
+    SH = document.createElement('div'); SH.className = 'tqc-shade'; SH.innerHTML = '<div class="grip">⇕ ' + L('اسحب', 'Drag') + '</div><button type="button" class="x">✕</button>';
+    document.body.appendChild(SH);
+    const put = () => { top = Math.max(30, Math.min(innerHeight - 20, top)); SH.style.top = top + 'px'; };
+    const G = SH.querySelector('.grip'); let dy = null;
+    G.addEventListener('pointerdown', e => { dy = e.clientY - top; G.setPointerCapture(e.pointerId); });
+    G.addEventListener('pointermove', e => { if(dy === null) return; top = e.clientY - dy; put(); });
+    G.addEventListener('pointerup', () => { dy = null; });
+    SH.querySelector('.x').onclick = shade; put(); dockMark();
+  }
   const TOOLS = [
     {id: 'timer', e: '⏱️', ar: 'مؤقت', en: 'Timer', f: timer}, {id: 'rep', e: '🔁', ar: 'تكرار', en: 'Repeat', f: counter}, {id: 'signs', e: '🚦', ar: 'إشارات', en: 'Signs', f: signs},
     {id: 'stk', e: '⭐', ar: 'ملصقات', en: 'Stickers', f: stickers}, {id: 'sw', e: '⏲️', ar: 'ساعة إيقاف', en: 'Stopwatch', f: stopwatch}, {id: 'dice', e: '🎲', ar: 'نرد', en: 'Dice', f: dice},
@@ -301,18 +343,19 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
     if(document.querySelector('.tqc-dock')) return window.TQClass;
     O = Object.assign(O, o || {});
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    if(O.reading) TOOLS.unshift({id: 'ruler', e: '🔦', ar: 'مسطرة القراءة', en: 'Reading ruler', f: ruler, toggle: 1}, {id: 'shade', e: '🙈', ar: 'الستارة', en: 'Curtain', f: shade, toggle: 1});
     DOCK = document.createElement('div'); DOCK.className = 'tqc-dock' + (ls.get('tqc-mini', false) ? ' mini' : '');
     /* like ClassroomScreen: pen on the left, the tools in the middle, tidy and shrink on the right */
     const draw = () => { DOCK.innerHTML = '<div class="side"><button type="button" data-pen title="' + L('القلم والسبورة', 'Pen & board') + '"><b>✏️</b></button></div><i class="sep"></i>' + TOOLS.map(t => '<button type="button" data-t="' + t.id + '" title="' + L(t.ar, t.en) + '"><b>' + t.e + '</b>' + L(t.ar, t.en) + '</button>').join('') +
         '<i class="sep"></i><div class="side"><button type="button" data-tidy title="' + L('رتّب الأدوات', 'Tidy') + '"><b>⊞</b></button></div>' +
         '<button type="button" data-mini title="' + L('صغّر الشريط', 'Hide bar') + '"><b>' + (DOCK.classList.contains('mini') ? '🧰' : '↘️') + '</b>' + (DOCK.classList.contains('mini') ? L('الأدوات', 'Tools') : '') + '</button>';
-      DOCK.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const t = TOOLS.find(y => y.id === x.dataset.t); if(OPEN[t.id]) close(t.id); else t.f(); });
+      DOCK.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const t = TOOLS.find(y => y.id === x.dataset.t); if(t.toggle) return t.f(); if(OPEN[t.id]) close(t.id); else t.f(); });
       DOCK.querySelector('[data-tidy]').onclick = tidy;
       DOCK.querySelector('[data-pen]').onclick = () => { try{ const on = window.TQG && TQG.g1 && TQG.g1(); DOCK.querySelector('[data-pen]').classList.toggle('on', !!on); }catch(_){} };
       DOCK.querySelector('[data-mini]').onclick = () => { DOCK.classList.toggle('mini'); ls.set('tqc-mini', DOCK.classList.contains('mini')); document.body.classList.toggle('tqc-on', !DOCK.classList.contains('mini')); draw(); };
       dockMark(); };
     draw(); document.body.appendChild(DOCK); document.body.classList.toggle('tqc-on', !DOCK.classList.contains('mini'));
-    const relang = () => { draw(); const ids = TOOLS.filter(t => OPEN[t.id] && OPEN[t.id].parentNode === TRAY).map(t => t.id); ids.forEach(close); ids.forEach(id => TOOLS.find(t => t.id === id).f()); };
+    const relang = () => { draw(); const ids = TOOLS.filter(t => !t.toggle && OPEN[t.id] && OPEN[t.id].parentNode === TRAY).map(t => t.id); ids.forEach(close); ids.forEach(id => TOOLS.find(t => t.id === id).f()); };
     window.addEventListener('tq-lang', relang); try{ if(window.TQHW && TQHW.on) TQHW.on('lang', relang); }catch(_){}
     applyBg(ls.get('tqc-bg-' + who(), DEF()));
     return window.TQClass;

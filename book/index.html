@@ -30,11 +30,18 @@ button{font:inherit;cursor:pointer}
 .seg button{border:0;background:none;border-radius:999px;min-height:34px;padding:0 12px;font-weight:800;color:var(--mut)}
 .seg button.on{background:var(--p);color:#fff}
 .wrap{max-width:1180px;margin:0 auto;padding:12px}
+.wrap:has(.grid.full){max-width:none}
 .banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(31,42,55,.05)}
 .banner b{color:var(--p)}
 .stat{display:flex;gap:8px;flex-wrap:wrap}
 .stat span{background:var(--p2);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.9rem}
 .grid{display:grid;grid-template-columns:1fr 290px;gap:12px}
+/* full page: the book takes the whole width; the games / student / hidden picture open as a drawer (🎮) */
+.grid.full{grid-template-columns:1fr}
+.grid.full .side{position:fixed;top:70px;bottom:96px;inset-inline-start:10px;width:300px;z-index:9250;overflow-y:auto;background:var(--bg,#FFF8EC);border-radius:20px;padding:10px;box-shadow:0 14px 40px rgba(0,0,0,.25);transform:translateX(calc(-1 * var(--dir,1) * 120%));transition:transform .3s;visibility:hidden}
+html[dir=rtl] .grid.full .side{--dir:-1}
+.grid.full.drawer .side{transform:none;visibility:visible}
+.grid.full .paper{max-width:none}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 .paper{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(31,42,55,.07);padding:12px;position:relative;overflow:hidden}
 .ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -42,6 +49,11 @@ button{font:inherit;cursor:pointer}
 .ph .n{margin-inline-start:auto;display:flex;gap:6px;align-items:center;font-weight:800}
 .ph .n input{width:128px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 1rem var(--f);text-align:center}
 .wc .ln{position:absolute;bottom:4px;inset-inline:0;font:700 .8rem var(--f);color:#137f80;line-height:1.2}
+.focus .lnp.hid,.focus .sy.hid{filter:blur(16px);opacity:.55;transition:.4s}
+.focus .qz{position:absolute;top:14px;inset-inline-start:14px;border:2px solid #F2C14E;background:#FFF8E6;border-radius:999px;padding:6px 16px;font:800 1rem var(--f);cursor:pointer}
+.focus .qz.on{background:#F2C14E;color:#5a3b00}
+.praise{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:60;background:linear-gradient(135deg,#FFF6D5,#FFE08A);color:#5a3b00;border:5px solid #fff;border-radius:999px;padding:14px 42px;font:900 clamp(34px,6vw,70px)/1.2 var(--f);box-shadow:0 20px 60px rgba(0,0,0,.3);animation:prIn .5s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
+@keyframes prIn{from{transform:translate(-50%,-50%) scale(.4);opacity:0}}
 .lnp{display:flex;gap:12px;align-items:center;background:#137f80;color:#fff;border-radius:999px;padding:6px 26px;font:800 1.7rem var(--f)}.lnp b{font:700 1.9rem var(--ar)}
 .focus .nv{position:fixed;top:50%;transform:translateY(-50%);width:76px;height:76px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:2.2rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}.focus .nv:disabled{opacity:.25}.focus .nv.pv{inset-inline-start:max(90px,12vw)}.focus .nv.nx{inset-inline-end:max(90px,12vw)}.focus .fc{font:800 1rem var(--f);color:var(--mut)}
 .ph .n button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:1.1rem}
@@ -147,6 +159,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   <div class="seg" id="sAge"><button data-a="kid">🧒 صغير</button><button data-a="adult">🧑 كبير</button></div>
   <div class="seg" id="sMode"><button data-m="read">📖 يقرأ</button><button data-m="learn">🌱 يتعلّم</button></div>
   <span class="sp"></span>
+  <button class="pill" id="bSide" title="الألعاب والطالب والصورة المخفية">🎮 الألعاب</button>
+  <button class="pill" id="bFull" title="الكتاب بعرض الشاشة كلها">⛶</button>
   <button class="pill" id="bToc">📑 الفهرس</button>
   <button class="pill" id="bLang" title="Language · اللغة">ع</button>
   <button class="pill" id="bMark" title="وضع التصحيح: اضغط على البطاقة لتعليمها">✅ علّم</button>
@@ -173,6 +187,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../app/config.js"></script>
 <script src="../assets/gkeys.js"></script>
 <script src="../assets/tq-board.js"></script>
+<script src="../assets/tq-class.js?v=1221d"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
@@ -242,7 +257,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#sMode').innerHTML = '<button data-m="read">📖 ' + Tt('يقرأ', 'Reads') + '</button><button data-m="learn">🌱 ' + Tt('يتعلّم', 'Learning') + '</button>';
     $('#bLang').textContent = lang === 'ar' ? 'ع' : lang === 'both' ? 'ع+EN' : 'EN';
     $('#bMark').innerHTML = '✅ ' + Tt('علّم', 'Mark'); $('#bMark').title = Tt('وضع التصحيح: ضغطة ✅ وضغطتان 🔁', 'Marking: one tap ✅, two taps 🔁');
-    $('#bSave').innerHTML = '📌 ' + Tt('وقفنا هنا', 'We stopped here'); $('#bToc').innerHTML = '📑 ' + Tt('الفهرس', 'Contents');
+    $('#bSave').innerHTML = '📌 ' + Tt('وقفنا هنا', 'We stopped here'); $('#bToc').innerHTML = '📑 ' + Tt('الفهرس', 'Contents'); $('#bSide').innerHTML = '🎮 ' + Tt('الألعاب', 'Games'); $('#bFull').title = Tt('عرض الصفحة كاملة', 'Full page');
     $('#hGames').innerHTML = '🎮 ' + T('ألعاب الصفحة', 'Page games') + ' <small style="color:var(--mut);font-weight:700">(' + Tt('تلقائية', 'automatic') + ')</small>';
     $('#hStu').innerHTML = '👤 ' + T('الطالب', 'Student'); $('#hPic').innerHTML = '🖼️ ' + T('الصورة المخفية', 'Hidden picture'); $('#nPic').innerHTML = T('كل بطاقة ✅ تكشف قطعة من الصورة.', 'Each ✅ card uncovers a piece of the picture.');
     $('#games').innerHTML = GAMES.map(g => '<button data-g="' + g[0] + '"><b>' + g[1] + '</b>' + T(g[2], g[3]) + '</button>').join('');
@@ -317,12 +332,22 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
       '<button class="nv pv" data-n="-1"></button><button class="nv nx" data-n="1"></button><div class="fc">' + (i + 1) + ' / ' + items().length + '</div>' +
-      '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt('قرأها صحيحة', 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button><button class="big alt" data-v="x">✕ ' + Tt('إغلاق', 'Close') + '</button></div>';
+      '<button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>🎯 ' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button>' +
+      '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button><button class="big alt" data-v="x">✕ ' + Tt('إغلاق', 'Close') + '</button></div>';
     document.body.appendChild(d);
     if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.remove('on')); s.classList.add('on');
-        const h = harakaOf(sy[k]), n = HN[h]; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
-      setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.add('on')); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
-    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
+        const h = harakaOf(sy[k]), n = HN[h]; if(S.quiz) return; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
+      setTimeout(() => { if(!d.isConnected || S.quiz) return; sp.forEach(z => z.classList.add('on')); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
+    /* 🎯 quiz: the name (and the letter-by-letter help) stay hidden; the student says it; ✅ shows it with praise */
+    if(S.quiz){ d.querySelectorAll('.lnp,.sy').forEach(z => z.classList.add('hid')); const fh = d.querySelector('#fh'); if(fh){ fh.textContent = Tt('❓ ما هذا؟ قله بصوت عالٍ', '❓ What is it? Say it aloud'); fh.dataset.lock = 1; } }
+    d.querySelector('[data-qz]').onclick = () => { S.quiz = !S.quiz; save(); d.remove(); focus(i); };
+    const PR = [['👏', 'أحسنت!', 'Well done!'], ['🌟', 'ممتاز!', 'Excellent!'], ['💯', 'ما شاء الله!', 'Masha’Allah!'], ['💪', 'بطل!', 'Champion!']];
+    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      if(S.quiz && b.dataset.v === 'ok' && !d.dataset.shown){ d.dataset.shown = 1; d.querySelectorAll('.hid').forEach(z => z.classList.remove('hid'));
+        const p = PR[Math.random() * PR.length | 0], pr = document.createElement('div'); pr.className = 'praise'; pr.textContent = p[0] + ' ' + Tt(p[1], p[2]); document.body.appendChild(pr);
+        try{ window.TQFX && TQFX.ok ? TQFX.ok(d.querySelector('.w')) : 0; }catch(_){}
+        setTimeout(() => pr.remove(), 1500); setTimeout(() => { d.remove(); mark(i, 'ok'); }, 1700); return; }
+      d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
     const n = items().length, rtl = getComputedStyle(d).direction === 'rtl';
     d.querySelectorAll('.nv').forEach(b => { const j = i + +b.dataset.n; b.innerHTML = '<span dir="ltr">' + ((+b.dataset.n > 0) === rtl ? '❮' : '❯') + '</span>'; b.disabled = j < 0 || j >= n; b.onclick = () => { if(j < 0 || j >= n) return; d.remove(); cur = j; render(); focus(j); }; });
   }
@@ -442,6 +467,15 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     toast('📌 ' + Tt('تم الحفظ: وقفنا عند ص ', 'Saved: we stopped at p. ') + P); };
   addEventListener('keydown', e => { if(e.target.tagName === 'INPUT') return; const fo = document.querySelector('.focus'); if(fo && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ const rtl = getComputedStyle(fo).direction === 'rtl', fw = (e.key === 'ArrowLeft') === rtl, b = fo.querySelector('.nv.' + (fw ? 'nx' : 'pv')); if(b && !b.disabled) b.click(); return; } if(e.key === 'ArrowLeft') $('#next').click(); if(e.key === 'ArrowRight') $('#prev').click(); if(e.key === 'Escape') document.querySelectorAll('.focus,.game,.toc').forEach(x => x.remove()); });
   window.__brd = TQBoard.mount({lang: () => lang});
+  /* ⛶ full page (default) + 🎮 drawer for the side boxes */
+  const grid = document.querySelector('.grid');
+  const full = () => { grid.classList.toggle('full', S.full !== false); if(S.full === false) grid.classList.remove('drawer'); };
+  $('#bFull').onclick = () => { S.full = S.full === false; save(); full(); };
+  $('#bSide').onclick = () => { if(S.full === false){ S.full = true; save(); full(); } grid.classList.toggle('drawer'); };
+  document.addEventListener('pointerdown', e => { if(grid.classList.contains('drawer') && !e.target.closest('.side') && !e.target.closest('#bSide') && !e.target.closest('.focus,.game,.toc')) grid.classList.remove('drawer'); });
+  full();
+  /* 🧰 classroom tools (+ reading ruler and curtain for the book) */
+  try{ TQClass.mount({lang: () => lang === 'en' ? 'en' : 'ar', name: () => S.name || '', theme: age === 'adult' ? 'teen' : 'boy', reading: true}); }catch(_){}
   render(); cloudLoad().catch(e => console.warn(e));
 })();
 </script>
