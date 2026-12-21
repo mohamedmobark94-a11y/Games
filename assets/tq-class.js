@@ -5,6 +5,7 @@
    Each tool is a small card the teacher can drag anywhere; ✕ closes it. Nothing is sent anywhere. */
 (function(){
   if(window.TQClass) return;
+  const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');   // …/assets/
   const css = `
 body.tqc-on{padding-bottom:96px!important}
 @media(min-width:900px){body.tqc-side{padding-right:326px!important}}
@@ -54,9 +55,24 @@ body.tqc-on{padding-bottom:96px!important}
 .tqc-fly .tqc-badge{width:190px;height:190px;font-size:110px;border-width:10px}
 .tqc-fly div.t{text-align:center;font:900 34px Cairo,system-ui,sans-serif;color:#5a3b00;background:#FFF6D5;border-radius:999px;padding:4px 18px;margin-top:10px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 @keyframes tqcFly{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1) rotate(6deg);opacity:1}75%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(-50%,-50%) scale(.3);opacity:0}}
-.tqc-bgs{display:grid;grid-template-columns:repeat(4,64px);gap:8px}
-.tqc-bgs button{width:64px;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px #E3E9F1;cursor:pointer}
+.tqc-bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tqc-bgs button{width:100%;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 2px #E3E9F1;cursor:pointer}
 .tqc-bgs button.on{box-shadow:0 0 0 3px #1E78E0}
+.tqc-fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.tqc-fx i{position:absolute;display:block;will-change:transform}
+.tqc-fx.clouds i{top:var(--y);left:-260px;width:var(--w);height:calc(var(--w) * .38);background:radial-gradient(ellipse at 30% 60%,#fff 0 40%,transparent 42%),radial-gradient(ellipse at 62% 45%,#fff 0 45%,transparent 47%),radial-gradient(ellipse at 50% 70%,#fff 0 48%,transparent 50%);opacity:.85;animation:tqcDrift var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes tqcDrift{to{transform:translateX(calc(100vw + 520px))}}
+.tqc-fx.petals i,.tqc-fx.leaves i{top:-30px;left:var(--x);width:16px;height:12px;border-radius:70% 0 70% 0;background:var(--c);opacity:.85;animation:tqcFall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes tqcFall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(40px,25vh) rotate(120deg)}50%{transform:translate(-30px,50vh) rotate(220deg)}75%{transform:translate(35px,75vh) rotate(300deg)}100%{transform:translate(0,105vh) rotate(400deg)}}
+.tqc-fx.bubbles i{bottom:-30px;left:var(--x);width:var(--w);height:var(--w);border-radius:50%;border:2px solid #ffffffcc;background:radial-gradient(circle at 30% 30%,#ffffffcc 0 15%,#ffffff22 16%);animation:tqcRise var(--d) ease-in infinite;animation-delay:var(--dl)}
+@keyframes tqcRise{0%{transform:translate(0,0)}50%{transform:translate(14px,-55vh)}100%{transform:translate(-10px,-110vh)}}
+.tqc-fx.twinkle i{top:var(--y);left:var(--x);width:var(--w);height:var(--w);background:radial-gradient(circle,#FFF6C8 0 30%,transparent 60%);animation:tqcTw var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes tqcTw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.3)}}
+.tqc-fx.glow i{top:var(--y);left:var(--x);width:6px;height:6px;border-radius:50%;background:#FFE7A3;box-shadow:0 0 10px #FFD36B;animation:tqcGlow var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes tqcGlow{0%{opacity:0;transform:translateY(0)}50%{opacity:1}100%{opacity:0;transform:translateY(-120px)}}
+@media(prefers-reduced-motion:reduce){.tqc-fx i{animation:none!important;opacity:.5}}
+body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0 4px #fff,0 0 10px #fff,0 0 18px #fff}
+.tqc-bgs button.pic{background-size:cover!important;background-position:center!important}
 .tqc-sw{font:900 52px/1.1 'Baloo Bhaijaan 2',Cairo,system-ui,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
 .tqc-done{animation:tqcPulse .5s ease-in-out 6 alternate}
 @keyframes tqcPulse{to{transform:scale(1.08);box-shadow:0 0 0 10px rgba(255,181,71,.5),0 16px 44px rgba(0,0,0,.28)}}
@@ -64,6 +80,13 @@ body.tqc-on{padding-bottom:96px!important}
   /* light, cheerful backgrounds only (Mohamed: never dark) — drawn with CSS, no pictures to load */
   const BGS = {
     none: {ar: 'بدون', en: 'None', v: ''},
+    /* 3D pictures (Canva), each with its own gentle motion */
+    p_hills: {ar: 'تلال وطائرات ورقية', en: 'Hills & kites', img: 'hills', fx: 'clouds'},
+    p_garden: {ar: 'حديقة الزهور', en: 'Flower garden', img: 'garden', fx: 'petals'},
+    p_court: {ar: 'فناء أندلسي', en: 'Andalusian courtyard', img: 'courtyard', fx: 'leaves'},
+    p_space: {ar: 'الفضاء', en: 'Space', img: 'space', fx: 'twinkle'},
+    p_sea: {ar: 'تحت البحر', en: 'Under the sea', img: 'sea', fx: 'bubbles'},
+    p_oasis: {ar: 'الواحة', en: 'Oasis', img: 'oasis', fx: 'glow'},
     sky: {ar: 'سماء', en: 'Sky', v: 'radial-gradient(ellipse 160px 60px at 12% 18%,#fff 60%,transparent 62%),radial-gradient(ellipse 220px 70px at 78% 12%,#fff 60%,transparent 62%),radial-gradient(ellipse 140px 50px at 55% 30%,#ffffffcc 60%,transparent 62%),linear-gradient(#BFE3FF,#EAF6FF 70%)'},
     garden: {ar: 'حديقة', en: 'Garden', v: 'radial-gradient(circle at 88% 10%,#FFE27A 0 50px,#FFF3B0 52px 80px,transparent 82px),linear-gradient(transparent 78%,#BFEAA3 78%),linear-gradient(#D9F2FF,#F4FBEF)'},
     sea: {ar: 'بحر', en: 'Sea', v: 'radial-gradient(circle at 50% 120%,transparent 0 30px,#ffffff55 31px 34px,transparent 35px) 0 0/80px 40px,linear-gradient(#DDF6FF,#B5ECF0)'},
@@ -237,14 +260,37 @@ body.tqc-on{padding-bottom:96px!important}
     paint();
   }
   /* 🎨 background (per student; default by look: girl → flowers, teen → mint, boy → sky) */
-  function applyBg(k){ const v = (BGS[k] || BGS.none).v; document.body.style.background = v; document.body.style.backgroundAttachment = v ? 'fixed' : ''; }
+  /* default look: girl → flower garden, older student → courtyard, boy → hills */
+  const DEF = () => ({girl: 'p_garden', teen: 'p_court', boy: 'p_hills'}[O.theme] || 'p_hills');
+  let FX = null;
+  const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+  function particles(kind){
+    if(FX){ FX.remove(); FX = null; } if(!kind || ls.get('tqc-motion', true) === false) return;
+    FX = document.createElement('div'); FX.className = 'tqc-fx ' + kind; let h = '';
+    const n = {clouds: 5, petals: 18, leaves: 12, bubbles: 16, twinkle: 26, glow: 18}[kind] || 0;
+    for(let k = 0; k < n; k++){
+      const C2 = kind === 'petals' ? ['#FFB3D1', '#FFD1E6', '#E7C6FF', '#FFC9A8'][k % 4] : kind === 'leaves' ? ['#9CCB7A', '#C8E09A', '#F2D16B'][k % 3] : '';
+      h += '<i style="--x:' + rnd(0, 100) + 'vw;--y:' + rnd(kind === 'clouds' ? 2 : 3, kind === 'clouds' ? 45 : 90) + 'vh;--w:' + (kind === 'clouds' ? rnd(160, 300) : kind === 'bubbles' ? rnd(10, 34) : rnd(8, 22)) + 'px;' +
+        '--d:' + (kind === 'clouds' ? rnd(60, 110) : kind === 'twinkle' ? rnd(1.5, 4) : rnd(9, 20)) + 's;--dl:-' + rnd(0, kind === 'clouds' ? 100 : 20) + 's;--c:' + C2 + '"></i>';
+    }
+    FX.innerHTML = h; document.body.prepend(FX);
+  }
+  function applyBg(k){
+    const b = BGS[k] || BGS.none, B = document.body.style;
+    document.body.classList.toggle('tqc-pic', !!b.img);
+    if(b.img){ B.background = 'linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.28)),url(' + BASE + 'img/bg/' + b.img + '.jpg) center/cover no-repeat fixed'; particles(b.fx); }
+    else { B.background = b.v; B.backgroundAttachment = b.v ? 'fixed' : ''; particles(''); }
+  }
   function backgrounds(){
     const key = 'tqc-bg-' + who(), cur = ls.get(key, null);
-    const b = div('<div class="tqc-bgs">' + Object.keys(BGS).map(k => '<button type="button" data-k="' + k + '" title="' + L(BGS[k].ar, BGS[k].en) + '" style="background:' + (BGS[k].v || '#F4F7FB') + ';background-size:cover"></button>').join('') + '</div>');
+    const b = div('<div class="tqc-bgs">' + Object.keys(BGS).map(k => '<button type="button" data-k="' + k + '" title="' + L(BGS[k].ar, BGS[k].en) + '"' +
+        (BGS[k].img ? ' class="pic" style="background:url(' + BASE + 'img/bg/' + BGS[k].img + '.jpg)"' : ' style="background:' + (BGS[k].v || '#F4F7FB') + ';background-size:cover"') + '></button>').join('') + '</div>' +
+      '<label style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-mo' + (ls.get('tqc-motion', true) !== false ? ' checked' : '') + '> ✨ ' + L('حركة خفيفة في الخلفية', 'Gentle motion') + '</label>');
     card('bg', '🎨 ' + L('الخلفية', 'Background'), b, 300);
     const mark = k => b.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === k));
     b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { ls.set(key, x.dataset.k); applyBg(x.dataset.k); mark(x.dataset.k); });
-    mark(cur || '');
+    b.querySelector('[data-mo]').onchange = e => { ls.set('tqc-motion', e.target.checked); applyBg(ls.get(key, DEF())); };
+    mark(cur || DEF());
   }
   const TOOLS = [
     {id: 'timer', e: '⏱️', ar: 'مؤقت', en: 'Timer', f: timer}, {id: 'rep', e: '🔁', ar: 'تكرار', en: 'Repeat', f: counter}, {id: 'signs', e: '🚦', ar: 'إشارات', en: 'Signs', f: signs},
@@ -268,8 +314,7 @@ body.tqc-on{padding-bottom:96px!important}
     draw(); document.body.appendChild(DOCK); document.body.classList.toggle('tqc-on', !DOCK.classList.contains('mini'));
     const relang = () => { draw(); const ids = TOOLS.filter(t => OPEN[t.id] && OPEN[t.id].parentNode === TRAY).map(t => t.id); ids.forEach(close); ids.forEach(id => TOOLS.find(t => t.id === id).f()); };
     window.addEventListener('tq-lang', relang); try{ if(window.TQHW && TQHW.on) TQHW.on('lang', relang); }catch(_){}
-    const def = {girl: 'flowers', teen: 'mint', boy: 'sky'}[O.theme] || 'sky';
-    applyBg(ls.get('tqc-bg-' + who(), def));
+    applyBg(ls.get('tqc-bg-' + who(), DEF()));
     return window.TQClass;
   }
   window.TQClass = {mount, tools: {timer, stopwatch, counter, dice, wheel, signs, stickers, backgrounds}, sticker: i => { const s = STK[i || 0]; fly(s, L(s.ar, s.en)); }};
