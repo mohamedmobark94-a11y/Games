@@ -82,6 +82,42 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(31,42,55,.05)}
 .box h3{margin:0 0 8px;font-size:1rem;color:var(--p)}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.games h4{grid-column:1/-1;margin:6px 0 0;font-size:.9rem;color:var(--mut)}
+.games button.lock{opacity:.55;filter:grayscale(.6)}
+/* 🎈🐟🎹🍳🚂 lesson games + 🧠🧩 reward games */
+.pond,.sky2{position:relative;width:min(1000px,100%);height:min(56vh,460px);border-radius:24px;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.sky2{background:linear-gradient(#BFE3FF,#F2FAFF)}
+.pond{background:linear-gradient(#9FE3F0,#4FB8D9 60%,#2F93C0)}
+.bal2{position:absolute;bottom:-160px;width:120px;height:140px;border:0;border-radius:50% 50% 47% 47%/55% 55% 45% 45%;color:#fff;font:700 2.1rem/1 var(--ar);cursor:pointer;background:radial-gradient(circle at 32% 28%,#ffffffaa 0 9%,transparent 10%),var(--c);box-shadow:inset -10px -12px 0 rgba(0,0,0,.12);animation:b2Up var(--d) linear infinite;animation-delay:var(--dl)}
+.bal2:after{content:'';position:absolute;left:50%;bottom:-40px;width:2px;height:40px;background:#8a9aa8}
+@keyframes b2Up{to{transform:translateY(calc(-1 * min(56vh,460px) - 320px)) rotate(4deg)}}
+.pop2{animation:p2 .35s forwards!important}@keyframes p2{to{transform:scale(1.9);opacity:0}}
+.fish{position:absolute;left:-220px;top:var(--y);height:84px;min-width:170px;padding:0 34px 0 22px;border:0;border-radius:50% 60% 60% 50%/50%;background:var(--c);color:#fff;font:700 2rem/84px var(--ar);cursor:pointer;animation:fSwim var(--d) linear infinite;animation-delay:var(--dl);box-shadow:inset -8px -8px 0 rgba(0,0,0,.12)}
+.fish:before{content:'';position:absolute;right:-30px;top:12px;border:30px solid transparent;border-left:36px solid var(--c);border-right:0}
+.fish:after{content:'';position:absolute;left:18px;top:22px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 3px 0 0 #123}
+@keyframes fSwim{to{transform:translateX(calc(min(1000px,100vw) + 440px))}}
+.fish.got{animation:fGot .6s forwards!important}@keyframes fGot{to{transform:translateY(-300px) scale(.3);opacity:0}}
+.keys{display:flex;gap:6px;justify-content:center;width:min(1000px,100%);direction:rtl}
+.keys button{flex:1;min-height:230px;border:3px solid #33475B;border-radius:0 0 18px 18px;background:#fff;font:700 2.4rem/1.3 var(--ar);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;box-shadow:0 8px 0 #33475B;transition:.12s}
+.keys button.lit{background:var(--c);color:#fff;transform:translateY(6px);box-shadow:0 2px 0 #33475B}
+.kitchen{display:flex;gap:18px;align-items:flex-end;justify-content:center;flex-wrap:wrap;width:min(1000px,100%)}
+.pot{direction:ltr;width:220px;height:170px;border-radius:0 0 110px 110px;background:linear-gradient(#5B6B7C,#33475B);position:relative;display:flex;align-items:center;justify-content:center;color:#fff;font:900 2rem var(--f);box-shadow:0 10px 0 #22303d}
+.pot:before{content:'';position:absolute;top:-18px;left:-14px;right:-14px;height:24px;border-radius:12px;background:#7d8ea0}
+.pot.boil:after{content:'💨';position:absolute;top:-70px;font-size:50px;animation:stm 1s infinite alternate}@keyframes stm{to{transform:translateY(-12px);opacity:.4}}
+.ingr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;flex:1;min-width:300px}
+.ingr button{border:3px solid var(--line);background:#fff;border-radius:18px;min-height:110px;font:700 2rem/1.3 var(--ar);cursor:pointer}
+.ingr button i{display:block;font-style:normal;font-size:2rem}
+.ingr button.in{animation:intoPot .5s forwards}@keyframes intoPot{to{transform:translateY(120px) scale(.2);opacity:0}}
+.rail{position:relative;width:min(1000px,100%);min-height:170px;display:flex;flex-direction:row-reverse;align-items:flex-end;gap:8px;padding:10px 10px 28px;border-bottom:8px solid #8a6d4b;background:repeating-linear-gradient(90deg,transparent 0 40px,#c9a777 40px 52px) bottom/100% 12px no-repeat;direction:ltr}
+.rail .eng{font-size:90px;line-height:1}
+.rail .car{min-width:110px;height:100px;border-radius:14px;background:var(--c,#E0E6EE);border:3px solid #33475B;display:flex;align-items:center;justify-content:center;font:700 2.4rem var(--ar);color:#fff;position:relative}
+.rail .car:after{content:'● ●';position:absolute;bottom:-26px;color:#33475B;font-size:22px;letter-spacing:22px}
+.rail.go{animation:goTrain 1.6s ease-in forwards}@keyframes goTrain{to{transform:translateX(-120%)}}
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(900px,100%)}
+.mem button{min-height:120px;border:0;border-radius:18px;background:linear-gradient(135deg,var(--p),#59c2bf);color:#fff;font:700 2.2rem/1.3 var(--ar);cursor:pointer}
+.mem button.up{background:#fff;color:var(--ink,#1F2A37);box-shadow:inset 0 0 0 3px var(--line)}.mem button.got{background:#EFFBF4;box-shadow:inset 0 0 0 3px #1FA463;color:#1FA463}
+.jig{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(600px,92vw);aspect-ratio:16/10;background:#fff;border-radius:16px;padding:3px}
+.jig button{border:0;padding:0;background-size:300% 300%;cursor:pointer;border-radius:6px}.jig button.sel{outline:4px solid #FFB547;outline-offset:-4px}
 .games button{border:2px solid var(--line);background:#fff;border-radius:14px;min-height:64px;padding:6px;font-weight:800;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .games button b{font-size:1.4rem}
 .games button:hover{border-color:var(--p);background:var(--p2)}
@@ -260,7 +296,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#bSave').innerHTML = '📌 ' + Tt('وقفنا هنا', 'We stopped here'); $('#bToc').innerHTML = '📑 ' + Tt('الفهرس', 'Contents'); $('#bSide').innerHTML = '🎮 ' + Tt('الألعاب', 'Games'); $('#bFull').title = Tt('عرض الصفحة كاملة', 'Full page');
     $('#hGames').innerHTML = '🎮 ' + T('ألعاب الصفحة', 'Page games') + ' <small style="color:var(--mut);font-weight:700">(' + Tt('تلقائية', 'automatic') + ')</small>';
     $('#hStu').innerHTML = '👤 ' + T('الطالب', 'Student'); $('#hPic').innerHTML = '🖼️ ' + T('الصورة المخفية', 'Hidden picture'); $('#nPic').innerHTML = T('كل بطاقة ✅ تكشف قطعة من الصورة.', 'Each ✅ card uncovers a piece of the picture.');
-    $('#games').innerHTML = GAMES.map(g => '<button data-g="' + g[0] + '"><b>' + g[1] + '</b>' + T(g[2], g[3]) + '</button>').join('');
+    const gB = g => '<button data-g="' + g[0] + '"' + (g[4] && S.stars < g[4] ? ' class="lock" title="' + Tt('تُفتح بعد ', 'Unlocks at ') + g[4] + ' ⭐"' : '') + '><b>' + (g[4] && S.stars < g[4] ? '🔒' : g[1]) + '</b>' + T(g[2], g[3]) + (g[4] ? '<small>⭐ ' + g[4] + '</small>' : '') + '</button>';
+    $('#games').innerHTML = GAMES.slice(0, 8).map(gB).join('') + '<h4>🎮 ' + T('ألعاب الدرس', 'Lesson games') + '</h4>' + GAMES.slice(8, 13).map(gB).join('') + '<h4>🎁 ' + T('ألعاب المكافأة (بالنجوم)', 'Reward games (stars)') + '</h4>' + GAMES.slice(13).map(gB).join('');
     $('#games').querySelectorAll('[data-g]').forEach(b => b.onclick = () => game(b.dataset.g));
   }
   function render(){
@@ -354,7 +391,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 
   /* ---------- games built automatically from the words of the chosen source ---------- */
   const GAMES = [['flash', '⚡', 'بطاقات البرق', 'Flash cards'], ['find', '🎯', 'أين الكلمة؟', 'Find the word'], ['build', '🧩', 'ركّب الكلمة', 'Build the word'], ['wheel', '🎡', 'العجلة', 'Spin the wheel'],
-    ['hide', '🙈', 'الحركات المخفية', 'Hidden marks'], ['hunt', '🔎', 'صيد المفخّم', 'Heavy-letter hunt'], ['review', '🔁', 'راجع الأخطاء', 'Review mistakes'], ['race', '⏱️', 'سباق القراءة', 'Reading race']];
+    ['hide', '🙈', 'الحركات المخفية', 'Hidden marks'], ['hunt', '🔎', 'صيد المفخّم', 'Heavy-letter hunt'], ['review', '🔁', 'راجع الأخطاء', 'Review mistakes'], ['race', '⏱️', 'سباق القراءة', 'Reading race'],
+    ['balloons', '🎈', 'البالونات', 'Balloons'], ['fish', '🐟', 'صيد السمك', 'Fishing'], ['piano', '🎹', 'البيانو', 'Piano'], ['kitchen', '🍳', 'المطبخ', 'Kitchen'], ['train', '🚂', 'القطار', 'Train'],
+    ['memory', '🧠', 'الذاكرة', 'Memory', 5], ['jigsaw', '🖼️', 'الصورة المقطّعة', 'Jigsaw', 10]];
   const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const btn = (cls, v, t) => '<button class="big ' + cls + '" style="width:auto;padding:0 24px" data-v="' + v + '">' + t + '</button>';
   function shell(title){ const d = document.createElement('div'); d.className = 'game';
@@ -402,6 +441,70 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       gb.querySelector('#go').onclick = e => { if(!iv){ t0 = Date.now(); iv = setInterval(() => gb.querySelector('#tm').textContent = ((Date.now() - t0) / 1000).toFixed(1), 100); e.target.textContent = '⏹ ' + Tt('انتهيت', 'Done'); }
         else { clearInterval(iv); const s = (Date.now() - t0) / 1000; S.best = S.best || {}; const nb = !S.best[bk] || s < S.best[bk]; if(nb) S.best[bk] = s; save(); e.target.remove();
           gb.querySelector('.q').innerHTML = nb ? '🏆 ' + Tt('رقم قياسي جديد: ', 'New record: ') + s.toFixed(1) : Tt('الوقت: ', 'Time: ') + s.toFixed(1) + ' (' + Tt('الأفضل ', 'best ') + S.best[bk].toFixed(1) + ')'; if(nb) confetti(60); } }; }
+
+    /* ---- 🎈🐟🎹🍳🚂 lesson games (each right answer = a star) and 🧠🖼️ reward games (unlocked with stars) ---- */
+    const COLS = ['#FF6B6B', '#FFB547', '#1FA463', '#1E78E0', '#D9579B', '#7B61FF', '#16C7C7'];
+    const tone = (f, t) => { try{ const A = window.__bAC = window.__bAC || new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g2 = A.createGain(), s0 = A.currentTime + (t || 0);
+      o.type = 'triangle'; o.frequency.value = f; g2.gain.setValueAtTime(.25, s0); g2.gain.exponentialRampToValueAtTime(.001, s0 + .45); o.connect(g2).connect(A.destination); o.start(s0); o.stop(s0 + .5); }catch(_){} };
+    const won = (d, n) => { S.stars++; save(); star(d, n); };
+    const head = (gb, txt, i) => { gb.innerHTML = '<div class="q">' + txt + '</div>' + (i >= 0 ? '<div class="flash" id="tg" style="font-size:min(16vw,100px)">' + W(i) + '</div>' : ''); if(i >= 0 && mode === 'read') setTimeout(() => { const f = gb.querySelector('#tg'); if(f) f.style.opacity = '.05'; }, 1500); };
+    const pick = (q, n) => { const i = q.pop(); return {i, opts: shuffle([i].concat(shuffle(idx.filter(j => j !== i && it[j].t !== it[i].t)).slice(0, n - 1)))}; };
+    const end = (gb, msg) => { gb.innerHTML = '<div class="q">🎉 ' + msg + '</div>'; confetti(70); render(); };
+    if(it.length < 3 && ['balloons', 'fish', 'piano', 'kitchen', 'memory'].includes(k)){ toast(Tt('هذه الصفحة فيها كلمات قليلة؛ جرّب صفحة تمارين', 'Too few words on this page; try an exercise page')); return; }
+    if(G[4] && S.stars < G[4]){ toast('🔒 ' + Tt('تُفتح بعد ', 'Unlocks at ') + G[4] + ' ⭐ (' + Tt('معك ', 'you have ') + S.stars + ')'); return; }
+    if(k === 'balloons'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
+      const one = () => { if(!q.length) return end(gb, Tt('فرقعت كل البالونات!', 'You popped them all!')); const r = pick(q, Math.min(5, it.length));
+        head(gb, Tt('فرقع البالون الذي فيه هذه الكلمة 🎈', 'Pop the balloon with this word 🎈'), r.i);
+        gb.insertAdjacentHTML('beforeend', '<div class="sky2">' + r.opts.map((j, k2) => '<button class="bal2" data-i="' + j + '" style="--c:' + COLS[k2 % 7] + ';left:' + (6 + k2 * (88 / r.opts.length)) + '%;--d:' + (9 + Math.random() * 4).toFixed(1) + 's;--dl:-' + (Math.random() * 6).toFixed(1) + 's">' + W(j) + '</button>').join('') + '</div>');
+        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(+b.dataset.i === r.i){ b.classList.add('pop2'); tone(880); tone(1320, .1); n++; won(d, n); confetti(20); setTimeout(one, 700); } else { b.style.filter = 'grayscale(1)'; tone(180); setTimeout(() => b.style.filter = '', 600); } }); };
+      one(); }
+    if(k === 'fish'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx), n = 0;
+      const one = () => { if(!q.length) return end(gb, Tt('شبكتك مليئة بالسمك!', 'Your net is full!')); const r = pick(q, Math.min(5, it.length));
+        head(gb, Tt('اصطد السمكة التي تحمل هذه الكلمة 🎣', 'Catch the fish carrying this word 🎣'), r.i);
+        gb.insertAdjacentHTML('beforeend', '<div class="pond">' + r.opts.map((j, k2) => '<button class="fish" data-i="' + j + '" style="--c:' + COLS[k2 % 7] + ';--y:' + (6 + k2 * (80 / r.opts.length)) + '%;--d:' + (8 + Math.random() * 5).toFixed(1) + 's;--dl:-' + (Math.random() * 7).toFixed(1) + 's">' + W(j) + '</button>').join('') + '</div><div class="q">🧺 ' + '🐟'.repeat(n) + '</div>');
+        gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if(+b.dataset.i === r.i){ b.classList.add('got'); tone(660); tone(990, .12); n++; won(d, n); setTimeout(one, 800); } else { b.style.animationDuration = '2s'; tone(200); } }); };
+      one(); }
+    if(k === 'piano'){ const d = shell(title), gb = d.querySelector('#gb'), K = shuffle(idx).slice(0, Math.min(6, it.length)), F = [523, 587, 659, 698, 784, 880]; let len = 2, n = 0, seq = [], got = 0, busy = false;
+      gb.innerHTML = '<div class="q" id="pq"></div><div class="keys">' + K.map((j, k2) => '<button data-k="' + k2 + '" style="--c:' + COLS[k2 % 7] + '">' + W(j) + '</button>').join('') + '</div><div style="display:flex;gap:10px;justify-content:center">' + btn('ok', 'play', '▶ ' + Tt('اسمع اللحن', 'Play the tune')) + '</div>';
+      const kb = [...gb.querySelectorAll('[data-k]')], lit = (k2, t) => setTimeout(() => { kb[k2].classList.add('lit'); tone(F[k2]); setTimeout(() => kb[k2].classList.remove('lit'), 450); }, t);
+      const play = () => { busy = true; got = 0; gb.querySelector('#pq').textContent = Tt('انظر واقرأ كل كلمة تضيء… ', 'Watch and read each word that lights up… '); seq.forEach((k2, z) => lit(k2, z * 800)); setTimeout(() => { busy = false; gb.querySelector('#pq').textContent = Tt('الآن اضغط المفاتيح بنفس الترتيب (', 'Now press the keys in the same order (') + seq.length + ')'; }, seq.length * 800); };
+      const fresh = () => { seq = Array.from({length: len}, () => Math.random() * K.length | 0); play(); };
+      kb.forEach((b, k2) => b.onclick = () => { if(busy) return; lit(k2, 0);
+        if(k2 === seq[got]){ got++; if(got === seq.length){ n++; won(d, n); confetti(25); len = Math.min(6, len + 1); setTimeout(fresh, 900); } }
+        else { tone(150); got = 0; gb.querySelector('#pq').textContent = '🔁 ' + Tt('حاول مرة أخرى، اسمع اللحن', 'Try again, play the tune'); } });
+      gb.querySelector('[data-v=play]').onclick = play; fresh(); }
+    if(k === 'kitchen'){ const d = shell(title), gb = d.querySelector('#gb'), FOOD = ['🍅', '🥕', '🍆', '🧅', '🫑', '🥔', '🌽', '🥦', '🍋', '🧄', '🍗', '🍚'];
+      const cnt = {}; it.forEach(x => new Set(stripH(x.t).replace(/[^ء-ي]/g, '')).forEach(c => cnt[c] = (cnt[c] || 0) + 1));
+      const L2 = Object.keys(cnt).filter(c => cnt[c] >= 2 && cnt[c] < it.length).sort((a, b) => cnt[b] - cnt[a])[0] || Object.keys(cnt)[0];
+      const has = j => stripH(it[j].t).includes(L2), pool = shuffle(idx).slice(0, 12), need = pool.filter(has).length; let n = 0;
+      gb.innerHTML = '<div class="q">' + Tt('الوصفة: ضع في القِدر كل مكوّن فيه حرف', 'Recipe: put in the pot every item with the letter') + ' <b style="font:700 2.4rem var(--ar);color:var(--p)">' + L2 + '</b> (' + need + ')</div><div class="kitchen"><div class="ingr">' +
+        pool.map((j, z) => '<button data-i="' + j + '"><i>' + FOOD[z % FOOD.length] + '</i>' + W(j) + '</button>').join('') + '</div><div class="pot" id="pot">0 / ' + need + '</div></div>';
+      gb.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const j = +b.dataset.i; if(b.classList.contains('in')) return;
+        if(has(j)){ b.classList.add('in'); tone(520); n++; won(d, n); const P2 = gb.querySelector('#pot'); P2.textContent = n + ' / ' + need; if(n === need){ P2.classList.add('boil'); P2.textContent = '🍲 ' + Tt('جاهز!', 'Ready!'); confetti(60); } }
+        else { b.animate([{transform: 'rotate(0)'}, {transform: 'rotate(-8deg)'}, {transform: 'rotate(8deg)'}, {transform: 'rotate(0)'}], {duration: 400}); tone(170); } }); }
+    if(k === 'train'){ const d = shell(title), gb = d.querySelector('#gb'); let q = shuffle(idx.filter(i => split(it[i].t).length >= 2)), n = 0;
+      if(!q.length){ d.remove(); toast(Tt('لا توجد كلمات طويلة في هذه الصفحة', 'No long words on this page')); return; }
+      const one = () => { if(!q.length) return end(gb, Tt('وصل القطار!', 'The train has arrived!')); const i = q.pop(), sy = split(it[i].t); let pos = 0;
+        gb.innerHTML = '<div class="q">' + (mode === 'learn' ? Tt('حمّل القطار بمقاطع: ', 'Load the train with the parts of: ') + '<span style="font:700 1.6em var(--ar)">' + it[i].t + '</span>' : Tt('حمّل العربات بالترتيب لتكوّن كلمة 🚂', 'Load the cars in order to make a word 🚂')) + '</div>' +
+          '<div class="rail" id="rl"><span class="eng">🚂</span>' + sy.map(() => '<span class="car"></span>').join('') + '</div><div class="opts">' + shuffle(sy.map((x, z) => [x, z])).map(([x, z]) => '<button class="tile" data-z="' + z + '">' + x + '</button>').join('') + '</div>';
+        const cars = gb.querySelectorAll('.car');
+        gb.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { if(sy[+b.dataset.z] === sy[pos]){ cars[pos].textContent = sy[pos]; cars[pos].style.setProperty('--c', COLS[pos % 7]); b.style.visibility = 'hidden'; tone(400 + pos * 90); pos++;
+            if(pos === sy.length){ n++; won(d, n); tone(300); tone(450, .2); gb.querySelector('#rl').classList.add('go'); setTimeout(one, 1700); } }
+          else { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 600); } }); };
+      one(); }
+    if(k === 'memory'){ const d = shell(title), gb = d.querySelector('#gb'), U = []; shuffle(idx).forEach(j => { if(U.length < 6 && !U.some(u => it[u].t === it[j].t)) U.push(j); });
+      const D = shuffle(U.concat(U)); let open = [], pairs = 0, moves = 0, lock = false;
+      gb.innerHTML = '<div class="q">' + Tt('اقلب بطاقتين وابحث عن الكلمتين المتشابهتين — واقرأهما!', 'Turn two cards to find matching words — and read them!') + ' <span id="mv"></span></div><div class="mem">' + D.map((j, z) => '<button data-z="' + z + '">❓</button>').join('') + '</div>';
+      gb.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { if(lock || b.classList.contains('up')) return; b.classList.add('up'); b.innerHTML = W(D[+b.dataset.z]); open.push(b); tone(600);
+        if(open.length < 2) return; moves++; gb.querySelector('#mv').textContent = '(' + moves + ')'; const [a, c] = open; open = [];
+        if(D[+a.dataset.z] === D[+c.dataset.z]){ a.classList.add('got'); c.classList.add('got'); pairs++; tone(990); if(pairs === U.length) end(gb, Tt('وجدت كل الأزواج في ', 'All pairs found in ') + moves + Tt(' محاولة', ' moves')); }
+        else { lock = true; setTimeout(() => { [a, c].forEach(x => { x.classList.remove('up'); x.textContent = '❓'; }); lock = false; }, 1000); } }); }
+    if(k === 'jigsaw'){ const d = shell(title), gb = d.querySelector('#gb'), img = 'img/reward-' + (1 + (S.stars >> 4) % 1) + '.jpg'; let ord = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), sel = null;
+      while(ord.every((v, z) => v === z)) ord = shuffle(ord);
+      const draw = () => { gb.innerHTML = '<div class="q">' + Tt('بدّل القطع لتكتمل الصورة 🖼️', 'Swap the pieces to finish the picture 🖼️') + '</div><div class="jig">' + ord.map((v, z) => '<button data-z="' + z + '" style="background-image:url(' + img + ');background-position:' + (v % 3) * 50 + '% ' + Math.floor(v / 3) * 50 + '%"></button>').join('') + '</div>';
+        gb.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const z = +b.dataset.z; if(sel === null){ sel = z; b.classList.add('sel'); return; } [ord[sel], ord[z]] = [ord[z], ord[sel]]; sel = null; tone(500); draw();
+          if(ord.every((v, y) => v === y)){ gb.insertAdjacentHTML('beforeend', '<div class="q">🎉 ' + Tt('اكتملت الصورة!', 'Picture complete!') + '</div>'); confetti(80); } }); };
+      draw(); }
   }
 
   /* ---------- 📑 contents: the book's own table of contents (its last pages), each row opens its page; with this student's progress ---------- */
