@@ -95,6 +95,7 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
 <script src="quran.js?v=1221"></script>
 <script src="journey.js?v=1221"></script>
 <script src="../assets/tq-board.js?v=1221"></script>
+<script src="../assets/tq-class.js?v=1221"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
@@ -243,6 +244,8 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
   window.addEventListener('message', e => { const m = e.data && e.data.tqHalaqa; if(!m) return;
     if(m.name){ st.name = m.name; TQHW.name = m.name; }
     if(m.img) picture(m.img); });
+  /* 🧰 classroom tools (timer, repeat counter, signs, stickers, stopwatch, dice, wheel, background) on every screen */
+  try{ TQClass.mount({lang: () => TQHW.lang, name: () => st.name || '', theme: st.theme}); }catch(_){}
   frame();
   TQHW.on('lang', () => { if(document.getElementById('back').hidden){ frame(); picker(); } else if(J){ frame(); J.redraw(); } });
   if(qs.get('img') === '1'){ g.innerHTML = '<div class="card">⏳ ' + L('بيستنى الصورة من المولّد…', 'Waiting for the picture…') + '</div>'; try{ parent.postMessage({tqHalaqaReady: 1}, '*'); }catch(_){} }
