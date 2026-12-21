@@ -58,7 +58,18 @@
 .qlet .qtg{font:inherit;font-weight:800;font-size:1rem}
 .qlcount,.qlhint{font-weight:800;margin-inline-start:6px}
 .qlx{color:#E11D48;-webkit-text-stroke:1px #E11D48;text-shadow:0 0 14px rgba(225,29,72,.85),0 0 4px rgba(255,200,0,.9);animation:qlxP 1.1s ease-in-out infinite alternate}
-.qlx.hide{color:inherit;text-shadow:none;animation:none}
+.qlx.hide{color:inherit;-webkit-text-stroke:0;text-shadow:none;animation:none}
+.qlq{cursor:pointer;transition:color .15s}.qlq:hover{color:#1E78E0}
+.qlq.sel{color:#E11D48;-webkit-text-stroke:1.2px #E11D48;text-shadow:0 0 16px rgba(225,29,72,.9),0 0 5px #FFD24A;animation:qlxP 1s ease-in-out infinite alternate}
+.qlq.done{color:#1FA463;-webkit-text-stroke:.6px #1FA463}
+.qlz{margin:8px auto 0;max-width:720px;background:#FFF8E6;border:2px dashed #F2C14E;border-radius:18px;padding:10px 14px;text-align:center;direction:rtl}
+.qlz .q{font-weight:900;font-size:1.25rem;color:#7a4b00}
+.qlz .ans{font-size:1.35rem;font-weight:900;color:#0F7B5F;margin:6px 0}
+.qlz .ans b{font-family:'QHafs','Amiri Quran',serif;font-size:2.2rem;color:#E11D48;margin:0 6px}
+.qlz .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.qlz .row button{font:inherit;font-weight:800;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid #DCE6F0;background:#fff;cursor:pointer}
+.qlz .row .ok{background:#1FA463;border-color:#1FA463;color:#fff}.qlz .row .no{background:#FFF1F0;border-color:#F3B4AE;color:#B42318}
+.qlz .sc{font-weight:800;color:#5B6B7C;font-size:.95rem}
 @keyframes qlxP{to{text-shadow:0 0 18px rgba(225,29,72,.9),0 0 4px #fff}}
 .qcf{font-size:1.25em;line-height:2.1;word-spacing:0}
 .qw{cursor:pointer;border-radius:10px;padding:0 .04em;transition:background .2s}
@@ -654,7 +665,7 @@
       const my = C.state.gen, K = 'tq-mem', LS = (() => { try{ return JSON.parse(localStorage.getItem(K)) || {}; }catch(_){ return {}; } })();
       const S = Object.assign({rep: 3, speed: 1, span: 1, echo: true, color: true}, LS), save = () => { try{ localStorage.setItem(K, JSON.stringify(S)); }catch(_){} };
       const LAN = (C.base || '../') + 'assets/img/lib/quran/';
-      let LM = false, LT = '', LQ = false; let A = [], H = {}, Q = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
+      let LM = false, LT = '', LQ = false, LZ = false, ZS = null, ZR = false, ZN = 0; let A = [], H = {}, Q = {}, cur = 0, lit = new Set(), tok = 0, playing = -1, rec = {}, mr = null, phase = '';
       const au = new Audio(); au.preload = 'auto';
       const url = a => 'https://everyayah.com/data/Husary_Muallim_128kbps/' + String(x.s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
       const chunk = () => S.span === 'all' ? A : A.slice(cur, cur + (+S.span));
@@ -668,10 +679,10 @@
         const lan = '<div class="qlan">' + A.map((v, k) => '<button type="button" data-ln="' + k + '" class="' + (lit.has(v.n) ? 'lit' : '') + (ch.includes(v) ? ' cur' : '') + '"><img src="' + LAN + (lit.has(v.n) ? 'lantern-on.webp' : 'lantern-off.webp') + '" alt=""><span>' + arNum(v.n) + '</span></button>').join('') + '</div>';
         const ltrs = LM ? [...new Set(ch.flatMap(v => [...(v.words.map(w => w.t).join(' '))].map(base).filter(Boolean)))] : [];
         g.innerHTML = '<div class="card qmem">' +
-          '<div class="qmtop">' + ref(x) + '<span class="qmbar">' + zoomBtns + '<button type="button" data-mn="' + ch[0].n + '">📖 ' + L('المعنى', 'Meaning') + '</button><button type="button" class="qtg' + (LM ? ' on' : '') + '" data-lm>🔤 ' + L('الحروف', 'Letters') + '</button></span></div>' +
+          '<div class="qmtop">' + ref(x) + '<span class="qmbar">' + zoomBtns + '<button type="button" data-mn="' + ch[0].n + '">📖 ' + L('المعنى', 'Meaning') + '</button><button type="button" class="qtg' + (LM ? ' on' : '') + '" data-lm>🔤 ' + L('الحروف', 'Letters') + '</button><button type="button" class="qtg' + (LZ ? ' on' : '') + '" data-lz>🎯 ' + L('اسأل عن حرف', 'Ask a letter') + '</button></span></div>' +
           (LM ? '<div class="qlet">' + ltrs.map(c => '<button type="button" data-lt="' + c + '" class="' + (c === LT ? 'on' : '') + '">' + c + '</button>').join('') +
             (LT ? '<button type="button" class="qtg' + (LQ ? ' on' : '') + '" data-lq>👆 ' + L('ابحث بنفسك', 'Find it yourself') + '</button><span class="qlcount" data-lc></span>' : '<span class="qlhint">' + L('اختر حرفًا', 'Pick a letter') + '</span>') + '</div>' : '') +
-          '<div class="qpaper qmpaper"><div class="qtext' + (S.color ? ' tj' : '') + '" style="--qz:' + zoom + '">' + ch.map(v => '<span class="qay' + (playing === v.n ? ' play' : '') + '" data-ay="' + v.n + '">' + (LM && LT ? letterTxt(v) : txt(v)) + '</span>').join(' ') + '</div></div>' +
+          '<div class="qpaper qmpaper"><div class="qtext' + (S.color ? ' tj' : '') + '" style="--qz:' + zoom + '">' + ch.map(v => '<span class="qay' + (playing === v.n ? ' play' : '') + '" data-ay="' + v.n + '">' + (LZ ? quizTxt(v) : LM && LT ? letterTxt(v) : txt(v)) + '</span>').join(' ') + '</div></div>' + (LZ ? quizPanel() : '') +
           '<div class="qmean" data-mbox="' + ch[0].n + '" hidden></div>' +
           '<div class="qphase" data-ph>' + (phase || '') + '</div>' +
           '<div class="qctl">' +
@@ -692,8 +703,11 @@
           C.meta(lit.size, all, lit.size) + '</div>';
         const det = g.querySelector('.qmdet'); if(det) det.ontoggle = () => { S.open = det.open; save(); };
         g.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => react(+b.dataset.rx));
-        const lm = g.querySelector('[data-lm]'); if(lm) lm.onclick = () => { LM = !LM; LT = ''; LQ = false; draw(); };
-        g.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { LT = b.dataset.lt; LQ = false; draw(); sayLetter(LT); });
+        const lm = g.querySelector('[data-lm]'); if(lm) lm.onclick = () => { LM = !LM; LZ = false; LT = ''; LQ = true; draw(); };
+        const lz = g.querySelector('[data-lz]'); if(lz) lz.onclick = () => { LZ = !LZ; LM = false; ZS = null; ZR = false; draw(); };
+        /* the letter is hidden at first: the student finds it himself (the teacher can still show them all) */
+        g.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { LT = b.dataset.lt; LQ = true; found.clear(); draw(); sayLetter(LT); });
+        bindQuiz();
         const lq = g.querySelector('[data-lq]'); if(lq) lq.onclick = () => { LQ = !LQ; draw(); };
         bindLetters();
         g.querySelectorAll('[data-set]').forEach(el => el.onchange = () => { const k = el.dataset.set; S[k] = k === 'span' ? (el.value === 'all' ? 'all' : +el.value) : +el.value; save(); if(k === 'speed') au.playbackRate = S.speed; stop(); });
@@ -701,7 +715,7 @@
         g.querySelectorAll('[data-wa]').forEach(w => w.onclick = () => { try{ au.pause(); }catch(_){} pop(w); const a2 = new Audio(WBW + w.dataset.wa); a2.play().catch(() => {}); });
         g.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => { stop(); cur = +b.dataset.ln; if(S.span === 'all') S.span = 1; draw(); });
         g.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { setZoom(zoom + .15 * b.dataset.z); draw(); });
-        g.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { stop(); const n = S.span === 'all' ? 0 : +S.span; cur = Math.max(0, Math.min(A.length - 1, cur + n * b.dataset.nav)); draw(); });
+        g.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { stop(); try{ if(window.TQBoard && window.__tqPB) __tqPB.clear(); }catch(_){} const n = S.span === 'all' ? 0 : +S.span; cur = Math.max(0, Math.min(A.length - 1, cur + n * b.dataset.nav)); draw(); });
         const pb = g.querySelector('[data-play]'); if(pb) pb.onclick = play;
         const sb = g.querySelector('[data-stop]'); if(sb) sb.onclick = stop;
         g.querySelector('[data-rec]').onclick = record;
@@ -714,6 +728,47 @@
       function letterTxt(v){ let n = 0; const hidden = LQ;
         return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw qlw" data-wi="' + v.n + ':' + wi + '">' + [...w.t].map(c => base(c) === LT ? '<span class="qlx' + (hidden && !found.has(v.n + ':' + wi) ? ' hide' : '') + '">' + c + '</span>' : c).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
       const found = new Set();
+      /* 🎯 «اسأل عن حرف»: the teacher taps any letter of the ayah (or 🎲); it glows, nothing is written.
+         The student says the letter's name and its ḥaraka; the teacher presses ✅ (praise + the answer appears) or 🔁. */
+      const MARK = /[\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2]/;
+      const LNAME = {'ا': ['ألف', 'Alif'], 'ٱ': ['ألف وصل', 'Alif (waṣl)'], 'أ': ['همزة على ألف', 'Hamzah on alif'], 'إ': ['همزة تحت ألف', 'Hamzah under alif'], 'آ': ['ألف ممدودة', 'Alif with madd'],
+        'ء': ['همزة', 'Hamzah'], 'ؤ': ['همزة على واو', 'Hamzah on wāw'], 'ئ': ['همزة على ياء', 'Hamzah on yāʾ'], 'ب': ['باء', 'Bāʾ'], 'ت': ['تاء', 'Tāʾ'], 'ث': ['ثاء', 'Thāʾ'], 'ج': ['جيم', 'Jīm'], 'ح': ['حاء', 'Ḥāʾ'],
+        'خ': ['خاء', 'Khāʾ'], 'د': ['دال', 'Dāl'], 'ذ': ['ذال', 'Dhāl'], 'ر': ['راء', 'Rāʾ'], 'ز': ['زاي', 'Zāy'], 'س': ['سين', 'Sīn'], 'ش': ['شين', 'Shīn'], 'ص': ['صاد', 'Ṣād'], 'ض': ['ضاد', 'Ḍād'],
+        'ط': ['طاء', 'Ṭāʾ'], 'ظ': ['ظاء', 'Ẓāʾ'], 'ع': ['عين', 'ʿAyn'], 'غ': ['غين', 'Ghayn'], 'ف': ['فاء', 'Fāʾ'], 'ق': ['قاف', 'Qāf'], 'ك': ['كاف', 'Kāf'], 'ل': ['لام', 'Lām'], 'م': ['ميم', 'Mīm'],
+        'ن': ['نون', 'Nūn'], 'ه': ['هاء', 'Hāʾ'], 'و': ['واو', 'Wāw'], 'ي': ['ياء', 'Yāʾ'], 'ى': ['ألف مقصورة', 'Alif maqṣūrah'], 'ة': ['تاء مربوطة', 'Tāʾ marbūṭah']};
+      function hName(m){
+        const has = c => m.indexOf(c) >= 0, out = [];
+        if(has('\u0651')) out.push(['شدّة', 'shaddah']);
+        if(has('\u064B') || has('\u08F0')) out.push(['تنوين فتح', 'tanwīn fatḥ']); else if(has('\u064D') || has('\u08F2')) out.push(['تنوين كسر', 'tanwīn kasr']); else if(has('\u064C') || has('\u08F1')) out.push(['تنوين ضم', 'tanwīn ḍamm']);
+        else if(has('\u064E')) out.push(['فتحة', 'fatḥah']); else if(has('\u0650')) out.push(['كسرة', 'kasrah']); else if(has('\u064F')) out.push(['ضمة', 'ḍammah']);
+        else if(has('\u0652') || has('\u06E1')) out.push(['سكون', 'sukūn']);
+        if(has('\u0670')) out.push(['ألف خنجرية (مدّ)', 'small alif (madd)']);
+        if(has('\u0653')) out.push(['علامة مدّ', 'madd sign']);
+        return out.length ? out : [['بلا حركة (حرف مدّ أو لا يُنطق)', 'no mark (madd letter or silent)']];
+      }
+      function clusters(t){ const out = []; [...t].forEach(c => { if(MARK.test(c) || c === '\u0640') { if(out.length) out[out.length - 1].m += c; } else out.push({c, m: ''}); }); return out; }
+      function quizTxt(v){
+        return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw">' + clusters(w.t).map((k, ki) => { const id = v.n + ':' + wi + ':' + ki;
+          return LNAME[k.c] ? '<span class="qlq' + (ZS === id ? ' sel' : '') + '" data-q="' + id + '">' + k.c + k.m + '</span>' : k.c + k.m; }).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
+      function zInfo(id){ const [n, wi, ki] = id.split(':').map(Number), v = A.find(y => y.n === n); if(!v) return null; const k = clusters(v.words[wi].t)[ki]; return k ? {k, name: LNAME[k.c], h: hName(k.m)} : null; }
+      function quizPanel(){
+        if(!ZS) return '<div class="qlz"><div class="q">👆 ' + L('اضغط على أي حرف في الآية، أو', 'Tap any letter in the ayah, or') + ' <button type="button" data-zr style="font:inherit;font-weight:800;border:2px solid #F2C14E;border-radius:12px;background:#fff;cursor:pointer;padding:2px 12px">🎲 ' + L('حرف عشوائي', 'Random letter') + '</button></div>' + (ZN ? '<div class="sc">⭐ ' + ZN + '</div>' : '') + '</div>';
+        const z = zInfo(ZS); if(!z) return '';
+        return '<div class="qlz"><div class="q">❓ ' + L('ما اسم هذا الحرف؟ وما حركته؟', 'What is this letter? And its ḥaraka?') + '</div>' +
+          (ZR ? '<div class="ans"><b>' + z.k.c + z.k.m + '</b> ' + L(z.name[0], z.name[1]) + ' · ' + z.h.map(x => L(x[0], x[1])).join(' + ') + '</div>' : '') +
+          '<div class="row"><button type="button" class="ok" data-zok>✅ ' + L('صح — أحسنت', 'Right — well done') + '</button><button type="button" class="no" data-zno>🔁 ' + L('حاول مرة أخرى', 'Try again') + '</button>' +
+          '<button type="button" data-zsh>👁️ ' + L('أظهر الإجابة', 'Show answer') + '</button><button type="button" data-zr>🎲 ' + L('حرف آخر', 'Another letter') + '</button></div>' + (ZN ? '<div class="sc">⭐ ' + ZN + '</div>' : '') + '</div>';
+      }
+      function bindQuiz(){
+        if(!LZ) return;
+        g.querySelectorAll('[data-q]').forEach(el => el.onclick = e => { e.stopPropagation(); ZS = el.dataset.q; ZR = false; draw(); const s2 = g.querySelector('.qlq.sel'); if(s2) pop(s2); });
+        const pick = () => { const all = [...g.querySelectorAll('[data-q]')].map(x => x.dataset.q).filter(x => x !== ZS); if(!all.length) return; ZS = all[Math.floor(Math.random() * all.length)]; ZR = false; draw(); const s2 = g.querySelector('.qlq.sel'); if(s2) pop(s2); };
+        g.querySelectorAll('[data-zr]').forEach(b => b.onclick = pick);
+        const ok = g.querySelector('[data-zok]'); if(ok) ok.onclick = () => { ZR = true; ZN++; react(ZN % 5); draw(); };
+        const no = g.querySelector('[data-zno]'); if(no) no.onclick = () => { const s2 = g.querySelector('.qlq.sel'); if(s2) s2.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 320});
+          const b2 = document.createElement('div'); b2.className = 'qban'; b2.innerHTML = '<span>💪</span>' + L('حاول مرة أخرى', 'Try again'); document.body.appendChild(b2); setTimeout(() => b2.classList.add('out'), 1200); setTimeout(() => b2.remove(), 1700); };
+        const sh = g.querySelector('[data-zsh]'); if(sh) sh.onclick = () => { ZR = true; draw(); };
+      }
       function bindLetters(){
         if(!(LM && LT)) return;
         const ws = [...g.querySelectorAll('.qlw')], need = ws.filter(w => w.querySelector('.qlx')).length, lc = g.querySelector('[data-lc]');

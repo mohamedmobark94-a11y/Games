@@ -545,6 +545,92 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   /* Runs inside the report generator page too: 📖 the interactive book (Al-Menhaj). A button under the student's name opens the
      book where this student stopped (docs «bookprog», saved by the book itself); «📌 وقفنا هنا» in the book writes
      «قرأنا من ص… إلى ص…» into the Arabic part of the report. */
+  /* 🧩 «أنشطة الحلقة» from the generator: under «Open in the Mushaf corrector» — the corrector's ayat, today's homework ayat,
+     or a picture on the board. Opens hw/halaqa.html over the generator with the student's name and look (age / boy / girl). */
+  function genActs(){
+    if(window.__tqActs) return; window.__tqActs = true;
+    const anchor = document.getElementById('qpOpenNote') || document.getElementById('qpOpenLabel'); if(!anchor) return;
+    const SITE = (window.TQ && TQ.site) || 'https://mohamedmobark94-a11y.github.io/Games/', sb = window.__tqSb;
+    const fold = v => String(v || '').trim().toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u065F\u0670]/g, '');
+    const dig = v => String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:8px;border:2px solid #F2C14E;border-radius:12px;padding:8px;background:#FFFBEA';
+    const b = 'flex:1;min-width:140px;padding:10px;border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer';
+    box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">🧩 أنشطة الحلقة · Class activities</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">📝 آيات الواجب</button>' +
+      '<button type="button" data-a="pick" style="' + b + ';background:#1E78E0;color:#fff">🕌 الآيات المختارة فوق</button>' +
+      '<button type="button" data-a="img" style="' + b + ';background:#fff;border:2px solid #F2C14E;color:#7a4b00">🖼️ صورة على السبورة</button></div>' +
+      '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div><input type="file" accept="image/*" data-f hidden>';
+    const host = anchor.id === 'qpOpenNote' ? anchor : anchor.closest('button');
+    host.insertAdjacentElement('afterend', box);
+    const msg = t => { box.querySelector('[data-msg]').textContent = t || ''; };
+    let L = null;
+    async function student(){
+      const v = fold((document.getElementById('student') || {}).value); if(!v) return {name: ''};
+      try{ if(!L && sb){ const r = await sb.from('students').select('slug,keys,name_ar,name_en,age,gender'); L = r.data || []; } }catch(_){}
+      const st = (L || []).find(x => fold(x.name_ar) === v || fold(x.name_en) === v || (x.keys || []).some(k => fold(k) === v)) ||
+        (L || []).find(x => fold(x.name_ar).split(' ')[0] === v.split(' ')[0] || fold(x.name_en).split(' ')[0] === v.split(' ')[0]);
+      const age = st ? parseInt(st.age, 10) : NaN, girl = st && /^(f|girl|female|بنت|أنثى)/i.test(String(st.gender || ''));
+      return {name: (document.getElementById('student') || {}).value.trim(), theme: girl ? 'girl' : (age >= 13 ? 'teen' : 'boy')};
+    }
+    /* «Surah An-Nasr, verses 1–2» / «سورة النصر الآيات ١–٢» / «… كاملة» → {s, from, to} */
+    function parse(line){
+      const f = ' ' + fold(dig(line)) + ' '; let S = null;
+      /* the longest surah name found wins (الحجرات before الحجر before الحج) */
+      try{ let best = 0; SURAHS.forEach((x, i) => { const ar = fold(x.ar).replace(/^ال/, ''), en = fold(x.en).replace(/^(al|an|ar|as|at|ad|az|ash|adh)-/, '');
+        [ar, en].forEach(k => { if(k && k.length > 1 && k.length > best && new RegExp('(^|[\\s(«"\\-]|ال)' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[\\s)»",.،:\\-])').test(f)){ best = k.length; S = {i, n: x.n, v: x.v}; } }); }); }catch(_){ return null; }
+      if(!S) return null;
+      const m = f.match(/(\d+)\s*(?:[–—\-]|to|الى|حتى)\s*(\d+)/), one = f.match(/(?:verse|ayah|aya|ايه|الايه|ايات|الايات)\s*(\d+)/);
+      if(/كامل|whole|entire|full|all/.test(f) || (!m && !one)) return {s: S.n, from: 1, to: S.v};
+      const a = m ? +m[1] : +one[1], c = m ? +m[2] : +one[1];
+      return {s: S.n, from: Math.max(1, Math.min(a, c)), to: Math.min(S.v || 999, Math.max(a, c))};
+    }
+    function fromHw(){
+      for(const id of ['list-hw', 'list-lesson']){
+        const hit = [...document.querySelectorAll('#' + id + ' textarea')].map(t => parse(t.value)).find(Boolean); if(hit) return hit; }
+      return null;
+    }
+    function fromPick(){
+      try{ const x = SURAHS[+document.getElementById('qpSurah').value]; if(!x) return null;
+        if(document.getElementById('qpWhole').checked) return {s: x.n, from: 1, to: x.v};
+        const a = +document.getElementById('qpFrom').value || 1, c = +document.getElementById('qpTo').value || a; return {s: x.n, from: Math.min(a, c), to: Math.max(a, c)}; }catch(_){ return null; }
+    }
+    function open(src, title, after){
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column';
+      ov.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#7a4b00;color:#fff;font-weight:800">🧩 ' + title +
+        '<span style="flex:1"></span><button type="button" data-x style="border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer">✕ رجوع للتقرير</button></div>' +
+        '<iframe src="' + src + '" style="flex:1;border:0;width:100%" allow="microphone; fullscreen; autoplay"></iframe>';
+      document.body.appendChild(ov);
+      ov.querySelector('[data-x]').onclick = () => ov.remove();
+      if(after) after(ov.querySelector('iframe'));
+    }
+    async function go(r){
+      const w = await student();
+      const q = new URLSearchParams({s: r.s, from: r.from, to: r.to, t: 'qmem', go: '1', theme: w.theme || 'boy'}); if(w.name) q.set('name', w.name);
+      let nm = ''; try{ nm = SURAHS[r.s - 1].ar; }catch(_){}
+      open(SITE + 'hw/halaqa.html?' + q.toString(), 'أنشطة الحلقة · ' + (nm || r.s) + ' ' + r.from + '–' + r.to + (w.name ? ' · ' + w.name : ''));
+    }
+    box.querySelector('[data-a=hw]').onclick = () => { const r = fromHw(); if(!r) return msg('مفيش آيات في الواجب أو محتوى الدرس — اكتبها أو استخدم «الآيات المختارة فوق».'); msg(''); go(r); };
+    box.querySelector('[data-a=pick]').onclick = () => { const r = fromPick(); if(!r) return msg('اختار السورة فوق الأول.'); msg(''); go(r); };
+    const fi = box.querySelector('[data-f]');
+    box.querySelector('[data-a=img]').onclick = async () => {
+      /* a picture copied to the clipboard first; otherwise pick a file */
+      try{ const items = await navigator.clipboard.read(); for(const it of items){ const tp = it.types.find(x => /^image\//.test(x)); if(tp){ return show(await it.getType(tp)); } } }catch(_){}
+      fi.click();
+    };
+    fi.onchange = () => { if(fi.files[0]) show(fi.files[0]); fi.value = ''; };
+    async function show(blob){
+      const w = await student();
+      const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+      const q = new URLSearchParams({img: '1', theme: w.theme || 'boy'}); if(w.name) q.set('name', w.name);
+      open(SITE + 'hw/halaqa.html?' + q.toString(), 'الصورة على السبورة' + (w.name ? ' · ' + w.name : ''), fr => {
+        const send = () => { try{ fr.contentWindow.postMessage({tqHalaqa: {img: url, name: w.name}}, '*'); }catch(_){} };
+        const on = e => { if(e.data && e.data.tqHalaqaReady && e.source === fr.contentWindow){ send(); removeEventListener('message', on); } };
+        addEventListener('message', on);
+      });
+    }
+  }
   function genBook(){
     if(window.__tqBook) return; window.__tqBook = true;
     const sb = window.__tqSb, stu = document.getElementById('student'); if(!sb || !stu) return;
@@ -914,7 +1000,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     try{ daysJs = await (await fetch('days.js?v=' + Date.now(), {cache: 'no-store'})).text(); if(daysJs.indexOf('<\/script') >= 0) daysJs = ''; }catch(e){ console.warn('days.js', e); }
     /* small fixes for the stored generator (skipped automatically once the stored file already contains them) */
     let aliases = null; try{ aliases = JSON.parse(await kvGet('genAliases')); }catch(e){}
-    const fix = (daysJs ? '<script>' + daysJs + '<\/script>' : '') + '<script>(' + genFixes.toString() + ')();window.addEventListener("load",function(){setTimeout(' + genLayout.toString() + ',400);setTimeout(' + genMic.toString() + ',600);setTimeout(' + genCheck.toString() + ',700);setTimeout(' + genHwShow.toString() + ',800);setTimeout(' + genBook.toString() + ',1000);setTimeout(function(){if(window.TQDays)TQDays.ui(window.__tqSb)},900)});(' + genNameFixes.toString() + ')(' + JSON.stringify(aliases).replace(/</g, '\\u003c') + ');<\/script>';
+    const fix = (daysJs ? '<script>' + daysJs + '<\/script>' : '') + '<script>(' + genFixes.toString() + ')();window.addEventListener("load",function(){setTimeout(' + genLayout.toString() + ',400);setTimeout(' + genMic.toString() + ',600);setTimeout(' + genCheck.toString() + ',700);setTimeout(' + genHwShow.toString() + ',800);setTimeout(' + genBook.toString() + ',1000);setTimeout(' + genActs.toString() + ',1100);setTimeout(function(){if(window.TQDays)TQDays.ui(window.__tqSb)},900)});(' + genNameFixes.toString() + ')(' + JSON.stringify(aliases).replace(/</g, '\\u003c') + ');<\/script>';
     html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, fix + '</body>') : html + fix;
     genUrl = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
     if(view === 'report') reportView();

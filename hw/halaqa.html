@@ -92,8 +92,9 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
 <script src="../tq-fx.js?v=1214"></script>
 <script src="stations.js?v=1214"></script>
 <script src="../app/quran-data.js?v=1214"></script>
-<script src="quran.js?v=1214"></script>
-<script src="journey.js?v=1214"></script>
+<script src="quran.js?v=1221"></script>
+<script src="journey.js?v=1221"></script>
+<script src="../assets/tq-board.js?v=1221"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search);
@@ -218,15 +219,34 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
       hi: {ar: st.name ? 'هيا يا {n}!' : '', en: st.name ? "Let's go, {n}!" : ''},
       stations: list};
     document.getElementById('back').hidden = false; document.getElementById('barw').hidden = false;
+    pen();
     const eng = TQST.run(H, {T, E});
     const hd = () => { document.getElementById('t').textContent = T(H.title); const hi = T(H.hi); document.getElementById('hi').textContent = TQHW.name && hi ? hi.replace('{n}', TQHW.name) : ''; };
     TQHW.on('lang', () => { frame(); hd(); eng.draw(); });
     hd(); eng.start();
   }
 
+  /* 🖍️ the pen / board over «احفظ معي» and the other single games (the journey has its own) */
+  let PB = null;
+  function pen(){ if(!PB && window.TQBoard) PB = window.__tqPB = TQBoard.mount({lang: () => TQHW.lang}); return PB; }
+  /* 🖼️ a picture from the report generator (the homework photo / a book page) on the board: write on it with the pen */
+  function picture(src){
+    document.getElementById('t').textContent = '🖼️ ' + L('الصورة على السبورة', 'Picture on the board');
+    document.getElementById('hi').textContent = st.name ? L('هيا يا ', "Let's go, ") + st.name + '!' : '';
+    document.getElementById('back').hidden = false;
+    g.innerHTML = '<div class="card" style="text-align:center;padding:8px"><div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px"><button type="button" class="opt" data-pz="-1">➖</button><button type="button" class="opt" data-pz="1">➕</button><button type="button" class="opt" data-pz="0">↺</button></div>' +
+      '<div style="overflow:auto;max-height:80vh"><img id="pic" src="' + src + '" alt="" style="max-width:100%;border-radius:12px;transform-origin:top center"></div></div>';
+    let z = 1; const im = g.querySelector('#pic');
+    g.querySelectorAll('[data-pz]').forEach(b => b.onclick = () => { const d = +b.dataset.pz; z = d ? Math.max(.5, Math.min(3, z + d * .25)) : 1; im.style.width = (z * 100) + '%'; im.style.maxWidth = 'none'; if(PB) PB.clear(); });
+    const P = pen(); if(P && !P.on) P.toggle(true);
+  }
+  window.addEventListener('message', e => { const m = e.data && e.data.tqHalaqa; if(!m) return;
+    if(m.name){ st.name = m.name; TQHW.name = m.name; }
+    if(m.img) picture(m.img); });
   frame();
   TQHW.on('lang', () => { if(document.getElementById('back').hidden){ frame(); picker(); } else if(J){ frame(); J.redraw(); } });
-  if(qs.get('go') === '1' && st.t.some(t => JMAP[t])) journey(); else if(qs.get('go') === '1' && st.t.length) run(); else picker();
+  if(qs.get('img') === '1'){ g.innerHTML = '<div class="card">⏳ ' + L('بيستنى الصورة من المولّد…', 'Waiting for the picture…') + '</div>'; try{ parent.postMessage({tqHalaqaReady: 1}, '*'); }catch(_){} }
+  else if(qs.get('go') === '1' && st.t.some(t => JMAP[t])) journey(); else if(qs.get('go') === '1' && st.t.length) run(); else picker();
 })();
 </script>
 <script src="../assets/gkeys.js?v=1214"></script>
