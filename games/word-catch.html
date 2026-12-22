@@ -1,0 +1,141 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="../tq-i18n.css"><script src="../tq-i18n.js"></script>
+<title>صيد الكلمات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Amiri:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FFF8EC;--card:#fff;--ink:#173B2F;--muted:#5B6B63;--line:#E8DCC4;--gold:#B97F14;--green:#0F6B4F;--green2:#0A4E39;--sky:#2F80ED;--coral:#E2574C;--lime:#3BAA5C;
+  --f-ui:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif;--f-ar:"Amiri","Traditional Arabic",serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f-ui);font-size:18px;line-height:1.5;direction:rtl;color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:12px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:1.6rem;font-weight:800;line-height:1.2;color:#123A2D}h1 small{display:block;font-size:.85rem;font-weight:500;color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tbtn{font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 16px;cursor:pointer;min-height:44px}
+.buddy{display:flex;align-items:center;gap:12px}
+.buddy img{width:72px;height:72px;border-radius:50%;background:#FFEFD2;border:3px solid #fff;box-shadow:0 4px 12px rgba(60,40,0,.15);object-fit:cover;flex:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 14px;font-weight:700;box-shadow:0 6px 18px rgba(60,40,0,.07);flex:1}
+.bubble::before{content:"";position:absolute;top:22px;inset-inline-start:-9px;width:14px;height:14px;background:#fff;border-inline-start:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+body.show-en .bubble::before{transform:rotate(-135deg)}
+.prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.prog i{width:22px;height:22px;border-radius:50%;background:#F1E6CF;display:grid;place-items:center;font-style:normal;font-size:.8rem}
+.prog i.now{outline:3px solid var(--gold)}.prog i.s{background:#FFE7A3}.prog i.x{background:#E5EEF0}
+.stage{background:#fff;border:2px solid var(--line);border-radius:28px;padding:18px 14px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 10px 26px rgba(60,40,0,.08)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(620px,100%)}
+.mode{font:inherit;color:var(--ink);border:3px solid var(--line);background:#FFFCF5;border-radius:24px;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 #EADBBE;min-height:150px}
+.mode:hover{border-color:var(--sky)}.mode:active{transform:translateY(3px);box-shadow:0 2px 0 #EADBBE}
+.mode .i{font-size:3rem;line-height:1}.mode b{font-size:1.25rem}.mode span{font-size:.9rem;color:var(--muted);font-weight:700;text-align:center}
+.cue{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hearBig{font:inherit;font-weight:800;font-size:1.2rem;border:0;border-radius:999px;min-width:120px;min-height:120px;cursor:pointer;color:#fff;background:var(--sky);box-shadow:0 6px 0 #1D5FB8;display:grid;place-items:center;padding:10px}
+.hearBig .i{font-size:2.8rem;line-height:1}
+.hearBig:active{transform:translateY(3px);box-shadow:0 3px 0 #1D5FB8}
+.hearBig.play{animation:pulse .7s ease-in-out 2}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.word{direction:rtl;font-family:var(--f-ar);font-weight:700;font-size:clamp(3.2rem,12vw,5.2rem);line-height:1.5;text-align:center}
+.word.hidden{visibility:hidden;height:0;line-height:0}
+.ask{font-weight:800;font-size:1.15rem;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(620px,100%)}
+.opt{font:inherit;color:var(--ink);border:3px solid var(--line);background:#FFFCF5;border-radius:24px;min-height:140px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;box-shadow:0 5px 0 #EADBBE;transition:transform .1s}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #EADBBE}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt .p{font-size:clamp(3.4rem,13vw,4.6rem);line-height:1.1}
+.opt .l{font-size:.9rem;font-weight:700;color:var(--muted);min-height:1.4em}
+.opt .l .ar{font-family:var(--f-ar);font-size:1.5em;color:var(--green)}
+.opt.right{border-color:var(--lime);background:#EAF7EE}.opt.wrong{border-color:var(--coral);background:#FDECEA;opacity:.65}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{font:inherit;font-weight:800;font-size:1.15rem;border:0;border-radius:18px;padding:8px 26px;min-height:56px;cursor:pointer;color:#fff;background:var(--green);box-shadow:0 5px 0 var(--green2)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green2)}
+.ghost{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;border-radius:18px;min-height:56px;padding:4px 20px;cursor:pointer;color:var(--ink)}
+.end{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.end img{width:min(220px,55vw);height:auto}
+.end .stars{font-size:2.2rem;letter-spacing:4px}
+.end h2{margin:0;font-size:1.6rem}
+.learnt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+.learnt button{font:inherit;border:2px solid var(--line);background:#FFF8EC;border-radius:16px;padding:2px 12px;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:6px}
+.learnt .ar{font-family:var(--f-ar);font-weight:700;font-size:1.4rem}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+@media (max-width:520px){.opt{min-height:118px}.buddy img{width:58px;height:58px}.mode{min-height:132px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg"><link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
+<meta property="og:image" content="https://mohamedmobark94-a11y.github.io/Games/assets/brand/og.png">
+<meta property="og:title" content="صيد الكلمات">
+<meta name="description" content="صيد الكلمات — free interactive Arabic listening and reading game by teacher Mohamed Mobark.">
+<link rel="canonical" href="https://mohamedmobark94-a11y.github.io/Games/games/word-catch.html">
+<meta name="theme-color" content="#FFF8EC">
+<link rel="stylesheet" href="../assets/brand/day.css">
+</head><body class="tq-i18n">
+<div class="wrap">
+<header class="top">
+  <h1 style="flex:1 1 260px"><span class="ui-ar">صَيْدُ الكَلِمَات</span><span class="ui-en">Word Catch</span> 🎣<small><span class="ui-ar">اسمع الكلمة العربية أو اقرأها، ثم اصطد الصورة الصحيحة.</span><span class="ui-en">Hear or read the Arabic word, then catch the right picture.</span></small></h1>
+  <button class="tbtn" id="homeB" hidden><span class="ui-ar">↺ نوع اللعب</span><span class="ui-en">↺ Game mode</span></button>
+  <button class="tbtn" data-tq-sound aria-label="Sound"></button>
+</header>
+<div class="buddy"><img id="bImg" src="../assets/img/brand3d/omar-face.webp" alt="Omar"><div class="bubble" id="bub" aria-live="polite"></div></div>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<section class="stage" id="stage"></section>
+</div>
+<script>
+const $=s=>document.querySelector(s),{U}=TQI;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* [audio key, word with vowels, English, picture] — audio in assets/voice/ar/shapes1 (gTTS) */
+const WORDS=[['bab','بَاب','door','🚪'],['kitab','كِتَاب','book','📖'],['qalam','قَلَم','pen','✏️'],['shams','شَمْس','sun','☀️'],['qamar','قَمَر','moon','🌙'],
+ ['samaka','سَمَكَة','fish','🐟'],['bayt','بَيْت','house','🏠'],['najma','نَجْمَة','star','⭐'],['walad','وَلَد','boy','👦'],['tuffaha','تُفَّاحَة','apple','🍎'],
+ ['qitt','قِطّ','cat','🐱'],['fil','فِيل','elephant','🐘'],['ayn','عَيْن','eye','👁️'],['masjid','مَسْجِد','mosque','🕌'],['shajara','شَجَرَة','tree','🌳'],
+ ['nahla','نَحْلَة','bee','🐝'],['sayyara','سَيَّارَة','car','🚗'],['miftah','مِفْتَاح','key','🔑'],['laban','لَبَن','milk','🥛'],['khubz','خُبْز','bread','🍞'],
+ ['kalb','كَلْب','dog','🐕'],['inab','عِنَب','grapes','🍇'],['batta','بَطَّة','duck','🦆'],['kursi','كُرْسِيّ','chair','🪑']];
+const ROUNDS=10,buddies=[['omar-face','عُمَر','Omar'],['maryam-face','مَرْيَم','Maryam']];
+let mode,deck,round,cur,tries,stars,res,seen;
+function say(ar,en){const b=buddies[(round||0)%2];$('#bImg').src='../assets/img/brand3d/'+b[0]+'.webp';$('#bImg').alt=b[2];$('#bub').innerHTML='<b>'+U(b[1],b[2])+':</b> '+U(ar,en)}
+let aud;function playWord(k){if(window.TQFX&&TQFX.muted)return;try{if(window.TQFX&&TQFX.stop)TQFX.stop();if(aud)aud.pause();aud=new Audio('../assets/voice/ar/shapes1/'+k+'.mp3');aud.play().catch(()=>{});const h=$('#hear');if(h){h.classList.remove('play');void h.offsetWidth;h.classList.add('play')}}catch(_){}}
+function drawProg(){$('#prog').innerHTML=Array.from({length:ROUNDS},(_,i)=>`<i class="${i===round?'now':''} ${res[i]===1?'s':res[i]===0?'x':''}">${res[i]===1?'⭐':res[i]===0?'✓':''}</i>`).join('')}
+
+function menu(){round=0;$('#prog').innerHTML='';$('#homeB').hidden=true;
+  $('#stage').innerHTML=`<div class="ask">${U('كَيْفَ تُرِيدُ أَنْ تَلْعَب؟','How do you want to play?')}</div>
+   <div class="modes"><button class="mode" data-m="listen"><span class="i">🎧</span><b>${U('اسْمَعْ وَاخْتَرْ','Listen & pick')}</b><span>${U('تَسْمَعُ الكَلِمَة، وَتَخْتَارُ صُورَتَهَا','Hear the word, pick its picture')}</span></button>
+   <button class="mode" data-m="read"><span class="i">👀</span><b>${U('اقْرَأْ وَاخْتَرْ','Read & pick')}</b><span>${U('تَقْرَأُ الكَلِمَة، وَتَخْتَارُ صُورَتَهَا','Read the word, pick its picture')}</span></button></div>`;
+  say('أَهْلًا! سَنَصْطَادُ كَلِمَاتٍ عَرَبِيَّة. اخْتَرْ نَوْعَ اللَّعِب.','Hello! Let’s catch some Arabic words. Choose a game mode.');
+  $('#stage').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;start()})}
+
+function start(){deck=shuffle(WORDS).slice(0,ROUNDS);round=0;stars=0;res=[];seen=[];$('#homeB').hidden=false;show()}
+function show(){cur=deck[round];tries=0;
+  const others=shuffle(WORDS.filter(w=>w!==cur)).slice(0,2),opts=shuffle([cur,...others]),listen=mode==='listen';
+  $('#stage').innerHTML=`<div class="cue">${listen?`<button class="hearBig" id="hear" aria-label="Listen"><span><span class="i">🔊</span><br>${U('اسْمَعْ','Listen')}</span></button>`:''}
+     <div class="word ${listen?'hidden':''}" id="word" lang="ar">${cur[1]}</div>
+     ${listen?'':`<button class="ghost" id="hear">🔊 ${U('اسْمَعِ الكَلِمَة','Hear the word')}</button>`}</div>
+   <div class="ask">${U(listen?'أَيُّ صُورَةٍ لِهَذِهِ الكَلِمَة؟':'اقْرَأِ الكَلِمَة. أَيُّ صُورَةٍ لَهَا؟',listen?'Which picture is this word?':'Read the word. Which picture is it?')}</div>
+   <div class="opts" id="opts">${opts.map(w=>`<button class="opt" data-k="${w[0]}" aria-label="${w[2]}"><span class="p" aria-hidden="true">${w[3]}</span><span class="l"></span></button>`).join('')}</div>
+   <div id="after"></div>`;
+  $('#hear').onclick=()=>playWord(cur[0]);
+  if(listen){say('اسْتَمِعْ جَيِّدًا، ثُمَّ اخْتَرِ الصُّورَة.','Listen carefully, then pick the picture.');setTimeout(()=>playWord(cur[0]),350)}
+  else say('اقْرَأْ وَحْدَك، ثُمَّ اخْتَرِ الصُّورَة. يُمْكِنُكَ أَنْ تَسْمَعَ الكَلِمَة.','Read it by yourself, then pick the picture. You can tap to hear it.');
+  $('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;tries++;
+    if(b.dataset.k===cur[0]){res[round]=tries===1?1:0;if(tries===1)stars++;seen.push(cur);
+      document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const w=WORDS.find(x=>x[0]===o.dataset.k);o.querySelector('.l').innerHTML=`<span class="ar" lang="ar">${w[1]}</span> · ${w[2]}`});
+      b.classList.add('right');$('#word').classList.remove('hidden');window.TQFX&&TQFX.ok(b);setTimeout(()=>playWord(cur[0]),650);
+      $('#after').innerHTML=`<div class="row"><button class="big" id="next">${round<ROUNDS-1?U('التَّالِي ←','Next →'):U('النَّتِيجَة 🏁','Results 🏁')}</button></div>`;
+      say(tries===1?'أَحْسَنْتَ! رَدِّدِ الكَلِمَةَ مَعِي.':'صَحِيح! رَدِّدِ الكَلِمَةَ مَعِي.',tries===1?'Well done! Repeat the word with me.':'Correct! Repeat the word with me.');
+      $('#next').onclick=()=>{round++;drawProg();round<ROUNDS?show():finish()};drawProg();$('#next').focus({preventScroll:true})}
+    else{b.classList.add('wrong');b.disabled=true;window.TQFX&&TQFX.bad(b);
+      say(listen?'حَاوِلْ مَرَّةً أُخْرَى. اسْمَعْ مَرَّةً ثَانِيَة.':'حَاوِلْ مَرَّةً أُخْرَى. اقْرَأِ الحُرُوفَ بِبُطْء.',listen?'Try again. Listen once more.':'Try again. Read the letters slowly.');
+      if(listen)setTimeout(()=>playWord(cur[0]),900)}};
+  drawProg()}
+
+function finish(){const n=stars,full=n>=8;$('#prog').innerHTML='';
+  $('#stage').innerHTML=`<div class="end"><img src="../assets/img/brand3d/${full?'omar':'maryam'}.webp" alt=""><h2>${U(full?'مُمْتَاز!':'عَمَلٌ جَمِيل!',full?'Excellent!':'Nice work!')}</h2>
+   <div class="stars">${'⭐'.repeat(Math.max(1,Math.round(n/2)))}</div>
+   <div style="font-weight:800;font-size:1.2rem">${U('نُجُومُكَ: '+n+' مِنْ '+ROUNDS,'Your stars: '+n+' of '+ROUNDS)}</div>
+   <div style="font-weight:700;color:var(--muted)">${U('كَلِمَاتٌ اصْطَدْتَهَا (المَسْ لِتَسْمَع):','Words you caught (tap to hear):')}</div>
+   <div class="learnt">${seen.map(w=>`<button data-k="${w[0]}"><span aria-hidden="true">${w[3]}</span><span class="ar" lang="ar">${w[1]}</span></button>`).join('')}</div>
+   <div class="row"><button class="big" id="again">${U('العَبْ مَرَّةً أُخْرَى ↻','Play again ↻')}</button><button class="ghost" id="other">${mode==='listen'?U('👀 جَرِّبِ القِرَاءَة','👀 Try reading'):U('🎧 جَرِّبِ الاسْتِمَاع','🎧 Try listening')}</button></div></div>`;
+  say(full?'رَائِع! اصْطَدْتَ كَلِمَاتٍ كَثِيرَة.':'أَحْسَنْتَ! العَبْ مَرَّةً أُخْرَى لِتَجْمَعَ نُجُومًا أَكْثَر.',full?'Amazing! You caught lots of words.':'Well done! Play again to collect more stars.');
+  window.TQFX&&TQFX.win();
+  $('.learnt').onclick=e=>{const b=e.target.closest('button');if(b)playWord(b.dataset.k)};
+  $('#again').onclick=start;$('#other').onclick=()=>{mode=mode==='listen'?'read':'listen';start()}}
+
+$('#homeB').onclick=menu;
+TQI.relabel();menu();
+</script>
+<script src="../tq-fx.js"></script>
+<!--tq-nav--><script src="../tq-nav.js"></script>
+</body></html>
