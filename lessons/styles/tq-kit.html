@@ -637,7 +637,7 @@ W.verse=o=>add(o,()=>`<div class="ayat">${o.ayat.map((x,i)=>`<div class="aya" da
  {center:true,enter:el=>voice('listen')});
 
 W.finish=o=>add(o,()=>`<div class="rw"><div class="pic">${o.img?`<div style="position:relative">${pic(o.img,'wide')}<div class="badge" data-fs>★ ${AN(STARS)}</div></div>`:`<div class="big" style="text-align:center">🏆</div><div class="badge" data-fs style="position:static;align-self:center">★ ${AN(STARS)}</div>`}</div>
- <div class="body" style="gap:14px;overflow:auto">${(o.rows||[]).map(r=>`<div class="sumr"><div class="se q">${r.ex||''}</div><div class="st">${L(r.t)}</div><div class="sw">${L(r.when||'')}</div></div>`).join('')}
+ <div class="body" style="gap:14px;overflow:auto">${(o.rows||[]).map(r=>`<div class="sumr"><div class="se q">${r.ex&&typeof r.ex==='object'?L(r.t):r.ex||''}</div><div class="st">${L(r.ex&&typeof r.ex==='object'?r.ex:r.t)}</div><div class="sw">${L(r.when||'')}</div></div>`).join('')}
  ${o.hw?`<div class="hq" style="font-size:30px;margin-top:6px">${L(UI.home)}</div>${o.hw.map(h=>`<button class="task"><i>✓</i><span>${L(h)}</span></button>`).join('')}`:''}
  ${o.hwLink?`<a class="btn alt" href="${esc(o.hwLink)}" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">${L(UI.openHw)} ↗</a>`:''}${o.next?`<div class="chip">${L(UI.nextL)}: ${L(o.next)}</div>`:''}</div></div>`,
  el=>{const t=$$('.task',el);t.forEach(b=>b.onclick=()=>{b.classList.add('on');fx.tap();if(t.every(x=>x.classList.contains('on')))win(el)})},
