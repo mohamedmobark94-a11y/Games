@@ -16,6 +16,11 @@
               both   : trace first, then from memory.
               The picture of his handwriting is sent with the homework (📥 Submissions).   Score: one point per ayah (≤ 1 mistake). */
 (function(){
+  /* tajweed rules by quran.com class: [Arabic, English, why] — also used by hw/journey.js */
+  window.TQ_RULES = {madda_normal: ['مد طبيعي', 'Natural madd', 'حركتان، لا همز ولا سكون بعده'], madda_permissible: ['مد جائز', 'Permissible madd', 'منفصل أو عارض للسكون'], madda_obligatory: ['مد واجب متصل', 'Obligatory madd', 'همزة بعد حرف المد في نفس الكلمة'], madda_necessary: ['مد لازم', 'Necessary madd', 'سكون أصلي بعد حرف المد: ٦ حركات'],
+      ghunnah: ['غنة', 'Ghunnah', 'نون أو ميم مشددة'], ikhafa: ['إخفاء حقيقي', 'Ikhfaʾ', 'نون ساكنة أو تنوين قبل حروف الإخفاء'], ikhafa_shafawi: ['إخفاء شفوي', 'Ikhfaʾ shafawi', 'ميم ساكنة قبل الباء'], iqlab: ['إقلاب', 'Iqlab', 'نون ساكنة أو تنوين قبل الباء'],
+      idgham_ghunnah: ['إدغام بغنة', 'Idgham with ghunnah', 'نون ساكنة أو تنوين قبل (ينمو)'], idgham_wo_ghunnah: ['إدغام بغير غنة', 'Idgham without ghunnah', 'نون ساكنة أو تنوين قبل اللام أو الراء'], idgham_shafawi: ['إدغام شفوي', 'Idgham shafawi', 'ميم ساكنة قبل ميم'],
+      qalaqah: ['قلقلة', 'Qalqalah', 'حرف من (قطب جد) ساكن'], laam_shamsiyah: ['لام شمسية', 'Shamsi laam', 'لام «ال» تُدغم ولا تُنطق']};
   const API = 'https://api.quran.com/api/v4/', WBW = 'https://audio.qurancdn.com/';
   const FONT = '"Amiri Quran","Amiri",serif';
   const CSS = `
@@ -713,10 +718,7 @@ html[lang=en] .qlz{direction:ltr}html[lang=en] .qlz .ans b{display:inline-block;
         return {help: {ar: '🎧 استمع إلى القارئ، ثم اختر الآية التي سمعتها', en: '🎧 Listen to the reciter, then pick the ayah you heard'}, opts: m.opts, a: m.a, say: v.n, auto: 1, big: 1, mark: v.n}; })), '🎧', L('استمع واختر', 'Listen & pick'));
     }
     /* 🎨 which tajweed rule is coloured? (marks from quran.com) */
-    const RULES = {madda_normal: ['مد طبيعي', 'Natural madd', 'حركتان، لا همز ولا سكون بعده'], madda_permissible: ['مد جائز', 'Permissible madd', 'منفصل أو عارض للسكون'], madda_obligatory: ['مد واجب متصل', 'Obligatory madd', 'همزة بعد حرف المد في نفس الكلمة'], madda_necessary: ['مد لازم', 'Necessary madd', 'سكون أصلي بعد حرف المد: ٦ حركات'],
-      ghunnah: ['غنة', 'Ghunnah', 'نون أو ميم مشددة'], ikhafa: ['إخفاء حقيقي', 'Ikhfaʾ', 'نون ساكنة أو تنوين قبل حروف الإخفاء'], ikhafa_shafawi: ['إخفاء شفوي', 'Ikhfaʾ shafawi', 'ميم ساكنة قبل الباء'], iqlab: ['إقلاب', 'Iqlab', 'نون ساكنة أو تنوين قبل الباء'],
-      idgham_ghunnah: ['إدغام بغنة', 'Idgham with ghunnah', 'نون ساكنة أو تنوين قبل (ينمو)'], idgham_wo_ghunnah: ['إدغام بغير غنة', 'Idgham without ghunnah', 'نون ساكنة أو تنوين قبل اللام أو الراء'], idgham_shafawi: ['إدغام شفوي', 'Idgham shafawi', 'ميم ساكنة قبل ميم'],
-      qalaqah: ['قلقلة', 'Qalqalah', 'حرف من (قطب جد) ساكن'], laam_shamsiyah: ['لام شمسية', 'Shamsi laam', 'لام «ال» تُدغم ولا تُنطق']};
+    const RULES = window.TQ_RULES;
     const tjc = {}, tajw = (s, a) => tjc[s + ':' + a] = tjc[s + ':' + a] || fetch(API + 'quran/verses/uthmani_tajweed?verse_key=' + s + ':' + a).then(r => r.json()).then(j => ((j.verses || [])[0] || {}).text_uthmani_tajweed || '');
     function qrule(x, i){
       choose(x, i, () => { const L2 = []; for(let a = x.from; a <= x.to; a++) L2.push(a);

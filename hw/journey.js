@@ -7,7 +7,10 @@
    Teacher: ⏸ pause / ▶ resume (Space), ⏭ skip (→ / ←), ✕ end.
    💬 cheer bar (sound effects + big message, no voice) · 🖍️ interactive board: pen / highlighter / eraser, colours, undo, clear,
    chalkboard / whiteboard (D or G1 = pen on/off, G2 = next tool; pen + palm rejection; ink is cleared on each new question).
-   TQJ.run({s, from, to, types:['next','prev','first','end','hear','hunt','miss','order','hide'], n:6, rounds:2, mode, theme, name, xo, onExit}) */
+   TQJ.run({s, from, to, types:['next','prev','first','end','hear','hunt','miss','order','hide','balloon','match','rule','mem','write'], n:6|'all', rounds:2, mode, wmode, theme, name, xo, onExit})
+   How the questions are picked (plan): types come from a shuffled bag (every picked game appears before any repeats; the journey grows
+   when fewer questions than games were asked for), and inside a game the least-asked ayah / word / question wins. What was asked is kept
+   per student + surah in localStorage «tq-jh», so the next journey carries on with what has not been asked yet. */
 (function(){
   const API = 'https://api.quran.com/api/v4/', WBW = 'https://audio.qurancdn.com/', HUS = 'https://everyayah.com/data/Husary_Muallim_128kbps/';
   const CSS = `
@@ -78,6 +81,23 @@
 .jpen hr{border:0;border-top:1px solid #DCE6F0;margin:2px 0;width:100%}
 .jpen.min>*:not([data-pt=toggle]){display:none}
 @media (max-width:600px){.jpen{top:auto;bottom:8px;transform:none;flex-direction:row;flex-wrap:wrap;max-width:calc(100vw - 20px)}.jpen button{width:40px;height:40px}}
+/* balloons, memory cards, tajweed mark, writing pad, ayah map */
+.jsky{position:relative;height:330px;overflow:hidden;border-radius:18px;margin-top:12px;background:linear-gradient(#D9EEFF,#F6FBFF);direction:ltr}
+.jbal{position:absolute;bottom:-150px;width:112px;height:126px;margin-left:-56px;border:0;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75),transparent 26%),var(--c);color:#fff;font:400 1.8rem/1.3 "QHafs","Amiri Quran",serif;text-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;animation:jfloat var(--d) linear var(--dl) infinite;direction:rtl;padding:0 6px}
+.jbal:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:34px;background:rgba(0,0,0,.22)}
+@media (max-width:600px){.jcards{grid-template-columns:1fr 1fr}.jbal{width:84px;height:96px;margin-left:-42px;font-size:1.2rem}}
+@keyframes jfloat{to{transform:translateY(-500px)}}
+.jcards{display:grid;grid-template-columns:repeat(var(--cc,3),1fr);gap:12px;margin-top:12px}
+.jmc{font:400 1.35rem/1.8 "QHafs","Amiri Quran",serif;direction:rtl;min-height:104px;border:2px solid var(--jline);border-radius:18px;background:#fff;color:#1b1b1b;cursor:pointer;padding:8px 12px}
+.jmc:not(.up){background:linear-gradient(135deg,var(--j1),var(--j3));color:transparent;position:relative}
+.jmc:not(.up):after{content:"📖";position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;color:#fff}
+.jmc.sel{border-color:var(--j1);box-shadow:0 0 0 3px var(--j2)}.jmc.got{border-color:var(--jok);background:#E6F7EE}.jmc.no{border-color:var(--jbad);background:#FDECEA}
+.jay .jmk{background:#FFE08A;color:#7A3E00;border-radius:4px}
+.jdots{display:flex;gap:10px;justify-content:center;margin-top:12px}.jdots i{width:22px;height:22px;border-radius:50%;background:#E3EAF1;transition:.3s}.jdots i.on{background:var(--j3);transform:scale(1.15)}
+.jpad{position:relative;height:270px;border:2px dashed var(--j1);border-radius:18px;margin-top:10px;background:#FFFEFA;overflow:hidden}
+.jpad span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 clamp(2.6rem,8vw,5.2rem)/1.7 "QHafs","Amiri Quran",serif;direction:rtl;color:#C9D3DD;padding:0 14px}
+.jpad.mem span{visibility:hidden}.jpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.jmap{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.jmap span{min-width:40px;border-radius:12px;padding:4px 8px;font-weight:800;background:#EDF1F5;color:#5B6B7C}.jmap .g{background:#D8F5E4;color:#0C6B3F}.jmap .r{background:#FDE2E0;color:#A32A22}
 @keyframes jin{from{transform:scale(.5);opacity:0}}
 @keyframes jpop{50%{transform:scale(1.25)}}
 @media (max-width:600px){.jw{font-size:calc(1.6rem * var(--jz,1))}.jopt{font-size:calc(1.25rem * var(--jz,1))}}`;
@@ -99,17 +119,23 @@
   try{ if(!window.__qhf){ window.__qhf = 1; const f = new FontFace('QHafs', 'url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2)'); document.fonts.add(f); f.load().catch(() => {}); } }catch(_){}
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
+  /* how many questions: what the teacher asked for, but never fewer than the games he picked ('all' = every game and every ayah) */
+  const count = (types, ayat, n, rounds) => { const all = n === 'all', t = Math.min(40, all ? Math.max(5, types, ayat) : Math.max((n || 6) * (rounds || 1), types)); return {total: t, rounds: all ? Math.max(1, Math.ceil(t / 7)) : (rounds || 1)}; };
+  const HK = 'tq-jh', hload = () => { try{ return JSON.parse(localStorage.getItem(HK)) || {}; }catch(_){ return {}; } };
+
   function run(o){
     if(!document.getElementById('tqJCss')){ const st = document.createElement('style'); st.id = 'tqJCss'; st.textContent = CSS; document.head.appendChild(st); }
     const E = () => window.TQHW && TQHW.lang === 'en', L = (ar, en) => E() ? en : ar;
     const g = o.host, FX = window.TQFX || {ok(){}, bad(){}, win(){}, tap(){}};
     const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const N = Math.max(5, Math.min(7, o.n || 6)), RN = Math.max(1, Math.min(3, o.rounds || 1)), learn = o.mode === 'learn', TIME = 30;
+    let RN = 1; const learn = o.mode === 'learn', TIME = 30;
     const NAME = {next: ['⏭', 'ما الآية التالية؟', 'Which ayah comes next?'], prev: ['⏮', 'ما الآية السابقة؟', 'Which ayah comes before?'],
       first: ['🚪', 'بماذا تبدأ الآية؟', 'How does the ayah start?'], end: ['🏁', 'كيف تنتهي الآية؟', 'How does the ayah end?'],
       hear: ['🎧', 'استمع: أيّ آية سمعت؟', 'Listen: which ayah did you hear?'], hunt: ['🎯', 'اسمع الكلمة واضغط عليها في الآية', 'Hear the word and tap it in the ayah'],
-      miss: ['🧩', 'ما الكلمة المخفية؟', 'Which word is hidden?'], order: ['🔀', 'رتّب الكلمات', 'Put the words in order'], hide: ['🙈', 'اقرأ الآية من حفظك', 'Recite the ayah from memory']};
-    let A = [], X = [], Q = [], qi = 0, stars = 0, res = {}, paused = false, timer = null, tleft = 0, after = null, au = null, gen = 0, zoom = 1;
+      miss: ['🧩', 'ما الكلمة المخفية؟', 'Which word is hidden?'], order: ['🔀', 'رتّب الكلمات', 'Put the words in order'], hide: ['🙈', 'اقرأ الآية من حفظك', 'Recite the ayah from memory'],
+      balloon: ['🎈', 'فرقع البالونات بترتيب الآية', 'Pop the balloons in order'], match: ['🃏', 'صِل نصفَي كل آية', 'Match the two halves of each ayah'],
+      rule: ['🎨', 'ما حكم الجزء الملوّن؟', 'Which rule is coloured?'], mem: ['🎙️', 'استمع وردّد', 'Listen and repeat'], write: ['✍️', 'اكتب بالقلم', 'Write with the pen']};
+    let A = [], X = [], Q = [], TJ = [], skipped = [], missed = [], ayRes = {}, qi = 0, stars = 0, res = {}, paused = false, timer = null, tleft = 0, after = null, au = null, gen = 0, zoom = 1;
     const wrap = document.createElement('div'); wrap.className = 'jr ' + (o.theme || 'boy'); g.innerHTML = ''; g.appendChild(wrap);
     wrap.innerHTML = '<div class="jcard"><div class="jq" style="text-align:center;margin-top:120px">⏳ ' + L('نجهّز الرحلة…', 'Getting the journey ready…') + '</div></div>';
 
@@ -179,38 +205,61 @@
     const clearInk = () => { if(!P.board){ P.strokes = []; paint(); } };
 
     /* ---------- build the questions ---------- */
-    function make(t){
-      const R = A.filter(v => v.words.length >= 2), pick = a => a[Math.random() * a.length | 0];
-      const others = (v, f) => shuffle(X.filter(y => y.n !== v.n)).map(f).filter((x, k, a) => x && a.indexOf(x) === k);
-      const mc = (right, wrong) => { const all = shuffle([right].concat(wrong.filter(w => w !== right).slice(0, 2))); return {opts: all, a: all.indexOf(right)}; };
-      if(t === 'next' || t === 'prev'){ const C = R.filter(v => X.some(y => y.n === v.n + (t === 'next' ? 1 : -1))); if(!C.length) return null; const v = pick(C), w = X.find(y => y.n === v.n + (t === 'next' ? 1 : -1));
-        const k = Math.min(4, w.words.length), m = mc(short(w, k), others(w, y => short(y, Math.min(4, y.words.length)))); if(m.opts.length < 2) return null;
-        return {t, v, show: v, ans: w, say: v.n, after: w.n, ...m, key: v.words[0].t}; }
-      if(t === 'first' || t === 'end'){ const C = R.filter(v => v.words.length >= 4); if(!C.length) return null; const v = pick(C), k = Math.max(2, Math.min(3, Math.floor(v.words.length / 2)));
-        const m = mc(short(v, k, t), others(v, y => y.words.length >= k ? short(y, k, t) : null)); if(m.opts.length < 2) return null;
-        const hid = new Set(t === 'first' ? [...Array(k).keys()] : [...Array(k).keys()].map(j => v.words.length - 1 - j));
-        return {t, v, hid, say: v.n, after: v.n, ...m, key: t === 'first' ? v.words[0].t : v.words[v.words.length - 1].t}; }
-      if(t === 'hear'){ const v = pick(A), m = mc(short(v, Math.min(5, v.words.length)), others(v, y => short(y, Math.min(5, y.words.length)))); if(m.opts.length < 2) return null; return {t, v, say: v.n, ...m}; }
-      if(t === 'hunt'){ const v = pick(R), C = v.words.map((w, k) => k).filter(k => v.words[k].t.replace(/[^ء-ي]/g, '').length >= 2); if(!C.length) return null; const k = pick(C); return {t, v, k, key: v.words[k].t}; }
-      if(t === 'miss'){ const v = pick(R), C = v.words.map((w, k) => k).filter(k => v.words[k].t.replace(/[^ء-ي]/g, '').length >= 2); if(!C.length) return null; const k = pick(C);
-        const pool = shuffle([...new Set(X.flatMap(y => y.words.map(w => w.t)))].filter(w => w !== v.words[k].t && w.replace(/[^ء-ي]/g, '').length >= 2));
-        const m = mc(v.words[k].t, pool); if(m.opts.length < 2) return null; return {t, v, k, say: v.n, after: v.n, ...m, key: v.words[k].t}; }
-      if(t === 'order'){ const v = pick(R), len = Math.min(learn ? 4 : 5, v.words.length), st = Math.max(0, Math.random() * (v.words.length - len + 1) | 0);
-        return {t, v, seq: v.words.slice(st, st + len).map((w, j) => ({w, j: st + j})), say: v.n}; }
-      if(t === 'hide') return {t, v: pick(A), say: null};
-      return null;
+    const bare = t => t.replace(/[^ء-ي]/g, ''), WR = o.theme === 'teen' ? 3 : 2, RU = window.TQ_RULES || {};
+    /* every question a game can ask from these ayat. id = the question itself; tag = what it is about (a word, a pair of ayat) */
+    function cands(t){
+      const R = A.filter(v => v.words.length >= 2), out = [], add = (v, id, tag, x) => out.push(Object.assign({t, v, id: t + ':' + v.n + ':' + id, tag, ay: [v.n]}, x));
+      const parts = (v, len, f) => { for(let k = 0; k < v.words.length; k += len) f(Math.max(0, Math.min(k, v.words.length - len))); };
+      if(t === 'next' || t === 'prev') R.forEach(v => { const d = t === 'next' ? 1 : -1; if(X.some(y => y.n === v.n + d)) add(v, '', 'p' + Math.min(v.n, v.n + d)); });
+      else if(t === 'first' || t === 'end') R.filter(v => v.words.length >= 4).forEach(v => add(v, '', t + v.n));
+      else if(t === 'hear' || t === 'hide' || t === 'mem') A.forEach(v => add(v, '', t + v.n));
+      else if(t === 'hunt' || t === 'miss') R.forEach(v => v.words.forEach((w, k) => { if(bare(w.t).length >= 2) add(v, k, 'w' + bare(w.t), {k}); }));
+      else if(t === 'order' || t === 'balloon'){ const len = t === 'order' ? (learn ? 4 : 5) : (learn ? 4 : 6); R.forEach(v => parts(v, len, st => add(v, st, 'o' + v.n + '.' + st, {st, len: Math.min(len, v.words.length)}))); }
+      else if(t === 'write') A.forEach(v => parts(v, 3, st => add(v, st, 'c' + v.n + '.' + st, {st, len: Math.min(3, v.words.length)})));
+      else if(t === 'match'){ const G = Math.min(R.length, o.theme === 'teen' ? 4 : 3); if(G >= 2) for(let k = 0; k < R.length; k += G){ const set = R.slice(Math.max(0, Math.min(k, R.length - G))).slice(0, G); add(set[0], 'm', 'm' + set[0].n, {set, ay: set.map(v => v.n)}); } }
+      else if(t === 'rule') TJ.forEach(x => { const v = A.find(y => y.n === x.a); if(v) add(v, x.n, 'r' + x.c, {seg: x}); });
+      const seen = new Set(); return out.filter(c => !seen.has(c.id) && seen.add(c.id));
     }
+    function make(c){
+      const {t, v} = c, others = f => shuffle(X.filter(y => y.n !== v.n)).map(f).filter((x, k, a) => x && a.indexOf(x) === k);
+      const mc = (right, wrong) => { const all = shuffle([right].concat(wrong.filter(w => w !== right).slice(0, WR))); return all.length < 2 ? null : {opts: all, a: all.indexOf(right)}; };
+      let m;
+      if(t === 'next' || t === 'prev'){ const w = X.find(y => y.n === v.n + (t === 'next' ? 1 : -1)), sh = y => short(y, Math.min(4, y.words.length)), me = sh(v);
+        m = mc(sh(w), shuffle(X.filter(y => y.n !== v.n && y.n !== w.n)).map(sh).filter((x, k, a) => x !== me && a.indexOf(x) === k)); return m && {...c, ...m, say: v.n, after: w.n, key: v.words[0].t}; }
+      if(t === 'first' || t === 'end'){ const k = Math.max(2, Math.min(3, Math.floor(v.words.length / 2))); m = mc(short(v, k, t), others(y => y.words.length >= k ? short(y, k, t) : null));
+        const hid = new Set([...Array(k).keys()].map(j => t === 'first' ? j : v.words.length - 1 - j));
+        return m && {...c, ...m, hid, say: v.n, after: v.n, key: t === 'first' ? v.words[0].t : v.words[v.words.length - 1].t}; }
+      if(t === 'hear'){ const sh = y => short(y, Math.min(5, y.words.length)); m = mc(sh(v), others(sh)); return m && {...c, ...m, say: v.n}; }
+      if(t === 'miss'){ const me = v.words[c.k].t, pool = shuffle([...new Set(X.flatMap(y => y.words.map(w => w.t)))].filter(w => bare(w) !== bare(me) && bare(w).length >= 2)); m = mc(me, pool); return m && {...c, ...m, say: v.n, after: v.n, key: me}; }
+      if(t === 'hunt') return {...c, key: v.words[c.k].t};
+      if(t === 'order' || t === 'balloon' || t === 'write') return {...c, seq: v.words.slice(c.st, c.st + c.len).map((w, j) => ({w, j: c.st + j})), say: v.n};
+      if(t === 'rule'){ const near = [...new Set(TJ.map(x => x.c))].filter(k => k !== c.seg.c), far = Object.keys(RU).filter(k => k !== c.seg.c && !near.includes(k)), rk = shuffle([c.seg.c].concat(shuffle(near).concat(shuffle(far)).slice(0, WR))); return {...c, rk, opts: rk, a: rk.indexOf(c.seg.c), say: v.n}; }
+      return {...c};
+    }
+    /* the memory of what was asked: per student + surah */
+    const hk = (o.name || '') + '|' + o.s; let H = hload()[hk] || {q: {}, a: {}, t: {}};
+    const hsave = () => { try{ const all = hload(); delete all[hk]; all[hk] = H; const ks = Object.keys(all); while(ks.length > 15) delete all[ks.shift()]; localStorage.setItem(HK, JSON.stringify(all)); }catch(_){} };
     function plan(){
-      const types = (o.types || []).filter(t => NAME[t]), use = types.length ? types : ['next', 'miss', 'hear', 'hunt', 'order'], out = [];
-      for(let r = 0; r < RN; r++){ let last = '', tries = 0, c = 0; while(c < N && tries < 80){ tries++;
-        const ok = use.filter(t => t !== last || use.length === 1), t = ok[Math.random() * ok.length | 0], q = make(t);
-        if(!q) continue; q.round = r; out.push(q); last = t; c++; } }
+      const asked = (o.types || []).filter(t => NAME[t]), use0 = asked.length ? asked : ['next', 'miss', 'hear', 'hunt', 'order'], C = {};
+      use0.forEach(t => { C[t] = cands(t).filter(c => make(c)); });
+      const use = use0.filter(t => C[t].length); skipped = use0.filter(t => !C[t].length); if(!use.length) return [];
+      const c = count(use.length, A.length, o.n, o.rounds), out = [], idU = {}, tagU = {}, ayU = {}; RN = c.rounds;
+      let bag = [], last = null;
+      const mix = () => { let b = shuffle(use); if(!out.length){ b.sort((x, y) => (y === 'mem') - (x === 'mem')); } else if(b.length > 1 && last && b[0] === last.t) b.push(b.shift()); return b; };
+      const lt = (x, y) => { for(let i = 0; i < x.length; i++) if(x[i] !== y[i]) return x[i] < y[i]; return false; };
+      while(out.length < c.total){
+        if(!bag.length) bag = mix(); const t = bag.shift(); let best = null, bs = null;
+        C[t].forEach(k => { const n = k.ay.length, sc = [idU[k.id] || 0, k.ay.reduce((z, a) => z + (ayU[a] || 0), 0) / n, last && k.ay.includes(last.v.n) ? 1 : 0, tagU[k.tag] || 0, H.q[k.id] || 0, k.ay.reduce((z, a) => z + (H.a[a] || 0), 0) / n, Math.random()]; if(!bs || lt(sc, bs)){ bs = sc; best = k; } });
+        const q = make(best); idU[best.id] = (idU[best.id] || 0) + 1; tagU[best.tag] = (tagU[best.tag] || 0) + 1; best.ay.forEach(a => { ayU[a] = (ayU[a] || 0) + 1; });
+        out.push(q); last = q; }
+      const per = Math.ceil(out.length / RN); out.forEach((q, i) => { q.round = Math.floor(i / per); }); RN = out[out.length - 1].round + 1;
       return out;
     }
+    const restart = q => { Q = q; qi = 0; stars = 0; res = {}; ayRes = {}; missed = []; show(); };
 
     /* ---------- the frame: progress, stars, teacher controls ---------- */
     function frame(body){
-      const total = Q.length, marks = Array.from({length: RN - 1}, (_, r) => '<u style="inset-inline-start:' + ((r + 1) * N / total * 100) + '%"></u>').join('');
+      const total = Q.length, marks = Q.map((q, i) => i && q.round !== Q[i - 1].round ? '<u style="inset-inline-start:' + (i / total * 100) + '%"></u>' : '').join('');
       wrap.innerHTML = '<div class="jtop"><span class="jrd">' + L('الجولة', 'Round') + ' ' + (Q[qi] ? Q[qi].round + 1 : RN) + ' / ' + RN + ' · ' + L('سؤال', 'Q') + ' ' + Math.min(qi + 1, total) + ' / ' + total + '</span>' +
         '<div class="jbar"><i style="width:' + (qi / total * 100) + '%"></i>' + marks + '</div><span class="jstars" data-st>⭐ ' + stars + '</span>' +
         '<span class="jctl"><button type="button" data-z="-1" title="' + L('صغّر', 'Smaller') + '">🔍−</button><button type="button" data-z="1" title="' + L('كبّر', 'Bigger') + '">🔍+</button>' +
@@ -235,21 +284,25 @@
       clearInterval(timer); if(learn) return; tleft = TIME; const bar = wrap.querySelector('.jtime i'), my = gen;
       timer = setInterval(() => { if(my !== gen){ clearInterval(timer); return; } if(paused) return; tleft -= .1; if(bar) bar.style.width = Math.max(0, tleft / TIME * 100) + '%'; if(tleft <= 0){ clearInterval(timer); onEnd(); } }, 100);
     }
-    const head = q => '<span class="jtype">' + NAME[q.t][0] + ' ' + L(NAME[q.t][1], NAME[q.t][2]) + '</span>' + (learn ? '' : '<div class="jtime"><i></i></div>');
+    const head = q => '<span class="jtype">' + NAME[q.t][0] + ' ' + L(NAME[q.t][1], NAME[q.t][2]) + '</span>' + (learn || !q.opts ? '' : '<div class="jtime"><i></i></div>');
 
     /* ---------- right / wrong / time up ---------- */
+    /* one result per question: for the game, for the ayah, and the memory of what was asked */
+    function tally(q, good){
+      if(q.done) return; q.done = 1; res[q.t] = res[q.t] || [0, 0]; res[q.t][1]++; if(good) res[q.t][0]++; else missed.push(q);
+      q.ay.forEach(a => { ayRes[a] = ayRes[a] || [0, 0]; ayRes[a][1]++; if(good) ayRes[a][0]++; H.a[a] = (H.a[a] || 0) + 1; }); H.q[q.id] = (H.q[q.id] || 0) + 1; hsave(); }
     function win(el, q, first){
-      clearInterval(timer); res[q.t] = res[q.t] || [0, 0]; res[q.t][1]++;
-      if(first){ res[q.t][0]++; stars++; fly(el); }
+      clearInterval(timer); tally(q, first); if(first){ stars++; fly(el); }
       FX.ok(el); confetti(26);
       wrap.querySelectorAll('[data-o],[data-w]').forEach(x => x.dataset.lock = 1);
       const card = wrap.querySelector('.jcard'); card.insertAdjacentHTML('beforeend', '<div class="jcel"><b>' + (first ? '⭐ ' : '✅ ') + L(pick(['أحسنت!', 'ممتاز!', 'رائع!', 'بارك الله فيك!']), pick(['Great job!', 'Excellent!', 'Well done!', 'Super!'])) + '</b></div>');
-      const go = () => later(() => next(), 1300);
+      if(q.t === 'rule' && RU[q.seg.c]){ const f = wrap.querySelector('.jfb'); if(f) f.textContent = '✅ ' + RU[q.seg.c][0] + ': ' + RU[q.seg.c][2]; }
+      const go = () => later(() => next(), q.t === 'rule' ? 3000 : 1300);
       if(learn && q.after && !FX.muted) later(() => sayAyah(q.after, go), 500); else go();
     }
     const pick = a => a[Math.random() * a.length | 0];
     function lose(el, q){ FX.bad(el); if(learn && q.key) setTimeout(() => bigWord(q.key), 350); }
-    function timeUp(q){ res[q.t] = res[q.t] || [0, 0]; res[q.t][1]++; const f = wrap.querySelector('.jfb'); if(f) f.innerHTML = '⏰ ' + L('انتهى الوقت — هذه الإجابة', 'Time is up — here is the answer');
+    function timeUp(q){ tally(q, false); const f = wrap.querySelector('.jfb'); if(f) f.innerHTML = '⏰ ' + L('انتهى الوقت — هذه الإجابة', 'Time is up — here is the answer');
       wrap.querySelectorAll('[data-o]').forEach(b => { if(+b.dataset.o === q.a) b.classList.add('ok'); b.dataset.lock = 1; });
       later(() => next(), 2400); }
     function fly(el){ const r = el.getBoundingClientRect(), t = wrap.querySelector('[data-st]').getBoundingClientRect(), s = document.createElement('div'); s.className = 'jflyst'; s.textContent = '⭐';
@@ -262,9 +315,11 @@
         if(++f < 55) requestAnimationFrame(step); else c.remove(); })(); }
 
     /* ---------- show one question ---------- */
+    const BC = ['#E85D5D', '#E89A1E', '#1FA463', '#1E78E0', '#D9579B', '#7B61FF', '#0FA3A3'];
     function show(){
       gen++; clearInterval(timer); stopAu(); after = null; clearInk();
       const q = Q[qi]; if(!q) return end();
+      q.done = 0;
       if(qi > 0 && Q[qi - 1].round !== q.round && !q.shownRound){ q.shownRound = 1; return roundBreak(q.round); }
       let body = head(q), my = gen;
       const optsH = (cls) => '<div class="jopts" style="--jz:' + zoom + '">' + q.opts.map((t, k) => '<div class="jopt' + (cls || '') + '" data-o="' + k + '">' + t + '</div>').join('') + '</div><div class="jfb"></div>';
@@ -273,8 +328,19 @@
       else if(q.t === 'hear'){ body += '<div class="jbtns"><button type="button" class="jlisten" data-ls>🔊 ' + L('اسمع الآية', 'Hear the ayah') + '</button></div>' + optsH(); }
       else if(q.t === 'miss'){ body += ayHTML(q.v, (w, k) => k === q.k ? '<span class="jw blank" data-b="' + k + '">' + glyph(w) + '</span>' : '<span class="jw" data-w="' + q.v.n + ':' + k + '">' + glyph(w) + '</span>') + optsH(); }
       else if(q.t === 'hunt'){ body += '<div class="jbtns"><button type="button" class="jlisten" data-ls>🔊 ' + L('اسمع الكلمة', 'Hear the word') + '</button></div>' + ayHTML(q.v, (w, k) => '<span class="jw" data-h="' + k + '">' + glyph(w) + '</span>') + '<div class="jfb"></div>'; }
-      else if(q.t === 'order'){ body += ayHTML(q.v, (w, k) => q.seq.some(s => s.j === k) ? '<span class="jw blank" data-b="' + k + '">' + glyph(w) + '</span>' : '<span class="jw" data-w="' + q.v.n + ':' + k + '">' + glyph(w) + '</span>') +
-        '<div class="jpool" style="--jz:' + zoom + '">' + shuffle(q.seq).map(s => '<div class="jopt" data-sq="' + s.j + '">' + s.w.t + '</div>').join('') + '</div><div class="jfb"></div>'; }
+      else if(q.t === 'order' || q.t === 'balloon'){ body += ayHTML(q.v, (w, k) => q.seq.some(s => s.j === k) ? '<span class="jw blank" data-b="' + k + '">' + glyph(w) + '</span>' : '<span class="jw" data-w="' + q.v.n + ':' + k + '">' + glyph(w) + '</span>') +
+        (q.t === 'balloon' ? '<div class="jsky">' + shuffle(q.seq).map((s, k, a) => '<button type="button" class="jbal" data-sq="' + s.j + '" style="--c:' + BC[k % BC.length] + ';left:' + ((k + .5) * 100 / a.length) + '%;--d:' + (15 + Math.random() * 6).toFixed(1) + 's;--dl:-' + (2 + Math.random() * 10).toFixed(1) + 's">' + s.w.t + '</button>').join('') + '</div><div class="jfb"></div>' :
+        '<div class="jpool" style="--jz:' + zoom + '">' + shuffle(q.seq).map(s => '<div class="jopt" data-sq="' + s.j + '">' + s.w.t + '</div>').join('') + '</div><div class="jfb"></div>'); }
+      else if(q.t === 'match'){ if(!q.cards) q.cards = shuffle(q.set.flatMap(v => { const h = Math.ceil(v.words.length / 2), w = v.words.map(y => y.t); return [{n: v.n, h: 1, x: w.slice(0, h).slice(0, 5).join(' ') + ' …'}, {n: v.n, h: 2, x: '… ' + w.slice(h).slice(-5).join(' ') + ' ﴿' + arNum(v.n) + '﴾'}]; }));
+        body += '<div class="jq">' + (learn ? L('اضغط على نصفَي الآية نفسها:', 'Tap the two halves of the same ayah:') : L('اقلب بطاقتين، واقرأ كل بطاقة بصوت عالٍ:', 'Turn two cards and read each one aloud:')) + '</div><div class="jcards" style="--cc:' + q.cards.length / 2 + '">' + q.cards.map((c, k) => '<button type="button" class="jmc' + (learn ? ' up' : '') + '" data-mc="' + k + '">' + c.x + '</button>').join('') + '</div><div class="jfb"></div>'; }
+      else if(q.t === 'rule'){ let n = 0; const html = q.seg.h.replace(/<span class=end>.*?<\/span>/g, '').replace(/<tajweed class=([a-z_]+)>(.*?)<\/tajweed>/g, (m, c, inner) => n++ === q.seg.n ? '<span class="jmk">' + inner + '</span>' : inner).trim();
+        body += '<div class="jay" style="--jz:' + zoom + '"><span class="jtxt" style="font-size:calc(2.1rem * var(--jz,1))">' + html + ' ﴿' + arNum(q.v.n) + '﴾</span></div><div class="jopts">' + q.rk.map((k, i) => '<div class="jopt lt" data-o="' + i + '">' + (E() ? RU[k][1] + ' · ' + RU[k][0] : RU[k][0]) + '</div>').join('') + '</div><div class="jfb"></div>'; }
+      else if(q.t === 'mem'){ body += '<div class="jq">' + L('استمع إلى الشيخ، ثم ردّد وراءه ثلاث مرات.', 'Listen to the reciter, then repeat after him three times.') + '</div>' + ayHTML(q.v) + '<div class="jdots"><i></i><i></i><i></i></div>' +
+        '<div class="jbtns"><button type="button" class="jlisten" data-ls>🔊 ' + L('اسمع الآية', 'Hear the ayah') + '</button><button type="button" class="jbig ok" data-rok>✅ ' + L('ردّدها جيدًا', 'Repeated it well') + '</button></div><div class="jfb"></div>'; }
+      else if(q.t === 'write'){ if(q.wm == null) q.wm = o.wmode === 'memory' || (o.wmode === 'both' && Math.random() < .5); const tx = q.seq.map(s => s.w.t).join(' ');
+        body += '<div class="jq">' + (q.wm ? L('اكتب الكلمات المخفية من حفظك:', 'Write the hidden words from memory:') : L('اكتب فوق الكلمات بالقلم أو بإصبعك:', 'Trace the words with the pen or your finger:')) + '</div>' + ayHTML(q.v, (w, k) => q.wm && q.seq.some(s => s.j === k) ? '<span class="jw blank" data-b="' + k + '">' + glyph(w) + '</span>' : '<span class="jw' + (q.seq.some(s => s.j === k) ? ' say' : '') + '" data-w="' + q.v.n + ':' + k + '">' + glyph(w) + '</span>') +
+          '<div class="jpad' + (q.wm ? ' mem' : '') + '"><span>' + tx + '</span><canvas></canvas></div>' +
+          '<div class="jbtns"><button type="button" class="jbig alt" data-wc>🗑️ ' + L('امسح', 'Clear') + '</button><button type="button" class="jbig alt" data-ws>👁 ' + L('أظهر الكلمات', 'Show the words') + '</button><button type="button" class="jbig ok" data-rok>✅ ' + L('كتبها صحيحة', 'Wrote it right') + '</button><button type="button" class="jbig alt" data-rno>🔁 ' + L('يحتاج إلى مراجعة', 'Needs review') + '</button></div><div class="jfb"></div>'; }
       else if(q.t === 'hide'){ body += '<div class="jq">' + L('اقرأ الآية من حفظك. اضغط على الكلمة المخفية إذا احتجت إلى مساعدة.', 'Recite it from memory. Tap a hidden word if you need help.') + '</div>' +
         ayHTML(q.v, (w, k) => '<span class="jw ghost" data-gh="' + k + '">' + glyph(w) + '</span>') +
         '<div class="jbtns"><button type="button" class="jbig ok" data-rok>✅ ' + L('قرأها صحيحة', 'Recited it right') + '</button><button type="button" class="jbig alt" data-rno>🔁 ' + L('يحتاج إلى مراجعة', 'Needs review') + '</button></div><div class="jfb"></div>'; }
@@ -291,20 +357,40 @@
           else { q.miss = (q.miss || 0) + 1; el.classList.add('no'); setTimeout(() => el.classList.remove('no'), 700); lose(el, q); sayWord(q.v.words[q.k]); } });
         later(h, 500); }
       if(q.t === 'hear'){ const ls = wrap.querySelector('[data-ls]'); ls.onclick = () => sayAyah(q.v.n); later(() => sayAyah(q.v.n), 450); }
-      if(q.t === 'order'){ let pos = 0; const need = q.seq.map(s => s.j);
-        wrap.querySelectorAll('[data-sq]').forEach(el => el.onclick = () => { if(el.dataset.lock || paused) return; const j = +el.dataset.sq;
-          if(j === need[pos]){ el.dataset.lock = 1; el.classList.add('ok'); el.style.visibility = 'hidden'; const b = wrap.querySelector('[data-b="' + j + '"]'); if(b) b.classList.add('fill'); sayWord(q.v.words[j]); pos++;
-            if(pos >= need.length){ setTimeout(() => win(b || el, q, !q.miss), 350); } }
-          else { q.miss = (q.miss || 0) + 1; lose(el, q); if(learn) bigWord(q.v.words[need[pos]].t); } }); }
-      if(q.t === 'hide'){ wrap.querySelectorAll('[data-gh]').forEach(el => el.onclick = () => { el.classList.remove('ghost'); sayWord(q.v.words[+el.dataset.gh]); });
-        wrap.querySelector('[data-rok]').onclick = e => { wrap.querySelectorAll('.ghost').forEach(x => x.classList.remove('ghost')); win(e.currentTarget, q, true); };
-        wrap.querySelector('[data-rno]').onclick = e => { res.hide = res.hide || [0, 0]; res.hide[1]++; wrap.querySelectorAll('.ghost').forEach(x => x.classList.remove('ghost')); lose(e.currentTarget, q); sayAyah(q.v.n, () => later(() => next(true), 900)); }; }
+      if(q.t === 'order' || q.t === 'balloon'){ let pos = 0; const need = q.seq.map(s => s.j);
+        wrap.querySelectorAll('[data-sq]').forEach(el => el.onclick = () => { if(el.dataset.lock || paused || pos >= need.length) return; const w = q.v.words[need[pos]];
+          if(q.v.words[+el.dataset.sq].t === w.t){   /* by the word, so a word that comes twice is right in either place */
+            el.dataset.lock = 1; el.style.visibility = 'hidden'; const b = wrap.querySelector('[data-b="' + need[pos] + '"]'); if(b) b.classList.add('fill'); sayWord(w); pos++; if(FX.tap) FX.tap();
+            if(pos >= need.length) later(() => win(b || el, q, !q.miss), 350); }
+          else { q.miss = (q.miss || 0) + 1; lose(el, q); if(learn) bigWord(w.t); } }); }
+      if(q.t === 'match'){ let open = [], left = q.set.length, lock = false;
+        wrap.querySelectorAll('[data-mc]').forEach(el => el.onclick = () => { if(lock || paused || el.classList.contains('got') || open.includes(el)) return;
+          el.classList.add('up', 'sel'); open.push(el); if(open.length < 2) return;
+          const [x, y] = open, a = q.cards[+x.dataset.mc], b = q.cards[+y.dataset.mc]; open = []; x.classList.remove('sel'); y.classList.remove('sel');
+          const nt = c => c.x.replace(/ ﴿.*$/, ''), twin = c => q.cards.find(z => z.n === c.n && z.h !== c.h);   /* two ayat with the same half: either one is right */
+          if(a.n === b.n || (a.h !== b.h && nt(twin(a)) === nt(b))){ x.classList.add('got'); y.classList.add('got'); left--; if(left){ if(FX.tap) FX.tap(); sayAyah(a.n); } else win(y, q, (q.miss || 0) <= (learn ? 0 : q.set.length)); }
+          else { q.miss = (q.miss || 0) + 1; lock = true; if(learn) FX.bad(y); x.classList.add('no'); y.classList.add('no'); setTimeout(() => { [x, y].forEach(z => { z.classList.remove('no'); if(!learn) z.classList.remove('up'); }); lock = false; }, 1300); } }); }
+      if(q.t === 'mem'){ let n = 0, tk = 0; const D = wrap.querySelectorAll('.jdots i'), f = fb();
+        const go = () => { const my2 = ++tk, t0 = Date.now(); f.textContent = '👂 ' + L('استمع…', 'Listen…'); sayAyah(q.v.n, () => { if(my !== gen || my2 !== tk) return; const len = Math.max(1500, (Date.now() - t0) * 1.1); if(D[n]) D[n].classList.add('on'); n++;
+          f.textContent = '🗣️ ' + L('دورك: ردّد الآن', 'Your turn: repeat now'); if(n < 3) later(() => { if(my2 === tk) go(); }, len); }); };
+        wrap.querySelector('[data-ls]').onclick = () => { if(n >= 3){ n = 0; D.forEach(d => d.classList.remove('on')); } go(); }; later(go, 500); }
+      if(q.t === 'write'){ const pad = wrap.querySelector('.jpad'), c2 = pad.querySelector('canvas'), z = Math.min(2, devicePixelRatio || 1), x2 = c2.getContext('2d'); c2.width = pad.clientWidth * z; c2.height = pad.clientHeight * z; x2.scale(z, z); x2.lineCap = x2.lineJoin = 'round'; x2.strokeStyle = '#1E78E0'; let p = null;
+        const at = e => { const r = c2.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        c2.onpointerdown = e => { c2.setPointerCapture(e.pointerId); p = at(e); x2.beginPath(); x2.arc(p[0], p[1], 3, 0, 7); x2.fillStyle = '#1E78E0'; x2.fill(); };
+        c2.onpointermove = e => { if(!p) return; const n = at(e); x2.lineWidth = e.pointerType === 'pen' ? 4 + 6 * e.pressure : 8; x2.beginPath(); x2.moveTo(p[0], p[1]); x2.lineTo(n[0], n[1]); x2.stroke(); p = n; };
+        c2.onpointerup = c2.onpointercancel = () => { p = null; };
+        const reveal = () => { pad.classList.remove('mem'); wrap.querySelectorAll('.jw.blank').forEach(b => b.classList.add('fill')); };
+        wrap.querySelector('[data-wc]').onclick = () => x2.clearRect(0, 0, c2.width, c2.height); wrap.querySelector('[data-ws]').onclick = reveal; q.reveal = reveal; }
+      if(q.t === 'hide'){ wrap.querySelectorAll('[data-gh]').forEach(el => el.onclick = () => { el.classList.remove('ghost'); sayWord(q.v.words[+el.dataset.gh]); }); q.reveal = () => wrap.querySelectorAll('.ghost').forEach(x => x.classList.remove('ghost')); }
+      const rok = wrap.querySelector('[data-rok]'), rno = wrap.querySelector('[data-rno]');   /* the teacher is the judge */
+      if(rok) rok.onclick = e => { if(q.done || paused) return; stopAu(); if(q.reveal) q.reveal(); win(e.currentTarget, q, true); };
+      if(rno) rno.onclick = e => { if(q.done || paused) return; tally(q, false); q.reveal(); lose(e.currentTarget, q); sayAyah(q.v.n, () => later(() => next(true), 900)); };
       /* learn mode: hear first; the key word pops up big */
       if(learn && ['next', 'prev', 'first', 'end', 'miss', 'order'].includes(q.t)) later(() => sayAyah(q.say), 450);
       if(learn && q.key && ['first', 'end', 'miss'].includes(q.t)) later(() => bigWord(q.key), 300);
       if(!learn && q.opts) startTimer(() => { if(my === gen) timeUp(q); });
     }
-    function next(skip){ if(skip){ const q = Q[qi]; if(q){ res[q.t] = res[q.t] || [0, 0]; } } qi++; show(); }
+    function next(){ qi++; show(); }
     function roundBreak(r){
       frame('<div class="jend" style="padding-top:60px"><div class="big">🎉</div><h2>' + L('انتهت الجولة', 'Round') + ' ' + r + (E() ? ' done!' : '!') + '</h2><p class="jq">⭐ ' + stars + ' · ' + L('استعدّ للجولة', 'Get ready for round') + ' ' + (r + 1) + '</p></div>');
       FX.win(); confetti(40); later(() => show(), 2600);
@@ -313,12 +399,16 @@
       gen++; clearInterval(timer); stopAu();
       const total = Q.length, rows = Object.keys(res).map(t => '<span>' + NAME[t][0] + ' ' + L(NAME[t][1], NAME[t][2]).replace(/[؟?:].*$/, '') + ': ' + res[t][0] + '/' + res[t][1] + '</span>').join('');
       frame('<div class="jend"><div class="big">🏆 ⭐ ' + stars + '</div><h2>' + (o.name ? L('أحسنت يا ', 'Well done, ') + o.name + '!' : L('أحسنت!', 'Well done!')) + '</h2>' +
-        '<p class="jq">' + L('جمعتَ', 'You collected') + ' ' + stars + ' ' + L('نجمة من', 'stars out of') + ' ' + total + '</p><div class="jres">' + rows + '</div>' +
-        '<div class="jbtns"><button type="button" class="jbig" data-again>🔁 ' + L('رحلة جديدة', 'New journey') + '</button>' + (o.xo ? '<button type="button" class="jbig" data-xo style="background:#E8590C">🎁 ' + L('هدية: XO', 'Gift: XO') + '</button>' : '') +
+        '<p class="jq">' + L('النجوم: ' + stars + ' من ' + total, 'You collected ' + stars + ' stars out of ' + total) + '</p><div class="jres">' + rows + '</div>' +
+        '<div class="jq" style="font-size:1rem">' + L('الآيات في هذه الرحلة', 'The ayat in this journey') + '</div><div class="jmap">' + A.map(v => { const r = ayRes[v.n]; return '<span class="' + (!r ? '' : r[0] === r[1] ? 'g' : 'r') + '" title="' + (r ? r[0] + '/' + r[1] : L('لم تُسأل بعد', 'not asked yet')) + '">' + (E() ? v.n : arNum(v.n)) + '</span>'; }).join('') + '</div>' +
+        '<div style="color:var(--jmut);font-size:.95rem">🟩 ' + L('صحيحة', 'right') + ' · 🟥 ' + L('تحتاج إلى مراجعة', 'needs review') + (A.some(v => !ayRes[v.n]) ? ' · ⬜ ' + L('لم تُسأل بعد، والرحلة الجديدة تبدأ بها', 'not asked yet: a new journey starts with them') : '') +
+        (skipped.length ? '<br>' + L('ألعاب لا تناسب هذه الآيات: ', 'Games that do not fit these ayat: ') + skipped.map(t => NAME[t][0] + ' ' + L(NAME[t][1], NAME[t][2])).join(L('، ', ', ')) : '') + '</div>' +
+        '<div class="jbtns">' + (missed.length ? '<button type="button" class="jbig" data-fixm style="background:var(--jbad)">🎯 ' + L('راجع الأخطاء', 'Practise the mistakes') + ' (' + missed.length + ')</button>' : '') + '<button type="button" class="jbig" data-again>🔁 ' + L('رحلة جديدة', 'New journey') + '</button>' + (o.xo ? '<button type="button" class="jbig" data-xo style="background:#E8590C">🎁 ' + L('هدية: XO', 'Gift: XO') + '</button>' : '') +
         '<button type="button" class="jbig alt" data-back>↩ ' + L('الإعدادات', 'Settings') + '</button></div></div>');
       const top = wrap.querySelector('.jtop'); if(top) top.querySelector('.jbar i').style.width = '100%';
       if(!quit){ FX.win(); confetti(60); }
-      wrap.querySelector('[data-again]').onclick = () => { Q = plan(); qi = 0; stars = 0; res = {}; show(); };
+      wrap.querySelector('[data-again]').onclick = () => restart(plan());
+      const fx = wrap.querySelector('[data-fixm]'); if(fx) fx.onclick = () => { const again = shuffle(missed).map(make).filter(Boolean); RN = 1; again.forEach(q => { q.round = 0; q.miss = 0; q.cards = null; }); restart(again); };
       wrap.querySelector('[data-back]').onclick = () => o.onExit && o.onExit();
       const xo = wrap.querySelector('[data-xo]'); if(xo) xo.onclick = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(240,244,248,.96);display:flex;flex-direction:column;padding:10px;gap:8px';
         d.innerHTML = '<button type="button" class="jbig alt" style="align-self:flex-start">✕ ' + L('رجوع', 'Back') + '</button><iframe src="../games/xo-showdown.html" title="XO" style="flex:1;width:100%;border:0;border-radius:16px;background:#0E1F2E"></iframe>';
@@ -326,6 +416,7 @@
     }
     const key = e => { if(!document.body.contains(wrap) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName)) return;
       if(e.key === 'd' || e.key === 'D'){ setPen(!P.on); return; }
+      if(/^[1-4]$/.test(e.key)){ const b = wrap.querySelectorAll('[data-o]')[+e.key - 1]; if(b) b.click(); return; }
       if(e.code === 'Space'){ e.preventDefault(); togglePause(); } else if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ if(qi < Q.length) next(true); } };
     document.addEventListener('keydown', key);
 
@@ -334,10 +425,13 @@
     for(let a = lo; a <= hi; a++) ks.push(a);
     Promise.all(ks.map(a => ayah(o.s, a).catch(() => null))).then(V => { X = V.filter(Boolean); A = X.filter(v => v.n >= o.from && v.n <= o.to);
       if(!A.length) throw 0;
+      if(!(o.types || []).includes('rule')) return;
+      return Promise.all(A.map(v => fetch(API + 'quran/verses/uthmani_tajweed?verse_key=' + o.s + ':' + v.n).then(r => r.json()).then(j => { const h = ((j.verses || [])[0] || {}).text_uthmani_tajweed || ''; let n = 0;
+        h.replace(/<tajweed class=([a-z_]+)>/g, (m, c) => { if(RU[c]) TJ.push({a: v.n, h, c, n}); n++; return m; }); }).catch(() => null))); }).then(() => {
       return Promise.race([Promise.all([...new Set(X.flatMap(v => v.words.map(w => w.p).concat(v.end ? [v.end.p] : [])))].map(qcf)), new Promise(r => setTimeout(r, 4000))]); })
       .then(() => { Q = plan(); if(!Q.length) throw 0; show(); })
       .catch(() => { wrap.innerHTML = '<div class="jcard"><div class="jq" style="text-align:center;margin-top:100px">⚠️ ' + L('لم تُحمَّل الآيات. تأكد من الإنترنت وحاول مرة أخرى.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="jbtns"><button type="button" class="jbig alt" data-back>↩</button></div></div>'; wrap.querySelector('[data-back]').onclick = () => o.onExit && o.onExit(); });
     return {stop(){ gen++; clearInterval(timer); stopAu(); document.removeEventListener('keydown', key); removeEventListener('resize', fit); cv.remove(); bd.remove(); bar.remove(); }, redraw(){ if(Q[qi]) show(); }};
   }
-  window.TQJ = {run};
+  window.TQJ = {run, count};
 })();
