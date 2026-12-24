@@ -308,6 +308,8 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
 /* 🔍 zoom: the word being read fills the screen (beginners) */
 #zoom{position:absolute;inset:72px 0 84px;z-index:13;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(3px)}
 #zoom.on{display:flex}
+#askAu{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:14;display:none;min-height:66px;padding:0 38px;border-radius:var(--rb);background:var(--pri);color:var(--on-pri);font:var(--hw) 28px var(--fb);box-shadow:var(--bsh)}
+#askAu.on{display:block}
 #zoom .zin{position:relative;min-width:60%;max-width:92%;padding:34px 60px 30px;border-radius:calc(var(--r)*2);background:var(--card);box-shadow:var(--sh);text-align:center;border:5px solid var(--acc);animation:zpop .28s ease-out}
 @keyframes zpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 #zoom .zs{font-size:110px;line-height:1.5;letter-spacing:.06em;color:var(--muted);direction:rtl}
@@ -347,6 +349,7 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
   <button class="ic" data-p="clear" id="bPenClr" title="Clear">🧽</button>
  </div>
  <div id="board"></div>
+ <button id="askAu" type="button"></button>
  <div id="zoom"><div class="zin"><button class="zx" data-zx>✕</button><div class="zs" data-zs></div><div class="zw" data-zw></div><div class="zb" data-zb></div></div></div>
  <nav id="nav"><button class="nb ghost" id="bPrev"></button><div id="dots"></div><span id="cnt"></span><button class="nb" id="bNext"></button></nav>
  <canvas id="pen" width="1600" height="900"></canvas>
@@ -475,6 +478,10 @@ function audio(src,cb,_hk){if(MUTED){cb&&cb();return}
  stopAud();const au=new Audio(IMG(src));curAud=au;au.onended=()=>cb&&cb();au.onerror=()=>cb&&cb();au.play().catch(()=>{})}
 const hear=(x,cb)=>{if(!x)return;if(Array.isArray(x))ayah(x[0],x[1],cb);else audio(x,cb)};
 /* recorded English classroom lines (Kokoro George via tq-fx.js); never for Arabic-only lessons */
+/* 🔇→🔊 nothing is read aloud on its own (Mohamed, 2026-12-24): tapping a word/ayah/hadith only shows it;
+   ask(x) puts one 🔊 button on the slide, and the clip plays only when that button is pressed */
+function ask(x){const b=$('#askAu');if(!b)return;stopAud();b.classList.toggle('on',!!x);b.innerHTML=L(UI.listen);b.onclick=e=>{e.stopPropagation();hear(x)}}
+document.addEventListener('tqkit:slide',()=>ask(null));
 const voice=k=>{if(W.TQFX)try{TQFX.cue?TQFX.cue(k):LANG!=='ar'&&TQFX.say(k)}catch(_){}};
 
 /* ---------- feedback ---------- */
@@ -543,7 +550,7 @@ W.text=o=>add(o,()=>`${o.big?`<div class="big q" style="text-align:center;font-s
 
 W.cards=o=>add(o,()=>{const n=o.items.length,c=o.cols||(n<=4?n:n<=6?3:4);return `<div class="cgrid" style="grid-template-columns:repeat(${c},1fr)">${o.items.map((x,i)=>`<button class="ccard" data-i="${i}">
  ${x.img?pic(x.img,'sq'):x.e?`<div class="ce">${x.e}</div>`:''}${x.w?`<div class="cw q">${x.w}</div>`:''}${x.t?`<div class="ct">${L(x.t)}</div>`:''}${x.m?`<div class="cm">${L(x.m)}</div><span class="tap">👆</span>`:''}</button>`).join('')}</div>${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`},
- el=>{const seen=new Set();$$('.ccard',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i];b.classList.add('open');const zt=ZT(x.w||L1(x.t||''));if(o.zoom!==false&&zt)zoom(zt,zt);if(x.ay||x.src)hear(x.ay||x.src);if(!seen.has(i)){seen.add(i);fx.tap();anim(b,'bounce')}if(seen.size===o.items.length)win(el)})});
+ el=>{const seen=new Set();$$('.ccard',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i];b.classList.add('open');const zt=ZT(x.w||L1(x.t||''));if(o.zoom!==false&&zt)zoom(zt,zt);ask(x.ay||x.src);if(!seen.has(i)){seen.add(i);fx.tap();anim(b,'bounce')}if(seen.size===o.items.length)win(el)})});
 
 W.flash=o=>add(o,()=>`<div class="fl"><div class="flrow"><button class="flb" data-d="-1" aria-label="prev"></button><div class="flcard"><div class="flt" dir="rtl"></div><div class="fln"></div></div><button class="flb" data-d="1" aria-label="next"></button></div>
  <div class="flbar"><button class="chip" data-eye>👁 ${L({ar:'الأسماء',en:'Names'})}</button>${o.items.some(x=>x.src)?`<button class="chip" data-snd>🔊</button>`:''}<span class="chip flc"></span></div><div class="flstrip" dir="rtl">${o.items.map((x,i)=>`<button data-j="${i}">${x.t}</button>`).join('')}</div></div>`,
@@ -588,7 +595,7 @@ W.pairRead=o=>add(o,()=>`<div class="prg" style="grid-template-columns:repeat(${
  <div class="row"><span class="chip" data-m>${L(o.sub||{ar:'اقرأ الزوج ثم اضغطه',en:'Read the pair, then tap it'})}</span><button class="btn sm alt" data-ch>${L(UI.challenge)}</button><button class="btn sm okb" data-ok hidden>✓</button><button class="btn sm nob" data-no hidden>✗</button></div>`,
  el=>{const cells=$$('.pr',el),m=$('[data-m]',el),ch=$('[data-ch]',el),ok=$('[data-ok]',el),no=$('[data-no]',el),seen=new Set();let mode=0,ci=0,sc=0;
   const zm=o.zoom!==false;
-  cells.forEach(c=>c.onclick=()=>{if(mode)return;c.classList.add('on');seen.add(c.dataset.i);fx.tap();const p=o.pairs[+c.dataset.i];if(zm)zoom(p[0],p[1]);if(p[2])setTimeout(()=>audio(p[2]),zm?150:0);   /* p[2]: an Arabic voice clip (tools/voice.py ar) */
+  cells.forEach(c=>c.onclick=()=>{if(mode)return;c.classList.add('on');seen.add(c.dataset.i);fx.tap();const p=o.pairs[+c.dataset.i];if(zm)zoom(p[0],p[1]);ask(p[2]);   /* p[2]: an Arabic voice clip (tools/voice.py ar) */
   if(seen.size===cells.length)win(el)});
   const step=()=>{cells.forEach((c,k)=>c.classList.toggle('cur',k===ci));if(ci>=cells.length){unzoom();mode=0;ok.hidden=no.hidden=true;ch.hidden=false;m.innerHTML=T('score',{r:sc,n:cells.length});if(sc>=cells.length-2)win(el)}
    else if(zm){const p=o.pairs[ci];zoom(p[0],p[1],[{t:'✓',c:'okb',f:()=>ok.click()},{t:'✗',c:'nob',f:()=>no.click()}])}};
@@ -616,7 +623,7 @@ W.matchPairs=o=>add(o,()=>`<div class="chip" style="align-self:center">${L(o.sub
    else{const a=sel;a.classList.add('wrong');b.classList.add('wrong');fx.bad(b);sel=null;setTimeout(()=>{a.classList.remove('wrong','sel');b.classList.remove('wrong')},600)}})});
 
 W.countBeats=o=>add(o,()=>{const MX=Math.max(...o.items.map(x=>x.n));return `${o.text?`<p class="lead">${L(o.text)}</p>`:''}<div class="cbg" style="grid-template-columns:repeat(${Math.min(o.items.length,4)},1fr)">${o.items.map((x,i)=>`<button class="cbc" data-i="${i}"><div class="cbw q">${x.t}</div><div class="beads">${'<i></i>'.repeat(MX)}</div><div class="cbl">${L(x.l||'')}</div></button>`).join('')}</div>${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`},
- el=>{const seen=new Set();$$('.cbc',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i],bs=$$('.beads i',b);if(o.zoom!==false)zoom(x.t,x.t);bs.forEach(e=>e.classList.remove('lit'));if(x.ay)hear(x.ay);let k=0;clearInterval(b._t);
+ el=>{const seen=new Set();$$('.cbc',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=o.items[i],bs=$$('.beads i',b);if(o.zoom!==false)zoom(x.t,x.t);bs.forEach(e=>e.classList.remove('lit'));ask(x.ay);let k=0;clearInterval(b._t);
   b._t=setInterval(()=>{if(k<x.n){bs[k++].classList.add('lit');snd('tick')}else{clearInterval(b._t);seen.add(i);if(seen.size===o.items.length)win(el)}},o.ms||600)})},{center:true});
 
 W.discuss=o=>add(o,()=>`<div class="dq">${L(o.q)}</div><div class="hints">${(o.hints||[]).map(h=>`<div class="hint" hidden>💡 ${L(h)}</div>`).join('')}</div>
@@ -624,7 +631,7 @@ W.discuss=o=>add(o,()=>`<div class="dq">${L(o.q)}</div><div class="hints">${(o.h
  el=>{const h=$('[data-h]',el);if(h)h.onclick=()=>{const n=$('.hint[hidden]',el);if(n){n.hidden=false;fx.tap();intro(n)}if(!$('.hint[hidden]',el))h.hidden=true};const ab=$('[data-a]',el);if(ab)ab.onclick=()=>{const a=$('[data-an]',el);a.hidden=false;intro(a);win(el)}},{center:true});
 
 W.reading=o=>add(o,()=>`<div class="read" style="--rfs:${o.fs||32}px">${o.paras.map(p=>`<p>${L(p)}</p>`).join('')}</div>${o.terms?`<div class="terms">${o.terms.map((t,i)=>`<button class="term ${hasAr(L1(t[0]))?'ar':''}" data-i="${i}">${L(t[0])}</button>`).join('')}</div><div class="tdef" data-df>${L(UI.tapWord)}</div>`:''}${o.rule?`<div class="rule">${L(o.rule)}</div>`:''}`,
- el=>{const df=$('[data-df]',el),seen=new Set();$$('.term',el).forEach(b=>b.onclick=()=>{const t=o.terms[+b.dataset.i];df.innerHTML=`<b>${L(t[0])}</b> — ${L(t[1])}`;b.classList.add('on');seen.add(b.dataset.i);if(t[2])hear(t[2]);fx.tap();if(seen.size===o.terms.length)win(el)})});
+ el=>{const df=$('[data-df]',el),seen=new Set();$$('.term',el).forEach(b=>b.onclick=()=>{const t=o.terms[+b.dataset.i];df.innerHTML=`<b>${L(t[0])}</b> — ${L(t[1])}`;b.classList.add('on');seen.add(b.dataset.i);ask(t[2]);fx.tap();if(seen.size===o.terms.length)win(el)})});
 
 W.verse=o=>add(o,()=>`<div class="ayat">${o.ayat.map((x,i)=>`<div class="aya" data-i="${i}"><button class="pl" data-p="${i}">🔊</button><div class="at q">${x.t.split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ')} <span class="an">﴿${QN(x.a)}﴾</span></div></div>`).join('')}</div>
  <div class="row">${o.ref?`<span class="chip">${L(o.ref)}</span>`:''}<button class="btn sm ghost" data-all>${L(UI.all)}</button><button class="btn sm ghost" data-hide>${L(UI.hide)}</button>
@@ -633,7 +640,7 @@ W.verse=o=>add(o,()=>`<div class="ayat">${o.ayat.map((x,i)=>`<div class="aya" da
   $$('[data-p]',el).forEach(b=>b.onclick=()=>pl(+b.dataset.p));const all=(i=0)=>{if(i<A.length)pl(i,()=>all(i+1))};$('[data-all]',el).onclick=()=>all();
   let hl=0;const ws=$$('.w',el);$('[data-hide]',el).onclick=e=>{hl=(hl+1)%4;ws.forEach((w,k)=>w.classList.toggle('hid',hl&&(k%3)<hl));e.currentTarget.innerHTML=L(hl===3?UI.show:UI.hide);fx.tap()};
   let s=0;const lab=$('.stp .lab',el),dots=$$('.stp .sdots i',el),dn=$('[data-dn]',el);const K=['listen','repeat','alone'];
-  dn.onclick=()=>{s++;if(s>=3){dots.forEach(d=>d.classList.add('lit'));lab.innerHTML=L(UI.great);dn.hidden=true;win(el);return}dots.forEach((d,i)=>d.classList.toggle('lit',i<=s));lab.innerHTML=L(UI.steps[s]);voice(K[s]);fx.tap();if(s===1)setTimeout(()=>all(),900)}},
+  dn.onclick=()=>{s++;if(s>=3){dots.forEach(d=>d.classList.add('lit'));lab.innerHTML=L(UI.great);dn.hidden=true;win(el);return}dots.forEach((d,i)=>d.classList.toggle('lit',i<=s));lab.innerHTML=L(UI.steps[s]);voice(K[s]);fx.tap()}},
  {center:true,enter:el=>voice('listen')});
 
 W.finish=o=>add(o,()=>`<div class="rw"><div class="pic">${o.img?`<div style="position:relative">${pic(o.img,'wide')}<div class="badge" data-fs>★ ${AN(STARS)}</div></div>`:`<div class="big" style="text-align:center">🏆</div><div class="badge" data-fs style="position:static;align-self:center">★ ${AN(STARS)}</div>`}</div>
