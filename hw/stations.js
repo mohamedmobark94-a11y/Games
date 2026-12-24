@@ -2,7 +2,7 @@
    Built from the model homework hw/when-mata.html so that any prep chat can make the same kind of
    homework as DATA only (docs collection 'hwpages'), without writing a page.
 
-   data = {title:{ar,en}, hi:{ar,en} ("{n}" = student name), theme:'boy'|'girl'|'teen'|'adult',
+   data = {title:{ar,en}, hi:{ar,en} ("{n}" = student name), theme:'boy'|'boy-light'|'girl'|'teen'|'teen-light'|'adult',
            stations:[ STATION, … ]}           every text = "string" or {ar,en}; img = URL (absolute or relative to hw/)
    STATION common: {t, title:{ar,en}, icon:'🎧', help:{ar,en}?}
    - learn  : {blocks:[ {help}, {formula:[{w:'مَتَى', m:'when', c:1..4}]}, {pic:'img', clock:7},
@@ -71,6 +71,9 @@
 audio[hidden]{display:none!important}
 @media (max-width:560px){.scene{grid-template-columns:1fr}.recItem{grid-template-columns:1fr}.chip{font-size:1.4rem}}
 body.th-boy{--bg:#0A2233;--card:#123C55;--card2:#0F3148;--line:#24607F;--gold:#F5B942;--acc:#2EC4B6;--sky1:#0B2A55;--sky2:#123C55}
+body.th-boy-light{--bg:#E6F4FF;--card:#FFFFFF;--card2:#F2F9FF;--ink:#12355B;--muted:#4F6B86;--line:#BFDDF7;--gold:#1E78E0;--ok:#1E8E4F;--bad:#D93F3A;--acc:#5CC9F5;--sky1:#9FD8FF;--sky2:#E6F4FF}
+body.th-teen-light{--bg:#FFF8EC;--card:#FFFFFF;--card2:#FBF5EA;--ink:#173A2F;--muted:#5E7268;--line:#E0D2B4;--gold:#0F6B4F;--ok:#1E8E4F;--bad:#C9403B;--acc:#F0C36A;--sky1:#CFE8DC;--sky2:#FFF8EC}
+body[class*='-light'] .help,body[class*='-light'] .line{background:rgba(23,58,47,.06)}body[class*='-light'] .btn{color:#fff}
 body.th-girl{--bg:#2B1736;--card:#46285A;--card2:#3A2149;--line:#7A4C93;--gold:#FFC6E3;--acc:#F7A1D3;--ink:#FFF4FB;--muted:#E5C9EA;--sky1:#4B2766;--sky2:#7A3E8F}
 body.th-teen{--bg:#0F1A24;--card:#1B2B3A;--card2:#16232F;--line:#2F4A60;--gold:#E2B85C;--acc:#7FD1C7;--sky1:#102236;--sky2:#1B2B3A}
 body.th-adult{--acc:#9FC9B5;--sky1:#0B1E2D;--sky2:#163A57}
