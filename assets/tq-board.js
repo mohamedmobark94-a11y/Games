@@ -29,9 +29,10 @@
       const w = st.tool === 'hl' ? 22 : st.tool === 'erase' ? 34 : 4; ctx.beginPath(); st.pts.forEach((p, i) => { ctx.lineWidth = st.tool === 'pen' ? w * (.5 + (p.p || .5)) : w; if(!i) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
       if(st.pts.length === 1) ctx.lineTo(st.pts[0].x + .1, st.pts[0].y); ctx.stroke(); ctx.restore(); }); }
     cv.addEventListener('pointerdown', e => { if(!P.on) return; if(e.pointerType === 'pen') penSeen = true; if(penSeen && e.pointerType === 'touch') return;
-      cv.setPointerCapture(e.pointerId); cur = {tool: P.tool, color: P.tool === 'hl' && P.color === '#FFFFFF' ? '#FFE066' : P.color, pts: [{x: e.clientX, y: e.clientY, p: e.pressure}]}; P.strokes.push(cur); paint(); });
-    cv.addEventListener('pointermove', e => { if(!cur) return; (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(v => cur.pts.push({x: v.clientX, y: v.clientY, p: v.pressure})); paint(); });
-    const up = () => { cur = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.setPointerCapture(e.pointerId); const rub = e.button === 5 || e.button === 2 || (e.buttons & 34);   // the pen's own eraser end or side button
+      cur = {tool: rub ? 'erase' : P.tool, color: P.tool === 'hl' && P.color === '#FFFFFF' ? '#FFE066' : P.color, pts: [{x: e.clientX, y: e.clientY, p: e.pressure}]}; P.strokes.push(cur); paint(); });
+    cv.addEventListener('pointermove', e => { if(!cur) return; let ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if(!ev.length) ev = [e]; ev.forEach(v => cur.pts.push({x: v.clientX, y: v.clientY, p: v.pressure})); paint(); });
+    cv.addEventListener('contextmenu', e => e.preventDefault()); const up = () => { cur = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     function draw(){
       bar.className = 'tqb-bar' + (P.on ? '' : ' min');
       bar.innerHTML = '<button type="button" data-pt="toggle" class="' + (P.on ? 'on' : '') + '" title="' + T('السبورة والقلم (D)', 'Board & pen (D)') + '">' + (P.on ? '✋' : '🖍️') + '</button>' +

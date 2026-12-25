@@ -89,6 +89,8 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
   const BGS = {
     none: {ar: 'بدون', en: 'None', v: ''},
     /* 3D pictures (Canva), each with its own gentle motion */
+    p_room: {ar: 'ركن القراءة', en: 'Reading corner', img: 'room'},
+    p_bal: {ar: 'مناطيد ونجوم', en: 'Balloons & stars', img: 'balloons', fx: 'glow'},
     p_hills: {ar: 'تلال وطائرات ورقية', en: 'Hills & kites', img: 'hills', fx: 'clouds'},
     p_garden: {ar: 'حديقة الزهور', en: 'Flower garden', img: 'garden', fx: 'petals'},
     p_court: {ar: 'فناء أندلسي', en: 'Andalusian courtyard', img: 'courtyard', fx: 'leaves'},
@@ -269,7 +271,7 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
   }
   /* 🎨 background (per student; default by look: girl → flowers, teen → mint, boy → sky) */
   /* default look: girl → flower garden, older student → courtyard, boy → hills */
-  const DEF = () => ({girl: 'p_garden', teen: 'p_court', boy: 'p_hills'}[O.theme] || 'p_hills');
+  const DEF = () => O.room ? {girl: 'p_garden', teen: 'p_room', boy: 'p_bal'}[O.theme] || 'p_bal' : ({girl: 'p_garden', teen: 'p_court', boy: 'p_hills'}[O.theme] || 'p_hills');
   let FX = null;
   const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
   function particles(kind){
@@ -344,7 +346,7 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
     O = Object.assign(O, o || {});
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     if(O.reading) TOOLS.unshift({id: 'ruler', e: '🔦', ar: 'مسطرة القراءة', en: 'Reading ruler', f: ruler, toggle: 1}, {id: 'shade', e: '🙈', ar: 'الستارة', en: 'Curtain', f: shade, toggle: 1});
-    DOCK = document.createElement('div'); DOCK.className = 'tqc-dock' + (ls.get('tqc-mini', false) ? ' mini' : '');
+    DOCK = document.createElement('div'); DOCK.className = 'tqc-dock' + (ls.get('tqc-mini', !!O.mini) ? ' mini' : '');
     /* like ClassroomScreen: pen on the left, the tools in the middle, tidy and shrink on the right */
     const draw = () => { DOCK.innerHTML = '<div class="side"><button type="button" data-pen title="' + L('القلم والسبورة', 'Pen & board') + '"><b>✏️</b></button></div><i class="sep"></i>' + TOOLS.map(t => '<button type="button" data-t="' + t.id + '" title="' + L(t.ar, t.en) + '"><b>' + t.e + '</b>' + L(t.ar, t.en) + '</button>').join('') +
         '<i class="sep"></i><div class="side"><button type="button" data-tidy title="' + L('رتّب الأدوات', 'Tidy') + '"><b>⊞</b></button></div>' +
