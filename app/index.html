@@ -74,26 +74,41 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   .ptab td[data-h]:not(:first-child)::before{content:attr(data-h);display:block;color:var(--gold);font-size:.8rem;font-weight:800}}
 .flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ok);color:#10263A;font-weight:800;border-radius:99px;padding:8px 18px;z-index:99}
 </style>
+<link rel="stylesheet" href="desk.css?v=1226">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FFF8EC"><link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg"><link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 </head>
 <body>
-<div class="top"><div class="in">
-  <div class="brand"><img src="../assets/brand/emblem.svg" alt="" style="width:34px;height:34px;vertical-align:middle;margin-inline-end:6px">لوحة المعلم · ترتيل</div>
-  <div class="tabs" id="tabs" hidden>
-    <button class="tab on" data-v="report">📝 تقرير الحصة</button>
-    <a class="tab" href="../book/index.html?b=menhaj" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" title="يفتح في تبويب جديد">📕 الكتاب التفاعلي</a>
-    <button class="tab" data-v="inbox">📥 التسليمات<span class="badge" id="nNew" hidden></span></button>
-    <button class="tab" data-v="new">✏️ واجب جديد</button>
-    <button class="tab" data-v="list">📋 الواجبات</button>
-    <button class="tab" data-v="students">👥 الطلاب<span class="badge" id="nSend" hidden></span></button>
-    <button class="tab" data-v="lessons">📚 الدروس</button>
-    <button class="tab" data-v="plans">🗂️ الخطط</button>
-    <button class="tab" data-v="monthly">📊 الشهري</button>
-    <button class="tab" data-v="mushaf">📖 المصحف</button>
-    <button class="tab" data-v="games">🎮 الألعاب</button>
-    <button class="tab" id="out">خروج</button>
-  </div>
-</div></div>
+<nav class="rail" id="tabs" aria-label="أقسام اللوحة" hidden>
+  <a class="logo" href="./" title="لوحة المعلم"><img src="../assets/brand/emblem.svg" alt="ترتيل"></a>
+  <button class="tab on" data-v="report" data-ic="report">التقرير</button>
+  <button class="tab" data-v="today" data-ic="today">اليوم</button>
+  <button class="tab" data-v="inbox" data-ic="inbox">التسليمات<span class="badge" id="nNew" hidden></span></button>
+  <hr>
+  <button class="tab" data-v="students" data-ic="students">الطلاب</button>
+  <button class="tab d" data-v="plans" data-ic="plans">الخطط</button>
+  <button class="tab d" data-v="monthly" data-ic="monthly">الشهري</button>
+  <hr>
+  <button class="tab d" data-v="lessons" data-ic="lessons">الدروس</button>
+  <button class="tab d" data-v="list" data-ic="list">الواجبات</button>
+  <a class="tab d" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">الكتاب</a>
+  <span class="sp"></span>
+  <button class="rb d" id="find" data-ic="search" title="Ctrl + K">بحث</button>
+  <button class="rb" id="moreB" data-ic="more" aria-expanded="false">المزيد</button>
+</nav>
+<div class="sheet" id="sheet">
+  <button class="tab m" id="find2" data-ic="search">بحث</button>
+  <button class="tab m" data-v="plans" data-ic="plans">الخطط</button>
+  <button class="tab m" data-v="monthly" data-ic="monthly">الشهري</button>
+  <button class="tab m" data-v="lessons" data-ic="lessons">الدروس</button>
+  <button class="tab m" data-v="list" data-ic="list">الواجبات</button>
+  <a class="tab m" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">الكتاب</a>
+  <button class="tab" data-v="games" data-ic="games">الألعاب</button>
+  <button class="tab" data-v="mushaf" data-ic="mushaf">المصحف</button>
+  <a class="tab" data-ic="site" href="../" target="_blank" rel="noopener">الموقع العام</a>
+  <button class="tab" id="genUpB" data-ic="up">رفع نسخة مولّد</button>
+  <button class="tab" id="out" data-ic="out">خروج</button>
+</div>
+<span id="nSend" style="display:none"></span>
 <div class="wrap" id="pend" style="padding-bottom:0"></div>
 <div class="wrap" id="app"><div class="card muted">…</div></div>
 <div class="flash" id="flash" hidden></div>
@@ -102,6 +117,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 <script src="config.js"></script>
 <script src="quran-data.js"></script>
 <script src="days.js?v=1220"></script>
+<script src="desk.js?v=1226"></script>
 <script>
 (function(){
   const esc = TQ.esc, $ = id => document.getElementById(id), app = $('app');
@@ -126,7 +142,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 
   /* ---------- sign in ---------- */
   function loginView(msg){
-    $('tabs').hidden = true;
+    $('tabs').hidden = true; document.body.classList.add('out'); document.body.classList.remove('full', 'more'); $('pend').hidden = true;
     app.innerHTML = '<div class="card" style="max-width:440px;margin:40px auto"><h2>تسجيل الدخول</h2>' +
       (msg ? '<p class="muted">' + msg + '</p>' : '') +
       '<label>الإيميل</label><input id="em" type="email" autocomplete="username">' +
@@ -150,10 +166,10 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     if(!s.data.session) return loginView();
     const t = await db.rpc('is_teacher');
     if(!t.data) return loginView('الحساب ده لسه ما اتفعّلش كحساب معلم — قول لـ Claude «فعّل حسابي».');
-    $('tabs').hidden = false;
+    $('tabs').hidden = false; document.body.classList.remove('out');
     const r = await db.from('students').select('*').order('name_ar');
     students = r.data || [];
-    go(view);
+    const h0 = location.hash.slice(1); go(VIEWS[h0] ? h0 : view);
     checkPending(); setInterval(checkPending, 60000); document.addEventListener('visibilitychange', () => { if(!document.hidden) checkPending(); });
     ensureToday(); setInterval(ensureToday, 30 * 60000);
     watchSubs(); setInterval(watchSubs, 30000); document.addEventListener('visibilitychange', () => { if(!document.hidden) watchSubs(); });
@@ -201,12 +217,23 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
      shared with the report generator (its «➕ حصة استثنائية / نقل موعد» box). */
   async function ensureToday(){
     try{ await TQDays.kit(db).ensure(); }catch(e){ console.warn('ensureToday', e); }
-  }  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+  }
+  /* go() is the one way between pages; the address keeps the page (#today) so refresh and the back button work */
+  const menu = on => { document.body.classList.toggle('more', on); $('moreB').setAttribute('aria-expanded', on); };
+  document.querySelectorAll('.tab[data-v]').forEach(b => b.onclick = () => { desk.home(b.dataset.v); go(b.dataset.v); });
+  $('moreB').onclick = e => { e.stopPropagation(); menu(!document.body.classList.contains('more')); };
+  document.addEventListener('click', () => menu(false)); addEventListener('keydown', e => { if(e.key === 'Escape') menu(false); }); addEventListener('blur', () => menu(false));
+  $('find').onclick = $('find2').onclick = () => desk.search();
+  $('genUpB').onclick = () => { document.body.classList.add('gen-up'); go('report'); };
+  addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'report'; if(VIEWS[v] && v !== view && !$('tabs').hidden) go(v); });
   function go(v){
-    view = v; document.querySelectorAll('.tab[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if(v !== 'report') document.body.classList.remove('gen-up');
+    view = v; document.querySelectorAll('.tab[data-v]').forEach(b => { const on = b.dataset.v === (v === 'new' ? 'list' : v); b.classList.toggle('on', on); if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if((location.hash.slice(1) || 'report') !== v) location.hash = v;
     $('pend').hidden = v !== 'inbox';   // «دروس جديدة — ابعت اللينك» lives in التسليمات
-    document.body.classList.toggle('full', v === 'report' || v === 'mushaf');
-    ({inbox, new: newView, list: listView, students: studentsView, report: reportView, lessons: lessonsView, plans: plansView, monthly: monthlyView, games: gamesView, mushaf: mushafView})[v]();
+    document.body.classList.toggle('full', v === 'report' || v === 'mushaf'); scrollTo(0, 0);
+    if(v === 'inbox') drawPending();
+    VIEWS[v]();
   }
 
   /* ---------- 📝 the report generator (kept private: it carries student names) ---------- */
@@ -1013,7 +1040,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const list = window.__inboxAll ? all : all.filter(x => x.status === 'submitted');
     const more = done ? '<button class="btn ghost sm" id="inbAll" style="margin-top:10px">' + (window.__inboxAll ? '🙈 اخفي اللي اتراجع' : '📂 اعرض اللي اتراجع (' + done + ')') + '</button>' : '';
     const wire = () => { const b = $('inbAll'); if(b) b.onclick = () => { window.__inboxAll = !window.__inboxAll; inbox(); }; };
-    if(!list.length){ app.innerHTML = '<div class="card"><h2>📥 التسليمات</h2><p class="muted">' + (all.length ? 'مفيش واجبات مستنية ردّك ✓' : 'لسه مفيش حد سلّم. اعمل واجب جديد وابعت اللينك للطالب.') + '</p>' + more + '</div>'; wire(); addMonthly(); addOverdue(); return; }
+    if(!list.length){ app.innerHTML = '<div class="card"><h2>التسليمات</h2><p class="muted">' + (all.length ? 'مفيش واجبات مستنية ردّك ✓' : 'لسه مفيش حد سلّم. اعمل واجب جديد وابعت اللينك للطالب.') + '</p>' + more + '</div>'; wire(); addMonthly(); addOverdue(); return; }
     const paths = list.flatMap(x => x.audio_paths || []);
     const urls = {};
     if(paths.length){ const u = await db.storage.from('recordings').createSignedUrls(paths, 3600); (u.data || []).forEach(x => { if(x.signedUrl) urls[x.path] = x.signedUrl; }); }
@@ -1030,13 +1057,17 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const qOf = (x, label) => { const items = ((((x.assignment_targets || {}).assignments || {}).content || {}).items) || [];
       for(const it of items){ const h = ((it.url || '').match(/[?&]h=([^&#]+)/) || [])[1]; const q = h && RQ[h] && RQ[h][norm(label)]; if(q) return q; } return null; };
     const tx = v => typeof v === 'object' && v ? (v.ar || v.en || '') : (v || '');
-    app.innerHTML = '<h2>📥 التسليمات' + (waiting ? ' <span class="muted small">(' + waiting + ' مستنيين ردّك)</span>' : '') + '</h2>' + list.map(x => {
+    /* closed rows, one opens at a time; chips narrow the list to one student */
+    const cnt = {}; list.forEach(x => { const s = (x.assignment_targets || {}).students; if(s) (cnt[s.id] = cnt[s.id] || {s, n: 0}).n++; });
+    if(!cnt[window.__inbStu]) window.__inbStu = '';
+    if(window.__inbOpen == null || !list.some(x => String(x.id) === String(window.__inbOpen))) window.__inbOpen = (window.__inbQueue || []).find(id => list.some(x => String(x.id) === id)) || null;
+    const stuChips = '<div class="row" style="margin-bottom:12px"><button class="chip" data-inb="">الكل (' + list.length + ')</button>' + Object.values(cnt).sort((a, b) => b.n - a.n).map(c => '<button class="chip" data-inb="' + c.s.id + '">' + esc(c.s.name_ar) + ' (' + c.n + ')</button>').join('') + '</div>';
+    app.innerHTML = '<h2>التسليمات' + (waiting ? ' <span class="muted small">(' + waiting + ' مستنيين ردّك)</span>' : '') + '</h2>' + stuChips + list.map(x => {
       const t = x.assignment_targets || {}, a = t.assignments || {}, s = t.students || {}, items = (a.content && a.content.items) || [];
       const wrong = ((x.answers && x.answers.mcq) || []).filter(m => !m.right);
       const rec = ((x.answers && x.answers.recite) || []), lis = ((x.answers && x.answers.listen) || []), pgs = ((x.answers && x.answers.page) || []);
-      return '<div class="card' + (x.status === 'submitted' ? ' new' : '') + '" data-id="' + x.id + '">' +
-        '<div class="row"><b style="font-size:1.1rem">' + esc(nm(s)) + (x.answers && x.answers.name ? ' · ✍️ ' + esc(x.answers.name) : '') + '</b><span class="muted">· ' + esc(a.title) + '</span><span class="st ' + x.status + '">' + ({submitted: 'جديد', reviewed: 'اتراجع', redo: 'يعيد'})[x.status] + '</span><span class="muted small" style="margin-inline-start:auto">' + day(x.submitted_at) + '</span></div>' +
-        (x.max_score ? '<div class="score" dir="ltr">' + x.score + ' / ' + x.max_score + '</div>' : '') +
+      return '<div class="card sub' + (String(x.id) === String(window.__inbOpen) ? ' open' : '') + '" data-stu="' + esc(s.id || '') + '" data-id="' + x.id + '">' +
+        '<div class="row sh" role="button" tabindex="0"><b style="font-size:1.1rem">' + esc(nm(s)) + (x.answers && x.answers.name ? ' · ✍️ ' + esc(x.answers.name) : '') + '</b><span class="muted">· ' + esc(a.title) + '</span><span class="st ' + x.status + '">' + ({submitted: 'جديد', reviewed: 'اتراجع', redo: 'يعيد'})[x.status] + '</span>' + (x.max_score ? '<b dir="ltr" style="color:var(--green)">' + x.score + '/' + x.max_score + '</b>' : '') + ((x.audio_paths || []).length ? '<span class="small muted">تسجيلات: ' + x.audio_paths.length + '</span>' : '') + '<span class="muted small" style="margin-inline-start:auto">' + day(x.submitted_at) + '</span></div>' +
         (lis.length ? '<div class="small">' + lis.map(l => { const it = items[l.i] || {}; return '🎧 ' + esc(it.say || ('آية ' + (l.i + 1))) + ' — ' + (l.done ? '<b style="color:var(--ok)">خلّص ' + l.reps_done + '/' + l.reps + ' ✓</b>' : '<b style="color:var(--bad)">' + l.reps_done + '/' + l.reps + ' (ما خلّصش)</b>'); }).join('<br>') + '</div>' : '') +
         pgs.map(g => { const it = items[g.i] || {}; return '<div class="item"><div class="small"><b>🧩 ' + esc(it.title || 'نشاط') + '</b> — ' + (g.max ? '<b dir="ltr">' + g.score + ' / ' + g.max + '</b> ' : '') + (g.done ? '<b style="color:var(--ok)">خلّص ✓</b>' : '<b style="color:var(--bad)">ما خلّصش</b>') + '</div>' +
           ((g.details || []).length ? '<details><summary class="small">إجاباته (' + g.details.length + ')</summary><div class="small">' + g.details.map(d => (d.ok === true ? '✅ ' : d.ok === false ? '❌ ' : '• ') + esc(d.q) + (d.a ? ' ← <b>' + esc(d.a) + '</b>' : '')).join('<br>') + '</div></details>' : '') + '</div>'; }).join('') +
@@ -1056,6 +1087,11 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
         '<div class="row" style="margin-top:8px"><button class="btn ok sm" data-act="reviewed">✅ تمام</button><button class="btn bad sm" data-act="redo">🔁 يعيد</button><button class="btn ghost sm" data-copy="' + esc(pageOf(s) || linkOf(t.token)) + '">🔗 صفحة الطالب</button></div></div>';
     }).join('') + more;
     wire(); addMonthly(); addOverdue();
+    const inbF = () => { app.querySelectorAll('[data-inb]').forEach(b => b.classList.toggle('on', b.dataset.inb === (window.__inbStu || ''))); app.querySelectorAll('.card.sub').forEach(c => c.hidden = !!window.__inbStu && c.dataset.stu !== window.__inbStu); };
+    app.querySelectorAll('[data-inb]').forEach(b => b.onclick = () => { window.__inbStu = b.dataset.inb; inbF(); }); inbF();
+    app.querySelectorAll('.card.sub>.sh').forEach(h => { const t = () => { const c = h.parentNode, on = !c.classList.contains('open'); app.querySelectorAll('.card.sub.open').forEach(o => { if(o !== c && !o.__rec && !o.__dict) o.classList.remove('open'); }); c.classList.toggle('open', on); window.__inbOpen = on ? c.dataset.id : null; if(on) c.scrollIntoView({block: 'nearest'}); };
+      h.onclick = t; h.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); t(); } }; });
+    if(window.__inbQueue){ window.__inbQueue = null; const o = app.querySelector('.card.sub.open'); if(o) o.scrollIntoView({block: 'start'}); }
     /* 💬 ready encouragement: adds a warm line to the reply box in the student's language (edit it freely) */
     app.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
       const c = b.closest('[data-id]'), ta = c.querySelector('[data-fb]'), x = list.find(y => String(y.id) === c.dataset.id) || {}, s = ((x.assignment_targets || {}).students) || {}, p = TPL[+b.dataset.tpl];
@@ -1163,7 +1199,9 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       const upd = {status: b.dataset.act, feedback: fb || null, item_notes: {general: gen, notes, audio, items: its}, reviewed_at: new Date().toISOString()};
       if(c.dataset.audio) upd.feedback_audio = c.dataset.audio;
       const r = await db.from('submissions').update(upd).eq('id', c.dataset.id);
-      if(r.error) return alert(r.error.message); flash('اتحفظ ✓'); inbox();
+      if(r.error) return alert(r.error.message); flash('اتحفظ ✓');
+      /* the next one of the same filter opens by itself */
+      const vis = [...app.querySelectorAll('.card.sub')].filter(k => !k.hidden).map(k => k.dataset.id), at = vis.indexOf(c.dataset.id); window.__inbQueue = vis.slice(at + 1).concat(vis.slice(0, at)); window.__inbOpen = null; inbox();
     });
     app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
   }
@@ -1171,23 +1209,27 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   /* 📊 monthly summaries + monthly tests, made on the 1st of each month by the scheduled task (docs 'monthly', id YYYY-MM-<slug>) */
   /* ⏰ «ما سلّموش»: homework shown to the student more than 3 days ago (and less than 30) with nothing handed in, one line per student,
      with a ready WhatsApp reminder (student's language) that carries his fixed page link. «✓ اتفكّر» hides him for 3 days (kv nudged:<id>). */
+  async function overdueRows(){
+    const now = Date.now(), D = 864e5;
+    const [r, n, p] = await Promise.all([
+      db.from('assignment_targets').select('id,sent_at,students(id,name_ar,name_en,lang,portal_token,active),assignments(title),submissions(id)')
+        .eq('released', true).lt('sent_at', new Date(now - 3 * D).toISOString()).gt('sent_at', new Date(now - 30 * D).toISOString()).order('sent_at', {ascending: false}),
+      db.from('kv').select('key,value').like('key', 'nudged:%'),
+      db.from('kv').select('key,value').like('key', 'phone:%')]);
+    if(r.error) return null;
+    const nudged = {}, phone = {};
+    (n.data || []).forEach(x => nudged[x.key.slice(7)] = x.value);
+    (p.data || []).forEach(x => phone[x.key.slice(6)] = String(x.value || '').replace(/[^0-9]/g, ''));
+    const by = {};
+    (r.data || []).forEach(t => { const s = t.students; if(!s || s.active === false || (t.submissions || []).length) return;
+      if(nudged[s.id] && now - new Date(nudged[s.id]) < 3 * D) return;
+      (by[s.id] = by[s.id] || {s, items: []}).items.push(t); });
+    const rows = Object.values(by).sort((a, b) => new Date(a.items[a.items.length - 1].sent_at) - new Date(b.items[b.items.length - 1].sent_at));
+    return {rows, phone, now, D};
+  }
   async function addOverdue(){
     try{
-      const now = Date.now(), D = 864e5;
-      const [r, n, p] = await Promise.all([
-        db.from('assignment_targets').select('id,sent_at,students(id,name_ar,name_en,lang,portal_token,active),assignments(title),submissions(id)')
-          .eq('released', true).lt('sent_at', new Date(now - 3 * D).toISOString()).gt('sent_at', new Date(now - 30 * D).toISOString()).order('sent_at', {ascending: false}),
-        db.from('kv').select('key,value').like('key', 'nudged:%'),
-        db.from('kv').select('key,value').like('key', 'phone:%')]);
-      if(r.error) return;
-      const nudged = {}, phone = {};
-      (n.data || []).forEach(x => nudged[x.key.slice(7)] = x.value);
-      (p.data || []).forEach(x => phone[x.key.slice(6)] = String(x.value || '').replace(/[^0-9]/g, ''));
-      const by = {};
-      (r.data || []).forEach(t => { const s = t.students; if(!s || s.active === false || (t.submissions || []).length) return;
-        if(nudged[s.id] && now - new Date(nudged[s.id]) < 3 * D) return;
-        (by[s.id] = by[s.id] || {s, items: []}).items.push(t); });
-      const rows = Object.values(by).sort((a, b) => new Date(a.items[a.items.length - 1].sent_at) - new Date(b.items[b.items.length - 1].sent_at));
+      const o = await overdueRows(); if(!o) return; const {rows, phone, now, D} = o;
       const old = $('overdue'); if(old) old.remove();
       if(!rows.length || !app.isConnected || view !== 'inbox') return;
       const first = v => (v || '').split(' ')[0];
@@ -1195,8 +1237,8 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
         const ar = 'السلام عليكم 🌷\nيا ' + first(s.name_ar) + '، عندك واجب مستنيك: «' + t + '»' + (more ? ' و' + more + ' كمان' : '') + '.\nخمس دقايق بس ⏱️ — كله في صفحتك:\n' + link;
         const en = 'Assalamu alaikum 🌷\n' + first(s.name_en || s.name_ar) + ', your homework is waiting: "' + t + '"' + (more ? ' (+' + more + ' more)' : '') + '.\nIt takes only 5 minutes ⏱️ Open your page:\n' + link;
         return s.lang === 'ar' ? ar : s.lang === 'both' ? ar.replace('\n' + link, '') + '\n\n' + en : en; };
-      const d = document.createElement('div'); d.id = 'overdue'; d.className = 'card'; d.style.cssText = 'border:2px solid #d9822b';
-      d.innerHTML = '<h2 style="margin-top:0">⏰ ما سلّموش <span class="muted small">(' + rows.length + ' — واجب ظاهر من أكتر من ٣ أيام ومفيش تسليم)</span></h2>' +
+      const d = document.createElement('details'); d.id = 'overdue'; d.className = 'card box'; d.open = window.__box === 'overdue'; d.ontoggle = () => { if(d.isConnected) window.__box = d.open ? 'overdue' : window.__box === 'overdue' ? '' : window.__box; };
+      d.innerHTML = '<summary>طلاب ما سلّموش (' + rows.length + ')</summary><p class="small muted" style="margin:0">الواجب ظاهر لهم من أكتر من ٣ أيام ومفيش تسليم.</p>' +
         rows.map((x, i) => { const s = x.s, oldest = x.items[x.items.length - 1].sent_at, days = Math.floor((now - new Date(oldest)) / D);
           return '<div class="item row" data-od="' + s.id + '" style="margin-top:8px;align-items:center"><div style="flex:1;min-width:180px"><b>' + esc(nm(s)) + '</b>' +
             '<div class="small muted">' + x.items.length + ' واجب · أقدمهم من ' + days + ' يوم: ' + esc(x.items.map(t => t.assignments ? t.assignments.title : '').filter(Boolean).slice(0, 3).join(' · ')) + '</div></div>' +
@@ -1245,7 +1287,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const stuOf = k => students.find(s => s.id === k || s.slug === k || (s.keys || []).indexOf(k) >= 0);
     const fullText = v => (v.text || '') + (v.test_url ? '\n\n📝 ' + (v.lang === 'ar' ? 'اختبار الشهر' : 'Monthly test') + ': ' + v.test_url : '');
     const SEC = [['lesson', '📖'], ['tajwid', '🎵'], ['arabic', '🔤'], ['islamic', '🕌'], ['hw', '📝'], ['arabichw', '📝'], ['islamichw', '📝'], ['notes', '🗒️']];
-    let h = '<div class="card"><div class="row"><h2 style="margin:0">📊 الشهري</h2><select id="mPick" style="margin-inline-start:auto;width:auto">' +
+    let h = '<div class="card"><div class="row"><h2 style="margin:0">الشهري</h2><select id="mPick" style="margin-inline-start:auto;width:auto">' +
       months.map(x => '<option' + (x === M ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
       '<p class="small muted" style="margin:6px 0 0">ملخص الشهر واختباره بيتعملوا تلقائي يوم ١ من كل شهر من كل تقارير الشهر. تحت: كل التقارير اللي اتحفظت في الشهر لكل طالب.</p></div>';
     h += '<h2>📨 ملخصات واختبارات ' + esc(M) + ' (' + mine.length + ')</h2>' + (mine.length ? mine.map((x, i) => { const v = x.data, st = v.stats || {}, s = stuOf(v.slug) || {};
@@ -1274,7 +1316,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   function newView(){
     draft = draft || blank();
     const d = draft;
-    app.innerHTML = '<div class="card"><h2>✏️ واجب أو اختبار جديد</h2>' +
+    app.innerHTML = '<div class="card"><h2>واجب أو اختبار جديد</h2>' +
       '<div class="grid2"><div><label>العنوان</label><input id="f_title" value="' + esc(d.title) + '" placeholder="مثلاً: مراجعة أحكام النون الساكنة"></div>' +
       '<div><label>النوع</label><select id="f_kind"><option value="homework"' + (d.kind === 'homework' ? ' selected' : '') + '>واجب</option><option value="test"' + (d.kind === 'test' ? ' selected' : '') + '>اختبار</option></select></div>' +
       '<div><label>المادة</label><input id="f_subject" value="' + esc(d.subject) + '" placeholder="تجويد / عربي / قرآن / إسلاميات"></div>' +
@@ -1330,7 +1372,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       const rel = !!($('f_rel') && $('f_rel').checked);
       const t = await db.from('assignment_targets').insert(d.who.map(id => ({assignment_id: a.data.id, student_id: id, released: rel}))).select('token, students(name_ar,name_en,portal_token)');
       if(t.error) return alert(t.error.message);
-      $('out2').innerHTML = '<h2 style="margin-top:16px">✅ اتحفظ — ' + (rel ? 'ابعت لكل طالب لينكه' : '🙈 الواجب مخفي عن الطالب لحد ما تظهره من 📚 الواجبات') + '</h2>' + linksTable(t.data, a.data.title);
+      $('out2').innerHTML = '<h2 style="margin-top:16px">✅ اتحفظ — ' + (rel ? 'ابعت لكل طالب لينكه' : '🙈 الواجب مخفي عن الطالب لحد ما تظهره من صفحة الواجبات') + '</h2>' + linksTable(t.data, a.data.title);
       bindLinks(); draft = blank();
     };
   }
@@ -1374,61 +1416,6 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   }
   const bindLinks = () => app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
 
-  /* ---------- 📚 all assignments ---------- */
-  async function listView(){
-    app.innerHTML = '<div class="card muted">بيحمّل…</div>';
-    const r = await db.from('assignments').select('id,title,kind,subject,due_date,created_at, assignment_targets(id, released, token, students(name_ar,name_en,portal_token), submissions(score,max_score,status,submitted_at))').order('created_at', {ascending: false}).limit(60);
-    if(r.error){ app.innerHTML = '<div class="card">' + esc(r.error.message) + '</div>'; return; }
-    app.innerHTML = '<h2>📚 الواجبات والاختبارات</h2>' + ((r.data || []).map(a => '<div class="card"><div class="row"><b style="font-size:1.1rem">' + esc(a.title) + '</b><span class="muted small">' + (a.kind === 'test' ? 'اختبار' : 'واجب') + (a.subject ? ' · ' + esc(a.subject) : '') + ' · ' + day(a.created_at) + '</span></div>' +
-      '<table>' + a.assignment_targets.map(t => { const subs = (t.submissions || []).sort((x, y) => y.submitted_at.localeCompare(x.submitted_at)), last = subs[0];
-        return '<tr><td>' + esc(nm(t.students)) + '</td><td>' + (last ? (last.max_score ? last.score + '/' + last.max_score + ' ' : '') + '<span class="st ' + last.status + '">' + ({submitted: 'جديد', reviewed: 'اتراجع', redo: 'يعيد'})[last.status] + '</span>' + (subs.length > 1 ? ' <span class="small muted">(' + subs.length + ' محاولات)</span>' : '') : '<span class="muted">لسه ما سلّمش</span>') + '</td><td style="white-space:nowrap"><button class="btn sm ' + (t.released ? 'ok' : 'bad') + '" data-rel="' + t.id + '" data-on="' + (t.released ? 1 : 0) + '">' + (t.released ? '👁 ظاهر للطالب' : '🙈 مخفي — اظهره') + '</button> <button class="btn ghost sm" data-copy="' + esc(pageOf(t.students) || linkOf(t.token)) + '">📋 صفحة الطالب</button></td></tr>'; }).join('') + '</table></div>').join('') || '<div class="card muted">لسه مفيش واجبات.</div>');
-    bindLinks();
-    app.querySelectorAll('[data-rel]').forEach(b => b.onclick = async () => {
-      const on = b.dataset.on === '1', u = await db.from('assignment_targets').update({released: !on}).eq('id', b.dataset.rel);
-      if(u.error) return alert(u.error.message); flash(on ? 'اتخفى عن الطالب' : 'ظهر للطالب ✓'); listView();
-    });
-  }
-
-  /* ---------- 👥 students ---------- */
-  async function studentsView(sel){
-    const s = students.find(x => x.id === sel);
-    let h = '<h2>👥 الطلاب</h2><div class="row" style="margin-bottom:12px">' + students.map(x => '<button class="chip' + (x.id === sel ? ' on' : '') + (x.active ? '' : ' muted') + '" data-st="' + x.id + '">' + esc(x.name_ar) + '</button>').join('') + '<button class="chip" data-st="new">➕ طالب جديد</button></div>';
-    if(sel === 'new' || s){
-      const v = s || {name_ar: '', name_en: '', slug: '', age: '', lang: 'en', notes: '', active: true};
-      h += '<div class="card"><div class="grid2"><div><label>الاسم بالعربي</label><input id="s_ar" value="' + esc(v.name_ar) + '"></div><div><label>الاسم بالإنجليزي</label><input id="s_en" dir="ltr" value="' + esc(v.name_en || '') + '"></div>' +
-        '<div><label>السن</label><input id="s_age" type="number" value="' + esc(v.age || '') + '"></div><div><label>لغة صفحته</label><select id="s_lang">' + [['en', 'English'], ['ar', 'عربي'], ['both', 'الاتنين']].map(o => '<option value="' + o[0] + '"' + (v.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div></div>' +
-        '<label>ملاحظات</label><textarea id="s_notes">' + esc(v.notes || '') + '</textarea>' +
-        '<label class="row" style="color:var(--ink)"><input type="checkbox" id="s_act" style="width:auto"' + (v.active ? ' checked' : '') + '> طالب حالي</label>' +
-        '<div class="row" style="margin-top:10px"><button class="btn" id="s_save">💾 احفظ</button></div></div>';
-      if(s){
-        const r = await db.from('assignment_targets').select('token, assignments(title,kind,created_at), submissions(score,max_score,status,submitted_at)').eq('student_id', s.id).order('sent_at', {ascending: false});
-        const rows = r.data || [], scored = rows.flatMap(t => (t.submissions || []).filter(x => x.max_score)), avg = scored.length ? Math.round(100 * scored.reduce((a, x) => a + x.score / x.max_score, 0) / scored.length) : null;
-        h += '<div class="card"><h2>سجل ' + esc(s.name_ar) + '</h2><p class="muted">' + rows.length + ' واجب · ' + rows.filter(t => (t.submissions || []).length).length + ' اتسلّم' + (avg != null ? ' · متوسط الدرجات ' + avg + '%' : '') + '</p><table>' +
-          rows.map(t => { const subs = (t.submissions || []).sort((x, y) => y.submitted_at.localeCompare(x.submitted_at)), last = subs[0];
-            return '<tr><td>' + esc(t.assignments.title) + '<div class="small muted">' + day(t.assignments.created_at) + '</div></td><td>' + (last ? (last.max_score ? last.score + '/' + last.max_score + ' ' : '') + '<span class="st ' + last.status + '">' + ({submitted: 'جديد', reviewed: 'اتراجع', redo: 'يعيد'})[last.status] + '</span>' : '<span class="muted">لسه</span>') + '</td><td><button class="btn ghost sm" data-copy="' + esc(linkOf(t.token)) + '">📋</button></td></tr>'; }).join('') + '</table></div>';
-        const portal = PORTAL + '?k=' + s.portal_token + nq(s);
-        const pmsg = 'السلام عليكم 🌱\nصفحة ' + s.name_ar + ': الدروس والواجبات والتقارير في مكان واحد\n' + portal + '\n\nAssalamu alaikum, this is ' + (s.name_en || '') + '’s page: lessons, homework and reports in one place:\n' + portal;
-        h = h.replace('<div class="card"><h2>سجل ', '<div class="card"><h2>🔗 صفحة ' + esc(s.name_ar) + ' (للطالب وولي الأمر)</h2><p class="small muted">لينك ثابت: كل دروسه وواجباته ودرجاته وآخر تقرير. من غير تسجيل دخول، ومن غير الخطة أو ملاحظاتك.</p><div class="link">' + esc(portal) + '</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-copy="' + esc(portal) + '">📋 نسخ</button><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(pmsg) + '">واتساب</a><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(portal) + '">👁️ افتحها</a><button class="btn ghost sm" data-golessons="' + s.id + '">📚 دروسه</button><button class="btn ghost sm" data-goplan="' + esc(s.slug) + '">🗂️ خطته</button></div></div><div class="card"><h2>سجل ');
-        h += await lessonsHtml(keysOf(s), 12);
-      }
-    }
-    app.innerHTML = h;
-    app.querySelectorAll('[data-st]').forEach(b => b.onclick = () => studentsView(b.dataset.st));
-    app.querySelectorAll('[data-golessons]').forEach(b => b.onclick = () => { lessonFilter = b.dataset.golessons; go('lessons'); });
-    app.querySelectorAll('[data-goplan]').forEach(b => b.onclick = () => { planSel = b.dataset.goplan; go('plans'); });
-    bindLinks();
-    if($('s_save')) $('s_save').onclick = async () => {
-      const row = {name_ar: $('s_ar').value.trim(), name_en: $('s_en').value.trim() || null, age: +$('s_age').value || null, lang: $('s_lang').value, notes: $('s_notes').value || null, active: $('s_act').checked};
-      if(!row.name_ar) return alert('اكتب الاسم بالعربي.');
-      let r;
-      if(s) r = await db.from('students').update(row).eq('id', s.id).select().single();
-      else { row.slug = (row.name_en || row.name_ar).toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, '-') + '-' + Math.random().toString(36).slice(2, 6); r = await db.from('students').insert(row).select().single(); }
-      if(r.error) return alert(r.error.message);
-      const rr = await db.from('students').select('*').order('name_ar'); students = rr.data || [];
-      flash('اتحفظ ✓'); studentsView(r.data.id);
-    };
-  }
-
   /* ---------- 🔔 a new lesson was created → send the student's fixed link ----------
      The site cannot send WhatsApp messages by itself, so: every minute (and when you come back to the tab) it looks for lessons created
      after the last send for each student, and shows a banner with a ready message + the student's fixed page link (one tap opens WhatsApp). */
@@ -1460,11 +1447,12 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   }
   function drawPending(){
     const n = pend.list.length; $('nSend').hidden = !n; $('nSend').textContent = n;
-    $('pend').innerHTML = n ? '<div class="card" style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)"><h2>🔔 دروس جديدة — ابعت لينك صفحة الطالب (' + n + ')</h2>' +
+    $('pend').innerHTML = n ? '<details class="card box" id="pbox"' + (window.__box === 'pend' ? ' open' : '') + '><summary>طلاب ليهم درس جديد، ابعت لينك صفحتهم (' + n + ')</summary>' +
       pend.list.map(x => '<div class="item" data-pid="' + x.s.id + '"><div class="row"><b>' + esc(nm(x.s)) + '</b><span class="small muted">' + x.fresh.length + ' درس جديد: ' + esc(x.fresh.slice(0, 2).map(l => l.title).join(' · ')) + '</span></div>' +
         '<div class="row" style="margin-top:8px"><input data-ph="' + x.s.id + '" dir="ltr" inputmode="tel" placeholder="رقم واتساب بكود الدولة (يتحفظ)" value="' + esc(pend.phone[x.s.id] || '') + '" style="max-width:240px">' +
         '<button class="btn wa sm" data-send="' + x.s.id + '">📲 ابعت على واتساب</button><button class="btn ghost sm" data-mark="' + x.s.id + '">✓ اتبعت</button></div></div>').join('') +
-      '<p class="small muted">الموقع ما يقدرش يبعت واتساب لوحده: الزر بيفتح واتساب برسالة جاهزة فيها لينك صفحة الطالب، وإنت بتدوس إرسال.</p></div>' : '';
+      '<p class="small muted">الموقع ما يقدرش يبعت واتساب لوحده: الزر بيفتح واتساب برسالة جاهزة فيها لينك صفحة الطالب، وإنت بتدوس إرسال.</p></details>' : '';
+    if($('pbox')) $('pbox').ontoggle = e => { if(e.target.isConnected) window.__box = e.target.open ? 'pend' : window.__box === 'pend' ? '' : window.__box; };
     $('pend').querySelectorAll('[data-ph]').forEach(i => i.onchange = () => { const v = i.value.replace(/[^0-9]/g, ''); pend.phone[i.dataset.ph] = v; kvSet('phone:' + i.dataset.ph, v); });
     $('pend').querySelectorAll('[data-send]').forEach(b => b.onclick = async () => {
       const x = pend.list.find(y => y.s.id === b.dataset.send), ph = (pend.phone[x.s.id] || '').replace(/[^0-9]/g, '');
@@ -1475,7 +1463,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 
   /* ---------- 📚 lessons library (from the generator's «lessons» records) ---------- */
   const PORTAL = new URL('app/student.html', TQ.site).href;
-  let lessonFilter = 'all', planSel = null, allLessons = null;
+  let planSel = null, allLessons = null;
   /* a lesson id is YYYY-MM-DD-<students.slug>. Older rows use an alias (any value in students.keys) or a "-2"/"-8"
      suffix; they are matched here on read and never renamed. */
   const keyOf = id => String(id).slice(11).replace(/-\d+$/, '');
@@ -1487,33 +1475,6 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     allLessons = (r.data || []).map(x => Object.assign({id: x.id, key: keyOf(x.id)}, x.data));
     return allLessons;
   }
-  function lessonCard(l, showName){
-    const A = v => Array.isArray(v) ? v : (v ? [String(v)] : []); const s = studentOfKey(l.key), lines = A(l.summary).length ? A(l.summary) : A(l.headlines);
-    return '<div class="card"><div class="row"><b style="font-size:1.1rem">' + esc(l.title || '') + '</b>' + (showName ? '<span class="chip on" style="min-height:28px;padding:0 10px">' + esc(s ? s.name_ar : (l.student || l.key)) + '</span>' : '') +
-      '<span class="muted small" style="margin-inline-start:auto">' + esc(l.date || '') + (l.subject ? ' · ' + esc(l.subject) : '') + '</span></div>' +
-      (lines.length ? '<ul class="small" style="margin:6px 0">' + lines.slice(0, 5).map(x => '<li dir="auto">' + esc(x) + '</li>').join('') + '</ul>' : '') +
-      (l.homework ? '<div class="small muted" dir="auto">📝 ' + esc(l.homework) + '</div>' : '') +
-      '<div class="row" style="margin-top:8px">' + (l.url ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(l.url) + '">🎓 الدرس</a>' : '') + (l.hw ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(l.hw) + '">📝 الواجب</a><button class="btn ghost sm" data-copy="' + esc(l.hw) + '">📋 لينك الواجب</button>' : '') + '</div></div>';
-  }
-  async function lessonsHtml(keys, max){
-    const L = (await loadLessons()).filter(l => keys.includes(l.key)).slice(0, max || 999);
-    return '<div class="card"><h2>📚 آخر الدروس</h2>' + (L.length ? '' : '<p class="muted">مفيش دروس متسجلة لسه.</p>') + '</div>' + L.map(l => lessonCard(l, false)).join('');
-  }
-  async function lessonsView(){
-    app.innerHTML = '<div class="card muted">بيحمّل…</div>';
-    const L = await loadLessons(true);
-    const withL = students.filter(s => L.some(l => keysOf(s).includes(l.key)));
-    const sel = students.find(s => s.id === lessonFilter);
-    const shown = sel ? L.filter(l => keysOf(sel).includes(l.key)) : L;
-    app.innerHTML = '<h2>📚 مكتبة الدروس <span class="muted small">(' + L.length + ' درس)</span></h2>' +
-      '<div class="row" style="margin-bottom:10px"><button class="chip' + (sel ? '' : ' on') + '" data-lf="all">الكل</button>' + withL.map(s => '<button class="chip' + (sel && sel.id === s.id ? ' on' : '') + '" data-lf="' + s.id + '">' + esc(s.name_ar) + '</button>').join('') + '</div>' +
-      '<input id="lq" placeholder="🔎 دوّر في الدروس (سورة، قاعدة، كتاب…)" style="margin-bottom:12px"><div id="ll"></div>';
-    const draw = () => { const q = $('lq').value.trim().toLowerCase(); const f = q ? shown.filter(l => JSON.stringify(l).toLowerCase().includes(q)) : shown;
-      $('ll').innerHTML = f.map(l => lessonCard(l, !sel)).join('') || '<div class="card muted">مفيش نتايج.</div>'; bindLinks(); };
-    $('lq').oninput = draw; draw();
-    app.querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { lessonFilter = b.dataset.lf; lessonsView(); });
-  }
-
   /* ---------- 🗂️ plans & logs (copied from OneDrive\تدريس\طلابي) ---------- */
   function md(src){
     const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(https?:\/\/[^\s)<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -1565,7 +1526,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const onlyStale = plansView.filter === 'stale', nStale = rows.filter(x => x.stale || x.behind).length;
     const lessonCell = l => l ? '<b>' + shortDay(dateOf(l)) + '</b> · ' + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" dir="auto">' + esc(l.title || '') + '</a>' : '<span dir="auto">' + esc(l.title || '') + '</span>') : '<span class="muted">مفيش درس متسجّل</span>';
     const fbLine = st => { const f = (st.feedback || []).slice(-1)[0]; return f ? '<div class="small muted pfb" dir="auto">💬 ' + esc(shortDay(f.date)) + ': ' + esc(f.text) + ((st.feedback || []).length > 1 ? ' <span class="muted">(+' + ((st.feedback || []).length - 1) + ')</span>' : '') + '</div>' : ''; };
-    const table = '<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">🗂️ فين وصلنا مع كل طالب</h2>' +
+    const table = '<div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">فين وصلنا مع كل طالب</h2>' +
       '<button class="chip' + (onlyStale ? '' : ' on') + '" data-pf="all" style="margin-inline-start:auto">الكل (' + rows.length + ')</button><button class="chip' + (onlyStale ? ' on' : '') + '" data-pf="stale">⏰ محتاج تحديث (' + nStale + ')</button>' +
       '<button class="btn ghost sm" id="pbackup">⬇ نسخة احتياطية</button></div>' +
       '<p class="small muted" style="margin:0 0 8px">اكتب في الخانة واضغط برّه: بيتحفظ لوحده. الصف <span class="pk-stale">الملوّن</span> ما اتحدّثش من ١٤ يوم أو أكتر، و⚠️ يعني فيه درس متسجّل أحدث من آخر تحديث.</p>' +
@@ -1578,7 +1539,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
         '<td data-h="آخر تحديث" class="small pupd">' + updCell(x) + '</td></tr>').join('') +
       '</tbody></table></div>';
     function updCell(x){ return '<b>' + shortDay(x.st.updated) + '</b>' + (x.age > 0 ? '<div class="muted">من ' + x.age + ' يوم</div>' : x.age === 0 ? '<div class="muted">النهارده</div>' : '') + (x.behind ? '<div class="warn">⚠️ فيه درس أحدث</div>' : ''); }
-    app.innerHTML = table + '<h2 id="pdetail">📋 الخطة والسجل بالتفصيل</h2><div class="row" style="margin-bottom:10px">' + P.map(p => '<button class="chip' + (p.id === cur.id ? ' on' : '') + '" data-p="' + esc(p.id) + '">' + esc(p.data.folder) + '</button>').join('') + '</div>' +
+    app.innerHTML = table + '<h2 id="pdetail">الخطة والسجل بالتفصيل</h2><div class="row" style="margin-bottom:10px">' + P.map(p => '<button class="chip' + (p.id === cur.id ? ' on' : '') + '" data-p="' + esc(p.id) + '">' + esc(p.data.folder) + '</button>').join('') + '</div>' +
       '<div class="card"><div class="row"><button class="chip' + (mode === 'plan' ? ' on' : '') + '" data-m="plan">📋 الخطة</button><button class="chip' + (mode === 'log' ? ' on' : '') + '" data-m="log">🕘 سجل الدروس</button><button class="btn ghost sm" id="pedit" style="margin-inline-start:auto">✏️ تعديل</button></div>' +
       '<p class="small muted">' + (d.editedOnSite ? '✏️ اتعدّلت هنا ' + day(d.siteEditedAt) + ' — هتتنسخ لـ OneDrive في المزامنة الجاية. ' : '') + 'آخر نسخ من OneDrive: ' + day(d.syncedAt) + (d.lessonFolders && d.lessonFolders.length ? ' · ' + d.lessonFolders.length + ' فولدر درس' : '') + '</p>' +
       '<div id="pbody" class="md">' + md(txt) + '</div></div>';
@@ -1622,26 +1583,12 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     if(plansView.scroll){ plansView.scroll = false; const h = $('pdetail'); if(h) h.scrollIntoView({block: 'start'}); }
   }
 
-  /* ---------- 🎮 games & public lessons (the public site's list) ---------- */
-  let gamesLoaded = null;
-  function gamesView(){
-    const draw = () => {
-      const card = (g, dir) => '<div class="card" style="margin:0"><div style="font-size:2rem">' + esc(g.ico || '🎮') + '</div><b>' + esc(g.ar) + '</b><div class="small muted" dir="ltr">' + esc(g.en || '') + '</div><div class="small" style="margin:6px 0">' + esc(g.desc || '') + '</div>' +
-        (g.file ? '<div class="row"><a class="btn sm" target="_blank" rel="noopener" href="' + TQ.site + dir + esc(g.file) + '">▶ افتح</a><button class="btn ghost sm" data-copy="' + TQ.site + dir + esc(g.file) + '">📋 للطالب</button></div>' : '<span class="muted small">قريبًا</span>') + '</div>';
-      const grid = a => '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:18px">' + a + '</div>';
-      app.innerHTML = '<h2>🎮 الألعاب <span class="muted small">(' + (window.GAMES || []).length + ')</span> <a class="small" href="' + TQ.site + '" target="_blank" rel="noopener">الموقع العام ↗</a></h2>' + grid((window.GAMES || []).map(g => card(g, 'games/')).join('')) +
-        '<h2>📘 الدروس العامة <span class="muted small">(' + (window.LESSONS || []).length + ')</span></h2>' + grid((window.LESSONS || []).map(g => card(g, 'lessons/')).join(''));
-      bindLinks();
-    };
-    if(window.GAMES) return draw();
-    app.innerHTML = '<div class="card muted">بيحمّل…</div>';
-    if(!gamesLoaded){ gamesLoaded = document.createElement('script'); gamesLoaded.src = TQ.site + 'games.js?v=' + Date.now(); document.head.appendChild(gamesLoaded); }
-    gamesLoaded.addEventListener('load', () => { if(view === 'games') draw(); });
-  }
-
   /* ---------- 📖 Mushaf + recitation corrector ---------- */
   function mushafView(){ app.innerHTML = '<iframe id="genFrame" src="mushaf/" title="المصحف" allow="microphone; clipboard-write; fullscreen"></iframe>'; }
 
+  const desk = TQDesk({db, app, esc, copy, flash, go, view: () => view, students: () => students, pageOf, nq, linkOf, keysOf, studentOfKey, loadLessons, cairoDay, dayTime: day, overdue: overdueRows, pend: () => pend.list,
+    openPlan: id => { planSel = id; plansView.scroll = true; go('plans'); }, reloadStudents: async () => { const r = await db.from('students').select('*').order('name_ar'); if(!r.error) students = r.data || []; }});
+  const VIEWS = {report: reportView, today: desk.today, inbox, students: desk.students, plans: plansView, monthly: monthlyView, lessons: desk.lessons, list: desk.list, new: newView, games: desk.games, mushaf: mushafView};
   db.auth.onAuthStateChange((ev) => { if(ev === 'SIGNED_OUT') loginView(); });
   start();
 })();
