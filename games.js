@@ -82,27 +82,6 @@ window.GAMES = [
    نفس الحقول + min (مدة الدرس بالدقائق إن وُجدت)
    ===================================================================== */
 window.LESSONS = [
-  /* interactive decks (tq-kit) kept in Supabase docs/decks as «public-lesson-…» copies: no student names, no homework links */
-  {file:'page.html?d=public-lesson-wudu', date:'2026-12-26', ico:'💧', ar:'بَطَلُ الوُضُوء', en:'Wudu Hero', age:['kids'], subj:'islamic',
-   desc:'الوضوء خطوة خطوة: ما الواجب وما السنة، والدعاء بعد الوضوء، بصور وأنشطة.', book:'الوضوء على المذهب الشافعي', min:35},
-  {file:'page.html?d=public-lesson-raa', date:'2026-12-26', ico:'🎈', ar:'أَحْكَامُ الرَّاء', en:'The Rules of Rāʾ', age:['kids','teens'], subj:'tajweed',
-   desc:'متى تكون الراء ثقيلة ومتى تكون خفيفة؟ أسئلة بسيطة ثم تطبيق على كلمات من القرآن.', book:'التجويد · الراءات', min:40},
-  {file:'page.html?d=public-lesson-iqlab', date:'2026-12-26', ico:'🎭', ar:'الإِقْلَاب: ثَوْبُ المِيم', en:'Iqlāb: the Mīm Costume', age:['teens'], subj:'tajweed',
-   desc:'النون الساكنة قبل الباء تلبس ثوب الميم: تعريف سهل، وأمثلة، وتدريب على الغنّة.', book:'التجويد · النون الساكنة', min:30},
-  {file:'page.html?d=public-lesson-fatha', date:'2026-12-26', ico:'🔤', ar:'الفَتْحَة: أَقْرَأُ كَلِمَات', en:'Fatha: I Can Read Words', age:['kids'], subj:'arabic',
-   desc:'من حرفين إلى ثلاثة حروف: يقرأ الطفل كلمات كاملة بالفتحة، حرفًا حرفًا ثم الكلمة كلها.', book:'نور البيان', min:30},
-  {file:'page.html?d=public-lesson-salah', date:'2026-12-26', ico:'🕌', ar:'الصَّلَاة: مَوْعِدٌ مَعَ الله', en:'Ṣalāh: a Meeting with Allah', age:['teens'], subj:'islamic',
-   desc:'لماذا الصلاة مهمة؟ آيات وأحاديث ومواقف من اليوم، وتحدٍّ لطيف للأسبوع.', book:'القرآن وصحيح البخاري ومسلم', min:30},
-  {file:'page.html?d=public-lesson-fiqh-1', date:'2026-12-26', ico:'📗', ar:'مَا الفِقْه؟', en:'What Is Fiqh?', age:['kids','teens'], subj:'islamic',
-   desc:'أول درس في الفقه: معنى الفقه، والفرض والسنة والحرام، بمواقف من يوم الطالب.', book:'مدخل الفقه الشافعي', min:35},
-  {file:'page.html?d=public-lesson-quran-1', date:'2026-12-25', ico:'📖', ar:'مَا هُوَ القُرْآن؟', en:'What Is the Qur’an?', age:['teens','adults'], subj:'islamic', series:['القرآن وفضله','The Qur’an series',1],
-   desc:'كيف نزل القرآن وكيف حُفظ وجُمع، بأسئلة ومواقف للشباب.', book:'سلسلة القرآن وفضله', min:60},
-  {file:'page.html?d=public-lesson-quran-2', date:'2026-12-25', ico:'📖', ar:'فَضْلُ التِّلَاوَة', en:'The Virtue of Reciting', age:['teens','adults'], subj:'islamic', series:['القرآن وفضله','The Qur’an series',2],
-   desc:'أجر الحرف، وشفاعة القرآن، ونزول السكينة، بالأحاديث ومصادرها.', book:'سلسلة القرآن وفضله', min:40},
-  {file:'page.html?d=public-lesson-quran-3', date:'2026-12-25', ico:'📖', ar:'أَهْلُ القُرْآن', en:'The People of the Qur’an', age:['teens','adults'], subj:'islamic', series:['القرآن وفضله','The Qur’an series',3],
-   desc:'قصص شباب رفعهم القرآن: مَن هم أهل القرآن، وكيف تكون منهم؟', book:'سلسلة القرآن وفضله', min:60},
-  {file:'page.html?d=public-lesson-quran-4', date:'2026-12-25', ico:'📖', ar:'آدَابُ التِّلَاوَة', en:'Manners of Recitation', age:['teens','adults'], subj:'islamic', series:['القرآن وفضله','The Qur’an series',4],
-   desc:'آداب القارئ قبل التلاوة وأثناءها، وكيف تختار وردًا تثبت عليه.', book:'سلسلة القرآن وفضله', min:50},
   {file:'how-to-pray-girls.html', date:'2026-11-21', ico:'🧕', ar:'كَيْفَ أُصَلِّي؟', en:'How to Pray', age:['kids','teens'], subj:'islamic',
    desc:'الصلاة خطوة خطوة للبنات: الحركة وما يُقال فيها، بالصور.', book:'صفة الصلاة'},
   {file:'hats-sounds.html', date:'2026-10-19', ico:'🎩', ar:'قُبَّعَاتُ الحُرُوف', en:'Hats and Sounds', age:['kids'], subj:'arabic',
@@ -131,16 +110,6 @@ window.LESSONS = [
    🌐 English descriptions (optional) — key = file name. If a file is missing here the Arabic desc is shown.
    ===================================================================== */
 window.DESC_EN = {
-  'page.html?d=public-lesson-wudu':"Wudu step by step: what is a must, what is sunnah, and the duʿāʾ afterwards, with pictures and activities.",
-  'page.html?d=public-lesson-raa':"When is rāʾ heavy and when is it light? Simple questions, then practice on words from the Qur’an.",
-  'page.html?d=public-lesson-iqlab':"A still nūn before bāʾ wears the mīm costume: an easy definition, examples and ghunnah practice.",
-  'page.html?d=public-lesson-fatha':"From two letters to three: read whole words with fatha, letter by letter, then the full word.",
-  'page.html?d=public-lesson-salah':"Why does ṣalāh matter? Verses, ḥadīths, everyday situations and a gentle challenge for the week.",
-  'page.html?d=public-lesson-fiqh-1':"A first lesson in fiqh: what it means, and farḍ, sunnah and ḥarām in a normal day.",
-  'page.html?d=public-lesson-quran-1':"How the Qur’an was revealed, preserved and collected, with questions and situations for young people.",
-  'page.html?d=public-lesson-quran-2':"The reward of each letter, the Qur’an as an intercessor, and tranquillity, with ḥadīths and their sources.",
-  'page.html?d=public-lesson-quran-3':"Stories of young people raised by the Qur’an: who are its people, and how can you be one?",
-  'page.html?d=public-lesson-quran-4':"Manners before and during recitation, and how to choose a daily portion you can keep.",
   'how-to-pray-girls.html':'Prayer step by step for girls: each movement and what to say in it, with pictures.',
   'word-catch.html':'Hear or read an everyday Arabic word, then catch its picture from three. Two modes: Listen & pick, and Read & pick.',
   'letter-shapes.html':'A letter changes its shape at the start, middle and end of a word: fill the gap with the right shape, and learn the six letters that never join the next one.',
@@ -208,15 +177,5 @@ window.COVERS = {
  "madd-asli-fari.html": "covers/tree",
  "ahkam-almadd.html": "covers/madd",
  "reciters-road.html": "covers/road",
- "how-to-pray-girls.html": "covers/pray-girl",
- "page.html?d=public-lesson-wudu": "covers/wudu",
- "page.html?d=public-lesson-raa": "covers/raa",
- "page.html?d=public-lesson-iqlab": "covers/iqlab",
- "page.html?d=public-lesson-fatha": "covers/fatha",
- "page.html?d=public-lesson-salah": "covers/salah",
- "page.html?d=public-lesson-fiqh-1": "covers/fiqh",
- "page.html?d=public-lesson-quran-1": "covers/quran1",
- "page.html?d=public-lesson-quran-2": "covers/quran2",
- "page.html?d=public-lesson-quran-3": "covers/quran3",
- "page.html?d=public-lesson-quran-4": "covers/quran4"
+ "how-to-pray-girls.html": "covers/pray-girl"
 };
