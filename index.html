@@ -66,6 +66,11 @@ html[lang=en] .hero h1{font:800 clamp(2rem,4.8vw,3.3rem)/1.14 var(--fe);letter-s
 section{padding-block:34px}
 h2{margin:0;font:800 clamp(1.5rem,3.2vw,2.1rem)/1.3 var(--f);color:#123A2D;text-wrap:balance}html[lang=en] h2{font-family:var(--fe);letter-spacing:-.01em}
 .sub{margin:2px 0 18px;color:var(--mut)}
+/* start from zero */
+.zero{padding-top:44px}.zh{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap;margin-bottom:18px}.zh>div{flex:1 1 420px}.zh .sub{margin-bottom:0}.zh .btn{font-size:1.2rem;min-height:58px;padding:8px 32px}
+.wls{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.wl{position:relative;border-radius:26px;overflow:hidden;text-decoration:none;background:#fff;box-shadow:0 10px 26px rgba(80,60,20,.13);transition:transform .16s}.wl:hover{transform:translateY(-5px)}.wl img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.wl .tx{display:flex;gap:12px;align-items:center;padding:12px 16px 16px}.wl i{font-style:normal;font-weight:800;font-size:1.3rem;flex:none;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}.wl b{display:block;font-size:1.25rem;line-height:1.4}.wl small{color:var(--mut);font-size:.95rem;line-height:1.4;display:block}
+@media(max-width:760px){.wls{grid-template-columns:1fr;gap:12px}.wl{display:flex}.wl img{width:128px;aspect-ratio:auto;min-height:100px}.wl .tx{padding:10px 12px}.wl i{width:36px;height:36px;font-size:1.05rem}.wl b{font-size:1.1rem}.zh .btn{width:100%}}
+.lvh{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;margin:10px 0 -4px;flex-wrap:wrap}.lvh b{font-size:1.35rem}.lvh span{color:var(--mut)}
 /* who is learning */
 .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .path{--c:var(--green);position:relative;text-align:start;border:0;padding:0;border-radius:var(--r);overflow:hidden;background:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(80,60,20,.1);transition:transform .16s,box-shadow .16s;display:flex;flex-direction:column}
@@ -86,13 +91,6 @@ h2{margin:0;font:800 clamp(1.5rem,3.2vw,2.1rem)/1.3 var(--f);color:#123A2D;text-
 .chip[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}.chip.x{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media(max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none;width:calc(100% + 36px)}.chip{flex:none}.srch{max-width:none;flex-basis:100%}.tabs{width:100%}.tab{flex:1;padding:0 8px}}
 .cont{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:18px;padding:10px;margin-bottom:18px;text-decoration:none}.cont img{width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}.cont span{color:var(--mut);font-size:.92rem;display:block;line-height:1.3}.cont b{font-size:1.1rem}.cont svg{margin-inline-start:auto;color:var(--accent);margin-inline-end:8px}
-.feat{position:relative;display:grid;grid-template-columns:1.15fr 1fr;border-radius:26px;overflow:hidden;background:var(--soft);margin-bottom:22px;text-decoration:none}
-.feat img{width:100%;height:100%;min-height:270px;object-fit:cover;display:block}.feat .tx{padding:26px 30px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}
-.feat .k{font-weight:800;color:var(--accent)}.feat h3{margin:0;font:700 clamp(1.7rem,3vw,2.4rem)/1.3 var(--fa)}html[lang=en] .feat h3{font:800 clamp(1.5rem,2.6vw,2rem)/1.2 var(--fe)}.feat p{margin:0 0 6px;color:var(--mut)}
-@media(max-width:760px){.feat{grid-template-columns:1fr}.feat img{min-height:0;aspect-ratio:16/9}.feat .tx{padding:16px 18px 20px}}
-.ser{border-radius:26px;background:linear-gradient(135deg,#FFF1D3,#FFE3B8);padding:20px 22px 22px;margin-bottom:22px}.ser h3{margin:0;font-size:1.4rem;line-height:1.4}.ser>p{margin:0 0 12px;color:#6A5426}
-.eps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ep{background:#fff;border-radius:16px;overflow:hidden;text-decoration:none;display:block;transition:transform .15s}.ep:hover{transform:translateY(-3px)}.ep img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.ep span{display:flex;gap:10px;align-items:center;padding:9px 12px;font-weight:800;line-height:1.35}.ep i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center}
-@media(max-width:860px){.eps{grid-template-columns:repeat(2,1fr)}.ep span{font-size:.95rem;padding:8px}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:20px 18px}
 .card{position:relative;display:flex;flex-direction:column;border-radius:var(--r);background:var(--bg);overflow:hidden;transition:transform .16s,box-shadow .16s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(80,60,20,.16)}
@@ -123,7 +121,7 @@ footer{text-align:center;color:var(--mut);font-size:.95rem;padding:10px 18px 100
 <body>
 <header class="bar"><div class="w">
   <a class="brand" href="./"><img src="assets/brand/emblem.svg" alt=""><span class="ar">مُحَمَّد مُبَارَك</span><span class="en">Mohamed Mobark</span></a>
-  <nav class="nav"><a href="#lessons"><span class="ar">الدروس</span><span class="en">Lessons</span></a><a href="#games"><span class="ar">الألعاب</span><span class="en">Games</span></a><a href="adhkar/"><span class="ar">الأذكار</span><span class="en">Adhkar</span></a><a href="about.html"><span class="ar">عن المعلم</span><span class="en">The teacher</span></a></nav>
+  <nav class="nav"><a href="learn/"><span class="ar">من الصفر</span><span class="en">From zero</span></a><a href="#games"><span class="ar">الألعاب</span><span class="en">Games</span></a><a href="#lessons"><span class="ar">الدروس</span><span class="en">Lessons</span></a><a href="adhkar/"><span class="ar">الأذكار</span><span class="en">Adhkar</span></a><a href="about.html"><span class="ar">عن المعلم</span><span class="en">The teacher</span></a></nav>
   <button class="lang" id="lang" type="button"></button>
   <a class="btn sm" href="about.html#book"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6 7.500 4.500S11 4 12 7.500c1-3.500 4-4.500 4.500-3S15 7.500 12 7.500z"/></svg><span class="t"><span class="ar">حصة مجانية</span><span class="en">Free trial</span></span></a>
 </div></header>
@@ -132,14 +130,16 @@ footer{text-align:center;color:var(--mut);font-size:.95rem;padding:10px 18px 100
   <span class="eyb"><span class="ar">للناطقين بغير العربية: أطفال ومراهقون وكبار</span><span class="en">For non-Arabic speakers: kids, teens and adults</span></span>
   <h1><span class="ar">تعلّم <em>القرآن</em> والعربية بما يناسب عمرك</span><span class="en">Learn <em>Qur’an</em> and Arabic in a way that suits your age</span></h1>
   <p><span class="ar">دروس وألعاب تفاعلية مجانية، وحصص أونلاين فردية مع معلّم يتابع تقدّمك خطوة بخطوة.</span><span class="en">Free interactive lessons and games, plus one-to-one online classes with a teacher who follows your progress.</span></p>
-  <div class="cta"><a class="btn wa" href="about.html#book"><span class="ar">احجز حصتك المجانية</span><span class="en">Book your free class</span></a><a class="btn gh" href="#lessons"><span class="ar">تصفّح الدروس</span><span class="en">Browse the lessons</span></a></div>
+  <div class="cta"><a class="btn" href="learn/"><span class="ar">ابدأ من الصفر مجانًا</span><span class="en">Start from zero, free</span></a><a class="btn gh" href="about.html#book"><span class="ar">احجز حصة مجانية</span><span class="en">Book a free class</span></a></div>
   <div class="buddy o" aria-hidden="true"><span class="say"><span class="ar">أنا عمر هيا نلعب!</span><span class="en">I’m Omar Let’s play!</span></span><img src="assets/img/brand3d/omar.webp" alt=""><b class="nm"><span class="ar">عمر</span><span class="en">Omar</span></b></div>
     <div class="buddy m" aria-hidden="true"><span class="say"><span class="ar">وأنا مريم هيا نتعلم معًا!</span><span class="en">I’m Maryam Let’s learn!</span></span><img src="assets/img/brand3d/maryam.webp" alt=""><b class="nm"><span class="ar">مريم</span><span class="en">Maryam</span></b></div>
 </div>
+<section class="w zero" id="start" aria-labelledby="hz"><div class="zh"><div><h2 id="hz"><span class="ar">ابدأ من الصفر</span><span class="en">Start from zero</span></h2><p class="sub"><span class="ar">لا تعرف أيّ حرف؟ هذه البداية. ١٤ محطة قصيرة، كلها ألعاب، ومجانية بلا تسجيل.</span><span class="en">Don’t know a single letter? Start here. 14 short stations, all games, free with no sign-up.</span></p></div><a class="btn" href="learn/" id="zgo"><span class="ar">ابدأ الرحلة</span><span class="en">Start the journey</span></a></div>
+<div class="wls"><a class="wl" href="learn/#1"><img src="assets/img/learn/orchard.jpg" alt=""><span class="tx"><i><span class="ar">١</span><span class="en">1</span></i><span><b><span class="ar">بستان الحروف</span><span class="en">The letters orchard</span></b><small><span class="ar">٢٨ حرفًا: اسمه وصوته وشكله ورسمه</span><span class="en">28 letters: name, sound, shape and tracing</span></small></span></span></a><a class="wl" href="learn/#8"><img src="assets/img/learn/hills.jpg" alt=""><span class="tx"><i><span class="ar">٢</span><span class="en">2</span></i><span><b><span class="ar">تلّ الحركات</span><span class="en">The vowels hill</span></b><small><span class="ar">الفتحة والكسرة والضمة</span><span class="en">Fatha, kasra and ḍamma</span></small></span></span></a><a class="wl" href="learn/#12"><img src="assets/img/learn/market.jpg" alt=""><span class="tx"><i><span class="ar">٣</span><span class="en">3</span></i><span><b><span class="ar">سوق الكلمات</span><span class="en">The words market</span></b><small><span class="ar">أول كلمات تقرؤها وتركّبها</span><span class="en">The first words you read and build</span></small></span></span></a></div></section>
 <section class="w" id="paths" aria-labelledby="hp"><h2 id="hp"><span class="ar">من سيتعلّم؟</span><span class="en">Who is learning?</span></h2><p class="sub"><span class="ar">اختر العمر، ونعرض لك ما يناسبه من الدروس والألعاب.</span><span class="en">Pick an age and we’ll show the lessons and games that fit.</span></p><div class="paths" id="pg"></div></section>
 <section id="library" aria-labelledby="hl"><div class="w">
-  <div class="lh"><h2 id="hl"><span class="ar">الدروس والألعاب</span><span class="en">Lessons and games</span></h2>
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="lessons"></button><button class="tab" role="tab" data-t="games"></button></div></div>
+  <div class="lh"><h2 id="hl"><span class="ar">الألعاب والدروس</span><span class="en">Games and lessons</span></h2>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="games"></button><button class="tab" role="tab" data-t="lessons"></button></div></div>
   <div class="flt"><label class="srch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg><input id="q" type="search"></label><div class="chips" id="chips" role="group"></div></div>
   <div id="top"></div><main class="grid" id="grid" aria-live="polite"></main><div class="more" id="more"></div>
 </div></section>
@@ -147,7 +147,7 @@ footer{text-align:center;color:var(--mut);font-size:.95rem;padding:10px 18px 100
 <section class="w"><div class="band"><h2><span class="ar">جرّب حصة واحدة مجانًا، ثم قرّر</span><span class="en">Try one class free, then decide</span></h2><p><span class="ar">نتعرّف على مستواك وهدفك، ونضع لك خطة واضحة. بلا التزام ولا بيانات دفع.</span><span class="en">We learn your level and goal, then build a clear plan. No commitment and no payment details.</span></p><a class="btn" href="about.html#book"><span class="ar">احجز الآن</span><span class="en">Book now</span></a></div></section>
 <footer><b>Mohamed Mobark · محمد مبارك</b><br><span class="ar">حصص أونلاين في القرآن والتجويد والعربية لغير الناطقين بها.</span><span class="en">Online classes in Qur’an, Tajweed and Arabic for non-Arabic speakers.</span><br><a href="about.html"><span class="ar">عن المعلم والحجز</span><span class="en">About the teacher and booking</span></a> · <a href="teacher.html"><span class="ar">أدوات الحلقة</span><span class="en">Class toolkit</span></a> · <a href="app/"><span class="ar">دخول المعلم</span><span class="en">Teacher login</span></a></footer>
 <a class="fab" id="fab" href="about.html#book" aria-label="WhatsApp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.2-.3-.3-.6-.4z"/></svg></a>
-<script src="games.js?v=1226b"></script>
+<script src="games.js?v=1226c"></script>
 <script>
 const IC={"play": "<path d=\"M8 5.500v13l10.500-6.500z\" fill=\"currentColor\"/>", "book": "<path d=\"M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1\"/>", "search": "<circle cx=\"10.500\" cy=\"10.500\" r=\"6.500\"/><path d=\"M15.500 15.500L20.500 20.500\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"8.500\"/><path d=\"M12 7v5.500l3.500 2\"/>", "gift": "<path d=\"M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20M12 7.500C9 7.500 7 6 7.500 4.500S11 4 12 7.500c1-3.500 4-4.500 4.500-3S15 7.500 12 7.500z\"/>", "arrow": "<path d=\"M5 12h14M13 6l6 6-6 6\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>"};
 
@@ -163,11 +163,12 @@ const AGE={kids:{ar:'أطفال',en:'Kids',r:['٤–١٢ سنة','Ages 4–12'],
 const SUBJ=window.SUBJECTS,EN=window.DESC_EN||{},CV=window.COVERS||{};
 const FALL={tajweed:'covers/wind',hifz:'covers/stars',arabic:'covers/puzzle',nahw:'covers/train',islamic:'covers/steps',class:'covers/xo'};
 const subjs=g=>[].concat(g.subj||[]).filter(k=>SUBJ[k]),byDate=a=>(a||[]).filter(g=>g.file).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
-const DB={lessons:byDate(window.LESSONS),games:byDate(window.GAMES)};
+const LV=window.LEVEL||{},lv=g=>LV[g.file]||2,byLv=a=>byDate(a).sort((x,y)=>lv(x)-lv(y)),DB={lessons:byLv(window.LESSONS),games:byLv(window.GAMES)};
+const LVN={1:['للمبتدئ','For beginners','لا تحتاج إلى معرفة سابقة.','No Arabic needed.'],2:['بعد الأساسيات','After the basics','لمن يعرف الحروف والحركات.','For those who know the letters and short vowels.'],3:['مستوى متقدم','Advanced','للمراهقين والكبار ومن يقرأ القرآن.','For teens, adults and those who already read Qur’an.']};
 const img=g=>`assets/img/${CV[g.file]||FALL[subjs(g)[0]]||'covers/puzzle'}.jpg`,name=g=>lang==='ar'?g.ar:esc(g.en),desc=g=>esc(lang==='en'&&EN[g.file]?EN[g.file]:g.desc);
 const isNew=d=>d&&Date.now()-new Date(d+'T00:00:00')<8*864e5;
 const strip=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[’ʾʿ']/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const S={age:AGE[store.get('tq-age')]?store.get('tq-age'):'',subj:'',q:'',tab:location.hash==='#games'?'games':'lessons',all:false};
+const S={age:AGE[store.get('tq-age')]?store.get('tq-age'):'',subj:'',q:'',tab:location.hash==='#lessons'?'lessons':'games',all:false};
 const ageText=g=>(g.age||[]).length===3?t('كل الأعمار','All ages'):(g.age||[]).map(k=>t(AGE[k].ar,AGE[k].en)).join(t('، ',', '));
 const okAge=g=>!S.age||(g.age||[]).includes(S.age);
 const meta=g=>`<span>${ageText(g)}</span>${g.min?`<span>${ic('clock')}${num(g.min)} ${t('دقيقة','min')}</span>`:''}`;
@@ -189,16 +190,13 @@ function list(){
   if(plain){
     const last=[...DB.lessons.map(g=>['lessons/',g]),...DB.games.map(g=>['games/',g])].find(([d,g])=>d+g.file===store.get('tq-last'));
     if(last)top+=`<a class="cont" href="${last[0]+last[1].file}"><img src="${img(last[1])}" alt=""><div><span>${t('أكمل من حيث توقفت','Pick up where you left off')}</span><b>${name(last[1])}</b></div>${ic('arrow','fl')}</a>`;
-    const f=a.find(g=>!g.series);
-    if(f){top+=`<a class="feat" href="${dir+f.file}" data-o="${dir+f.file}"><img src="${img(f)}" alt=""><span class="tx"><span class="k">${S.tab==='lessons'?t('أحدث درس','Newest lesson'):t('أحدث لعبة','Newest game')}</span><h3>${name(f)}</h3><p>${desc(f)}</p><span class="btn">${S.tab==='lessons'?t('ابدأ الدرس','Start the lesson'):t('العب الآن','Play now')}</span></span></a>`;a=a.filter(g=>g!==f)}
-    const se=a.filter(g=>g.series).sort((x,y)=>x.series[2]-y.series[2]);
-    if(se.length>1){top+=`<div class="ser"><h3>${t('سلسلة ','')+t(se[0].series[0],se[0].series[1])}</h3><p>${t('حلقات متتابعة للشباب والكبار، ابدأ من الأولى.','Episodes in order for teens and adults. Start with the first.')}</p><div class="eps">${se.map(g=>`<a class="ep" href="${dir+g.file}" data-o="${dir+g.file}"><img src="${img(g)}" alt="" loading="lazy"><span><i>${num(g.series[2])}</i>${name(g)}</span></a>`).join('')}</div></div>`;a=a.filter(g=>!g.series)}
   }
   $('top').innerHTML=top;
-  const lim=plain&&!S.all?8:99,cut=a.slice(0,lim);
-  $('grid').innerHTML=cut.map(g=>{const s=SUBJ[subjs(g)[0]],u=dir+g.file;return `<article class="card" style="--sc:${s?s.c:'var(--accent)'}"><div class="cv"><img src="${img(g)}" alt="" loading="lazy">${s?`<span class="sj">${t(s.ar,s.en)}</span>`:''}${isNew(g.date)?`<span class="nw">${t('جديد','New')}</span>`:''}<span class="go">${ic(S.tab==='lessons'?'book':'play')}</span></div>
+  /* beginners first; the advanced level opens on request */
+  const cut=plain&&!S.all?a.filter(g=>lv(g)<3):a;let was=0;
+  $('grid').innerHTML=cut.map(g=>{const s=SUBJ[subjs(g)[0]],u=dir+g.file;const l=lv(g),hd=plain&&l!==was?`<div class="lvh"><b>${t(LVN[l][0],LVN[l][1])}</b><span>${t(LVN[l][2],LVN[l][3])}</span></div>`:'';was=l;return hd+`<article class="card" style="--sc:${s?s.c:'var(--accent)'}"><div class="cv"><img src="${img(g)}" alt="" loading="lazy">${s?`<span class="sj">${t(s.ar,s.en)}</span>`:''}${isNew(g.date)?`<span class="nw">${t('جديد','New')}</span>`:''}<span class="go">${ic(S.tab==='lessons'?'book':'play')}</span></div>
     <div class="tx"><h3><a href="${u}" data-o="${u}">${name(g)}</a></h3><p>${desc(g)}</p><div class="mt">${meta(g)}<button type="button" class="cp" data-f="${u}" title="${t('انسخ الرابط','Copy link')}" aria-label="${t('انسخ الرابط','Copy link')}">${ic('link')}</button></div></div></article>`}).join('')||(top?'':`<p class="none">${t('لا توجد نتيجة. جرّب كلمة أخرى أو اختر «الكل».','Nothing found. Try another word, or choose “All”.')}</p>`);
-  $('more').innerHTML=a.length>lim?`<button type="button" class="btn gh" id="all">${t(`اعرض الكل (${num(a.length)})`,`Show all (${a.length})`)}</button>`:'';
+  $('more').innerHTML=a.length>cut.length?`<button type="button" class="btn gh" id="all">${t(`اعرض المستوى المتقدم (${num(a.length-cut.length)})`,`Show the advanced level (${a.length-cut.length})`)}</button>`:'';
 }
 const toLib=()=>$('library').scrollIntoView({behavior:'smooth'});
 document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
@@ -215,6 +213,8 @@ $('q').oninput=e=>{S.q=e.target.value;list()};
 const hash=()=>{const h=location.hash.slice(1);if(h==='lessons'||h==='games'){S.tab=h;S.all=false;draw();toLib()}};
 addEventListener('hashchange',hash);
 document.querySelectorAll('a[href="#lessons"],a[href="#games"]').forEach(a=>a.addEventListener('click',e=>{if(location.hash===a.getAttribute('href')){e.preventDefault();hash()}}));
+/* a child who has started: the button continues the journey */
+(function(){try{const s=(JSON.parse(localStorage.getItem('tq-learn')||'{}').s)||{},n=Object.keys(s).length;if(n){let k=1;while(s[k])k++;const z=$('zgo');z.href='learn/'+(k<=14?'#'+k:'');z.innerHTML='<span class="ar">أكمل الرحلة</span><span class="en">Continue the journey</span>'}}catch(e){}})();
 draw();if(/^#(lessons|games)$/.test(location.hash)){const go=()=>$('library').scrollIntoView({behavior:'instant'});requestAnimationFrame(go);addEventListener('load',go)}
 /* floating letters: a tap says the letter's name (recorded, assets/voice/ar/letters1) */
 (function(){const L=[['ا','أَلِف','alif'],['ب','بَاء','ba'],['ت','تَاء','ta'],['ث','ثَاء','tha'],['ج','جِيم','jim'],['ح','حَاء','ha'],['خ','خَاء','kha'],['د','دَال','dal'],['ر','رَاء','ra'],['س','سِين','sin'],['ش','شِين','shin'],['ص','صَاد','sad'],['ع','عَيْن','ayn'],['غ','غَيْن','ghayn'],['ف','فَاء','fa'],['ق','قَاف','qaf'],['ك','كَاف','kaf'],['ل','لَام','lam'],['م','مِيم','mim'],['ن','نُون','nun'],['و','وَاو','waw'],['ي','يَاء','ya']].sort(()=>Math.random()-.5);

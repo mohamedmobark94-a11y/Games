@@ -14,7 +14,9 @@
 - بيانات الطلاب مكانها Supabase فقط (RLS: المعلم وحده).
 
 ## بنية الريبو
-- **غلاف كل درس/لعبة** في المكتبة: صورة 3D 800×450 في `assets/img/covers/` ومدخل في `window.COVERS` (`games.js`). الدرس العام من نوع tq-kit = نسخة في docs decks بـ id يبدأ `public-lesson-…` (بلا أسماء ولا لينكات واجب ولا ملاحظات)، و`file:'page.html?d=public-lesson-…'` في `LESSONS`؛ `series:[ar,en,رقم]` يجمع الحلقات.
+- **ممنوع نشر دروس الطلاب على الموقع العام** ولو بلا أسماء (طلب محمد 2026-12-26): الموقع العام للزائر المبتدئ من الصفر، والأولوية لألعاب الأطفال.
+- `learn/index.html` «العربية من الصفر»: خريطة ٣ عوالم و١٤ محطة (حروف ← حركات ← أول كلمات)، محرك واحد من بيانات؛ الصوت `assets/voice/ar/zero1`، الصور `assets/img/abc` و`assets/img/learn`؛ التقدم `localStorage tq-learn`.
+- **غلاف كل درس/لعبة**: صورة 3D 800×450 في `assets/img/covers/` ومدخل في `window.COVERS`، ومستواه في `window.LEVEL` (١ مبتدئ، ٢ بعد الأساسيات، ٣ متقدم) في `games.js`.
 - `index.html` الصفحة الرئيسية (مكتبة مجمّعة بالتخصص من `games.js`: `window.SUBJECTS`، `GAMES`، `LESSONS`، `DESC_EN`).
 - `games/*.html` ألعاب، `lessons/*.html` دروس عامة، `teacher.html` «أدوات الحلقة».
 - `tq-nav.js` الشريط العلوي + زر عائم في ملء الشاشة + اللغة (`localStorage tq-lang`، حدث `tq-lang`).

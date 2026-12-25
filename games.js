@@ -82,8 +82,6 @@ window.GAMES = [
    نفس الحقول + min (مدة الدرس بالدقائق إن وُجدت)
    ===================================================================== */
 window.LESSONS = [
-  {file:'how-to-pray-girls.html', date:'2026-11-21', ico:'🧕', ar:'كَيْفَ أُصَلِّي؟', en:'How to Pray', age:['kids','teens'], subj:'islamic',
-   desc:'الصلاة خطوة خطوة للبنات: الحركة وما يُقال فيها، بالصور.', book:'صفة الصلاة'},
   {file:'hats-sounds.html', date:'2026-10-19', ico:'🎩', ar:'قُبَّعَاتُ الحُرُوف', en:'Hats and Sounds', age:['kids'], subj:'arabic',
    desc:'الحرف له اسم وله صوت: ثلاث «قبعات» (فتحة، كسرة، ضمة) وثلاثة أصوات، مع ألعاب استماع وحركة.', book:'نور البيان'},
   {file:'appearance.html', date:'2026-10-11', ico:'🪞', ar:'المَظْهَرُ وَالزِّينَة', en:'Appearance & Adornment', age:['teens'], subj:'islamic',
@@ -110,7 +108,6 @@ window.LESSONS = [
    🌐 English descriptions (optional) — key = file name. If a file is missing here the Arabic desc is shown.
    ===================================================================== */
 window.DESC_EN = {
-  'how-to-pray-girls.html':'Prayer step by step for girls: each movement and what to say in it, with pictures.',
   'word-catch.html':'Hear or read an everyday Arabic word, then catch its picture from three. Two modes: Listen & pick, and Read & pick.',
   'letter-shapes.html':'A letter changes its shape at the start, middle and end of a word: fill the gap with the right shape, and learn the six letters that never join the next one.',
   'xo-showdown.html':'A fun break game: play classic XO, or win each square with a quick question on letters, Islam basics or Arabic. Two teams or against the computer.',
@@ -176,6 +173,13 @@ window.COVERS = {
  "ghadd-albasar.html": "covers/garden-walk",
  "madd-asli-fari.html": "covers/tree",
  "ahkam-almadd.html": "covers/madd",
- "reciters-road.html": "covers/road",
- "how-to-pray-girls.html": "covers/pray-girl"
+ "reciters-road.html": "covers/road"
+};
+
+/* 🌱 level of each game / lesson: 1 = from zero (shown first), 2 = after the basics, 3 = advanced. A new item without a level is 2.
+   The beginner's journey itself is learn/index.html (letters → short vowels → first words). */
+window.LEVEL = {
+ 'letter-balloons.html':1,'letter-freeze.html':1,'open-the-box.html':1,'memory-match.html':1,'word-catch.html':1,'letter-shapes.html':1,'xo-showdown.html':1,
+ 'letter-journey.html':3,'nun-mim-scale.html':3,'madd-ladder.html':3,'waqf-lights.html':3,'page-map.html':3,'dabt-keys.html':3,'hifz-chain.html':3,'confidence-bet.html':3,'sifat-houses.html':3,
+ 'aynuk-amana.html':3,'ghadd-albasar.html':3,'appearance.html':3,'fiqh-quiz.html':3,'madd-asli-fari.html':3,'reciters-road.html':3
 };
