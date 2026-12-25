@@ -12,25 +12,25 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap">
 <style>
   :root{
-    --sky:#16211D;
-    --sky-raised:#1E2E28;
-    --sky-deep:#0E1712;
+    --sky:#FBF3E3;
+    --sky-raised:#FFFFFF;
+    --sky-deep:#F1E6CD;
     --paper:#F7EFDA;
     --paper-dim:#EAE0C2;
     --gold:#E4BB63;
     --gold-deep:#B98A2E;
     --ink:#26332D;
     --ink-soft:#5A6C63;
-    --text:#F3ECD8;
-    --text-soft:#B9C4BA;
-    --line:rgba(228,187,99,.28);
+    --text:#26332D;
+    --text-soft:#5A6C63;
+    --line:rgba(185,138,46,.4);
     --stop:#D9694E;
     --go:#7FAE68;
     --prefer-go:#A7C98C;
     --prefer-stop:#E1A24A;
     --either:#6FB8C4;
     --choice:#9B9FE0;
-    --shadow: 0 10px 28px rgba(6,10,8,.45);
+    --shadow: 0 8px 22px rgba(90,65,20,.16);
     --radius-lg: 22px;
     --radius-md: 16px;
   }
@@ -95,7 +95,7 @@
   .lede{ color:var(--text-soft); font-size:16px; line-height:1.6; max-width:62ch; margin:0 0 22px; }
   .lede strong{ color:var(--text); }
 
-  h2.section-title{ font-size:clamp(20px,3.4vw,26px); color:var(--gold); margin-bottom:4px; }
+  h2.section-title{ font-size:clamp(20px,3.4vw,26px); color:#8A6414; margin-bottom:4px; }
   .section-sub{ color:var(--text-soft); font-size:14px; margin:0 0 16px; }
 
   /* ---------- medallion flip cards ---------- */
@@ -183,7 +183,7 @@
     display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; margin-bottom:38px; position:relative; z-index:1;
   }
   .score-item{ font-size:13.5px; color:var(--text-soft); }
-  .score-item b{ color:var(--gold); font-family:'Nunito'; font-size:16px; font-variant-numeric:tabular-nums; }
+  .score-item b{ color:#8A6414; font-family:'Nunito'; font-size:16px; font-variant-numeric:tabular-nums; }
 
   .track{ position:relative; display:flex; justify-content:space-between; align-items:center; margin:6px 6px 26px; z-index:1; }
   .track::before{
@@ -233,7 +233,7 @@
   .feedback{
     min-height:44px; margin-top:14px; text-align:center; color:var(--text-soft); font-size:14px; position:relative; z-index:1;
   }
-  .feedback b{ color:var(--gold); }
+  .feedback b{ color:#8A6414; }
 
   .confetti-layer{ position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:2; }
   .confetti-piece{
@@ -246,7 +246,7 @@
   }
 
   .end-screen{ text-align:center; padding:20px 10px 6px; position:relative; z-index:1; }
-  .end-screen h3{ color:var(--gold); font-size:26px; margin-bottom:6px; }
+  .end-screen h3{ color:#8A6414; font-size:26px; margin-bottom:6px; }
   .stars-row{ font-size:34px; letter-spacing:6px; margin:8px 0 4px; }
   .stars-row span{ opacity:.25; }
   .stars-row span.on{ opacity:1; }
@@ -255,7 +255,7 @@
   .best-badge{ display:inline-block; margin-top:4px; font-size:12.5px; color:var(--sky); background:var(--gold); padding:3px 10px; border-radius:999px; font-weight:800; }
   .end-actions{ display:flex; gap:12px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
   .btn-ghost{
-    background:transparent; border:2px solid var(--gold); color:var(--gold); font-weight:800; font-size:14.5px;
+    background:transparent; border:2px solid var(--gold); color:#8A6414; font-weight:800; font-size:14.5px;
     padding:11px 20px; border-radius:999px; cursor:pointer;
   }
 

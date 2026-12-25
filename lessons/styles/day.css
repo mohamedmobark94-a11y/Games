@@ -1,0 +1,17 @@
+/* ☀️ day look for the first (navy) lessons: bright cover slides, light frame and bottom bar. Loaded last in the page. */
+:root{--abyss:#F3EBDA!important;color-scheme:light!important}
+#stage{box-shadow:0 18px 50px rgba(80,60,20,.18)!important}
+.dark{background:linear-gradient(160deg,#FFF9EC 0%,#EAF5EF 100%)!important;color:#14374A!important}
+.dark .blob{background:#FBE7BE!important}.dark .arc{border-color:#E9CF95!important}
+.dark .medal{filter:none}.dark div.medal:not(:has(svg circle)){background:#fff!important}
+.dark .big-n{color:#EBCF93!important}
+.dark .eyebrow,.dark .sub{color:#8A6A2C!important}.dark h1{color:#14374A!important}.dark h1 .ar{color:#8A6A2C!important}
+.dark .tagline{color:#5E6E77!important}
+#bar{background:#FFFDF7!important;color:#33475B!important;border-top:1px solid #E8DCC4!important}
+#bar button:not(.nav){background:#F4EFE3!important;color:#33475B!important;border-color:#E3D6BA!important}#bar button:not(.nav):hover{background:#EBE2CD!important}
+#bar button.on,#bar button[aria-pressed=true]{background:#DDEFE6!important;border-color:#1E5E3D!important}
+#count{color:#33475B!important}
+#clock{color:#fff!important}
+/* the website's top bar no longer hides the head of the slide */
+body:has(#tqBar) #app{top:54px}:fullscreen #app,body:-webkit-full-screen #app{top:0}
+@media(max-width:700px){body:has(#tqBar) #app{top:100px}}

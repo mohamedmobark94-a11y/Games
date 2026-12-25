@@ -813,7 +813,10 @@ W.TQKIT={add,L,IMG,pic,fx,win,go,toast,hear,ayah,
    $$('button',ts).forEach(b=>b.onclick=()=>{const u=new URL(location.href);u.searchParams.set('theme',b.dataset.t);location.href=u.href})}
   let saved=null;try{saved=localStorage.getItem('tqkit-lang:'+key())}catch(_){}LANG=saved||URLQ.get('lang')||CFG.lang||'ar';if(!['ar','en','both'].includes(LANG))LANG='ar';
   try{const at=+localStorage.getItem('tqkit-at:'+key());if(at>0&&at<S.length)cur=at}catch(_){}
-  $('#logo').src=ROOT+'assets/brand/emblem.svg';$('#bSnd').textContent=MUTED?'🔇':'🔊';fit();render();
+  $('#logo').src=ROOT+'assets/brand/emblem.svg';
+  /* a public lesson (opened from the website's library) has a way back to the library */
+  if(/^public-/.test((window.TQDECK||{}).id||'')){const h=document.createElement('a');h.href=ROOT+'#lessons';h.target='_top';h.textContent='← Lessons · الدروس';h.style.cssText='flex:none;text-decoration:none;font-weight:800;font-size:14px;color:#0F6B4F;background:#fff;border:2px solid #E3D6BA;border-radius:12px;padding:5px 12px;white-space:nowrap;direction:ltr';$('#logo').before(h)}
+  $('#bSnd').textContent=MUTED?'🔇':'🔊';fit();render();
   const fxs=document.createElement('script');fxs.src=ROOT+'tq-fx.js';document.head.appendChild(fxs)}};
 })();
 </script>

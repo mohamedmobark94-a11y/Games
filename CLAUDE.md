@@ -14,6 +14,7 @@
 - بيانات الطلاب مكانها Supabase فقط (RLS: المعلم وحده).
 
 ## بنية الريبو
+- **غلاف كل درس/لعبة** في المكتبة: صورة 3D 800×450 في `assets/img/covers/` ومدخل في `window.COVERS` (`games.js`). الدرس العام من نوع tq-kit = نسخة في docs decks بـ id يبدأ `public-lesson-…` (بلا أسماء ولا لينكات واجب ولا ملاحظات)، و`file:'page.html?d=public-lesson-…'` في `LESSONS`؛ `series:[ar,en,رقم]` يجمع الحلقات.
 - `index.html` الصفحة الرئيسية (مكتبة مجمّعة بالتخصص من `games.js`: `window.SUBJECTS`، `GAMES`، `LESSONS`، `DESC_EN`).
 - `games/*.html` ألعاب، `lessons/*.html` دروس عامة، `teacher.html` «أدوات الحلقة».
 - `tq-nav.js` الشريط العلوي + زر عائم في ملء الشاشة + اللغة (`localStorage tq-lang`، حدث `tq-lang`).
