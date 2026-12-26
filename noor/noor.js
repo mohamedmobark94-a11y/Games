@@ -3,7 +3,7 @@
    so nothing has to be prepared: open, continue, leave at any moment (✕ keeps the exact step). Words are read by the student and marked ✓ / 🔁 by the teacher.
    Sounds: letter names (recorded) and Qur'an words (the reciter, quran.com word by word), only when 🔊 is pressed. */
 (function(){
-const N = window.NOOR, PG = window.TQBOOKS.menhaj.pages, SUR = window.TQBOOKS.menhaj.surahs, LS = N.lessons, IMG = '../assets/img/', FL = IMG + 'fluent/', VO = '../assets/voice/ar/zero1/';
+const N = window.NOOR, WB = window.NOOR_WBW || {}, PG = window.TQBOOKS.menhaj.pages, SUR = window.TQBOOKS.menhaj.surahs, LS = N.lessons, IMG = '../assets/img/', FL = IMG + 'fluent/', VO = '../assets/voice/ar/zero1/';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], qs = new URLSearchParams(location.search);
 const esc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
 const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, uniq = a => [...new Set(a)], rnd = n => Math.random() * n | 0;
@@ -68,8 +68,7 @@ const cache = {};
 function MAT(l){ if(cache[l.id]) return cache[l.id]; const pg = l.pg.map(p => PG[p]).filter(Boolean); let items = pg.flatMap(p => p.items.map(x => x.t)), prac = uniq(pg.flatMap(p => p.practice || []));
   if(l.only) items = items.filter(w => w.includes(l.only)); if(l.mix) items = shuf(uniq(items)).slice(0, 24); if(l.l) items = l.l; if(l.rule === 'heavy' || l.rule === 'lith') prac = [];
   const one = uniq(items.concat(prac).flatMap(w => w.split(' '))).filter(w => l.one || l.l ? true : strip(w).length > 1 && !/^ا[^\u064B-\u0652]/.test(w));
-  const Q = [], seen = {}; pg.flatMap(p => p.quran || []).forEach(q => { const k = q.t + q.s + q.a; if(seen[k]) return; seen[k] = 1; const ws = q.ayah.split(' ').filter(x => /[\u0621-\u064A\u0671]/.test(x)), f = s => s.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/[ٱأإآا]/g, 'ا'); let i = ws.indexOf(q.t); if(i < 0) i = ws.findIndex(x => f(x) === f(q.t));
-    Q.push(Object.assign({}, q, {i, mid: i >= 0 && i < ws.length - 1, src: i < 0 ? '' : 'https://audio.qurancdn.com/wbw/' + [q.s, q.a, i + 1].map(n => String(n).padStart(3, '0')).join('_') + '.mp3'})); });
+  const Q = [], seen = {}; pg.flatMap(p => p.quran || []).forEach(q => { const k = q.t + q.s + q.a; if(seen[k]) return; seen[k] = 1; const f = WB[q.s + ':' + q.a + ':' + q.t]; Q.push(Object.assign({}, q, {mid: !!(f && f[1]), src: f ? 'https://audio.qurancdn.com/wbw/' + f[0] + '.mp3' : ''})); });
   return cache[l.id] = {items, uniq: uniq(items), prac, one, Q, imgs: l.pg}; }
 const SAFE = w => !/لله|لَّه|رَب|رَّب|إِلَه|رَحْم|نَبِي|رَسُول|قُرْآن/.test(w);   /* never shown with changed vowels */
 const pool = (L, n, f) => { const b = prog(cur()).box, a = shuf(MAT(L).one.filter(w => (!f || f(w)))); return a.sort((x, y) => ((b[x] || 0) < 0 ? 0 : 1) - ((b[y] || 0) < 0 ? 0 : 1)).slice(0, n); };
