@@ -32,9 +32,9 @@ window.TQDesk = function(X){
       const from = add(T, -1), D = day;
       const [dr, L, od, bk] = await Promise.all([
         db.from('docs').select('id,data').eq('collection', 'days').gte('id', from).lte('id', add(from, 6)), X.loadLessons(true), X.overdue().catch(() => null),
-        db.from('docs').select('id,page:data->page').eq('collection', 'bookprog')]);
+        db.from('docs').select('id,page:data->page,at:data->at').eq('collection', 'bookprog')]);
       const days = {}; ok(dr).forEach(r => days[r.id] = (r.data || {}).items || []);
-      const pages = {}; (bk.data || []).forEach(r => pages[r.id.split(':')[0]] = r.page);
+      const pages = {}, noor = {}; (bk.data || []).forEach(r => { const [k, b] = r.id.split(':'); if(b === 'noor') noor[k] = r.at; else if(b === 'menhaj') pages[k] = r.page; });
       const items = (days[D] || []).map(it => { const s = X.studentOfKey(it.slug || it.key), dk = deckOf(it.link), same = L.filter(l => dk && deckOf(l.url) === dk), l = same.find(x => s && X.keysOf(s).includes(x.key)) || same[0];
         return {it, s, dk, l, same, slot: slotOf(it), toks: [...new Set(toksOf(it.hw).concat(l && (!s || X.keysOf(s).includes(l.key)) ? toksOf(l.hw) : []))]}; });
       const toks = [...new Set(items.flatMap(x => x.toks))], tg = {};
@@ -43,6 +43,7 @@ window.TQDesk = function(X){
       if(stopHelp('today') || D !== day) return;
       const slots = []; items.sort((a, b) => (a.slot ? a.slot.a : 9e5) - (b.slot ? b.slot.a : 9e5)).forEach(x => {
         const k = x.slot ? x.slot.a + '-' + x.slot.b : 'x', p = slots[slots.length - 1]; if(p && p.k === k) p.list.push(x); else slots.push({k, slot: x.slot, list: [x]}); });
+      const allB = g => { const l = g.list.map(x => x.s).filter(Boolean); return l.length > 1 ? '<a class="btn ghost sm" style="margin-bottom:8px" target="_blank" rel="noopener" href="../noor/?k=' + l.map(s => encodeURIComponent(s.slug)).join(',') + '">نور البيان للمجموعة: ' + esc(l.map(s => s.name_ar).join('، ')) + '</a>' : ''; };
       const one = x => { const {it, s, l} = x, t = x.toks.map(k => tg[k]).filter(Boolean), sub = t.map(lastSub).filter(Boolean)[0], taught = !!(l && l.taught), pg = s && pages[s.slug];
         const hw = !t.length ? '' : sub ? '<span class="tag ' + ST[sub.status][0] + '">الواجب: ' + ST[sub.status][1] + '</span>' : t.some(z => z.released) ? '<span class="tag g">الواجب ظاهر للطالب</span>' : '<span class="tag">الواجب مخفي</span>';
         const who = [...new Set(x.same.map(z => (X.studentOfKey(z.key) || {}).name_ar || z.student).filter(Boolean))];
@@ -52,12 +53,12 @@ window.TQDesk = function(X){
           (it.note ? '<details><summary>آخر تقرير</summary><div class="small" dir="auto" style="white-space:pre-wrap">' + esc(it.note) + '</div></details>' : '') +
           '<div class="ac">' + (it.link ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(it.link) + '">افتح الدرس</a>' : '') +
           (l && x.dk ? '<button class="btn sm ' + (taught ? 'ghost' : 'line') + '" data-taught="' + esc(x.dk) + '" data-on="' + (taught ? 1 : 0) + '" title="' + esc(who.join('، ')) + '">' + (taught ? 'رجّعه «ما اتشرحش»' : 'شرحت الدرس' + (who.length > 1 ? ' (' + esc(who.join('، ')) + ')' : '')) + '</button>' : '') +
-          (s ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="../book/index.html?b=menhaj&k=' + encodeURIComponent(s.slug) + '&n=' + encodeURIComponent(s.name_ar) + (pg ? '&p=' + pg : '') + '">الكتاب' + (pg ? ' ص ' + pg : '') + '</a>' + (X.pageOf(s) ? '<button class="btn ghost sm" data-copy="' + esc(X.pageOf(s) + X.nq(s)) + '">انسخ لينك صفحته</button>' : '') : '') + '</div></div>'; };
+          (s ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="../noor/?k=' + encodeURIComponent(s.slug) + '">نور البيان' + (noor[s.slug] ? '' : pg ? ' (ص ' + pg + ')' : '') + '</a>' + (X.pageOf(s) ? '<button class="btn ghost sm" data-copy="' + esc(X.pageOf(s) + X.nq(s)) + '">انسخ لينك صفحته</button>' : '') : '') + '</div></div>'; };
       let mid = false;
       const tl = slots.map((g, i) => { const z = g.slot, cross = z && z.a >= 1440 && !mid; if(cross) mid = true;
         const clash = z && slots.some((o, j) => j !== i && o.slot && o.slot.a < z.b && z.a < o.slot.b);
         return (cross ? '<div class="mid">بعد نص الليل، ' + esc(lab(add(D, 1), {weekday: 'long', day: 'numeric', month: 'long'})) + '</div>' : '') + '<div class="slot" data-a="' + (z ? z.a : 9e5) + '" data-b="' + (z ? z.b : 9e5) + '"><div class="t">' + (z ? z.s + '<small>' + z.e + '</small>' : '؟') + '</div>' +
-          (clash ? '<div style="margin-bottom:6px"><span class="tag r">الموعد ده داخل في حصة تانية</span></div>' : '') + g.list.map(one).join('') + '</div>'; }).join('');
+          (clash ? '<div style="margin-bottom:6px"><span class="tag r">الموعد ده داخل في حصة تانية</span></div>' : '') + allB(g) + g.list.map(one).join('') + '</div>'; }).join('');
       const nOd = od ? od.rows.length : 0, nS = X.pend().length, nW = w.count || 0, ready = items.filter(x => x.it.link).length;
       const todo = (v, n, t, sm, box) => '<button class="todo' + (n ? ' hot' : '') + '" data-go="' + v + '" data-box="' + (box || '') + '"><b>' + n + '</b><span>' + t + '<small>' + sm + '</small></span></button>';
       app.innerHTML = '<div class="vh"><h1 class="vt">' + (D === T ? 'النهارده، ' : '') + esc(lab(D, {weekday: 'long', day: 'numeric', month: 'long'})) + '</h1><span class="muted">' + (items.length ? 'الحصص: ' + items.length + '، والدروس الجاهزة: ' + ready : '') + '</span><div class="end">' + (D !== T ? '<button class="btn ghost sm" data-day="' + T + '">ارجع للنهارده</button>' : '') + '<button class="btn sm" data-go="report">اكتب تقرير</button></div></div>' +
@@ -144,7 +145,7 @@ window.TQDesk = function(X){
           '<label for="s_notes">ملاحظات</label><textarea id="s_notes">' + esc(v.notes || '') + '</textarea><label class="row" style="color:var(--ink)"><input type="checkbox" id="s_act" style="width:auto"' + (v.active ? ' checked' : '') + '> طالب حالي</label><button class="btn" id="s_save" style="margin-top:12px">احفظ</button></div>'};
       const paint = () => {
         app.innerHTML = '<button class="btn ghost sm" id="back" style="margin-bottom:14px">كل الطلاب</button><div class="sfile">' + (s ? av(s, 1) : '') + '<div style="flex:1;min-width:200px"><h1 class="vt">' + esc(s ? s.name_ar : 'طالب جديد') + '</h1><div class="muted">' + (s ? esc([s.name_en, s.age ? 'السن ' + s.age : '', pg ? 'الكتاب ص ' + pg : ''].filter(Boolean).join('، ')) : '') + '</div></div>' +
-          (link ? '<div class="row"><a class="btn sm" target="_blank" rel="noopener" href="' + esc(link) + '">افتح صفحته</a><button class="btn ghost sm" data-copy="' + esc(link) + '">انسخ اللينك</button><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">واتساب</a></div>' : '') + '</div>' +
+           (link ? '<div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="../noor/?k=' + encodeURIComponent(s.slug) + '">نور البيان</a><a class="btn sm" target="_blank" rel="noopener" href="' + esc(link) + '">افتح صفحته</a><button class="btn ghost sm" data-copy="' + esc(link) + '">انسخ اللينك</button><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">واتساب</a></div>' : '') + '</div>' +
           '<div class="sub-tabs">' + tabs.map(t => '<button class="' + (t[0] === ftab ? 'on' : '') + '" data-ft="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' + body[ftab]();
         wire(); $('back').onclick = () => { file = null; students(); };
         app.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { ftab = b.dataset.ft; paint(); });
