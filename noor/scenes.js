@@ -129,5 +129,5 @@ window.NOORSCENES = function(A){
     {k: 'hid', sk: ['يراجع كلماته الصعبة', 'Goes over his hard words'], ar: 'قطف التفاح', en: 'Apple picking', m: 'read', bg: NB + 'orchard.jpg', im: 'apple', can: w2, run: apple},
     {k: 'track', sk: ['يقرأ بثقة وسرعة', 'Reads with confidence'], ar: 'سباق الجمال', en: 'Camel race', m: 'read', bg: B + 'oasis.jpg', im: 'camel', can: w2, run: camels},
     {k: 'race', sk: ['طلاقة: كلمات في دقيقة', 'Fluency: words in a minute'], ar: 'قارب الدقيقة', en: 'One-minute boat', m: 'read', bg: NB + 'river.jpg', im: 'boat', can: L => A.nW(L, null, 8), run: boat}
-  ].concat(window.NOORSCENES2 ? NOORSCENES2(A) : [], window.NOORSCENES3 ? NOORSCENES3(A) : []);
+  ].concat(window.NOORSCENES2 ? NOORSCENES2(A) : [], window.NOORSCENES3 ? NOORSCENES3(A) : [], window.NOORSCENES4 ? NOORSCENES4(A) : []);
 };
