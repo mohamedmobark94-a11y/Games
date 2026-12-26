@@ -24,9 +24,20 @@ window.NOORSCENES = function(A){
     if(u.length === 1){ const g = sign(u[0]); return g ? '<i class="pt">' + bare(w) + '</i>' + plus + '<i class="pt t">' + Tt(...V[g]) + '</i>' : bare(w); }
     if(u.length > 4) return groups(w).map(x => chip(x)).join(plus);
     return u.map((x, i) => { const g = sign(x, u[i - 1]), d = x.includes('ّ'); return chip(lv() === 1 || !g || d ? x : bare(x), d && lv() === 1 ? 'd' : g); }).join(plus); }
-  function quest(w, way, all){ if(isL(w)){ if(!A.snd[w]) return '<span class="big1 t">' + Tt(...nm(w)) + '</span>'; return way === 'sound' ? '<span class="big1 t">' + (U.lang === 'ar' ? nm(w)[0] : nm(w)[1]) + '</span>' : '<span class="sn1">' + (A.snd[w].tip ? (A.snd[w].act ? '<img alt="" src="' + A.IMG + 'noor/a-' + A.snd[w].act + '.jpg" style="border-radius:16px">' : '') + '<b>' + T(...A.snd[w].tip) + '</b>' : A.sndCard(w)) + '</span>'; }
+  const quest = (w, way, all) => quest0(w, way, all) + (way === 'sound' ? spk(w) : '');
+  function quest0(w, way, all){ if(isL(w)){ if(!A.snd[w]) return '<span class="big1 t">' + Tt(...nm(w)) + '</span>'; return way === 'sound' ? '<span class="big1 t">' + (U.lang === 'ar' ? nm(w)[0] : nm(w)[1]) + '</span>' : '<span class="sn1">' + (A.snd[w].tip ? (A.snd[w].act ? '<img alt="" src="' + A.IMG + 'noor/a-' + A.snd[w].act + '.jpg" style="border-radius:16px">' : '') + '<b>' + T(...A.snd[w].tip) + '</b>' : A.sndCard(w)) + '</span>'; }
     const so = way === 'sound' && U.lang !== 'ar' && !isF(w) && sound(w); return so ? '<span class="big1 snd1" dir="ltr">' + so + '</span>' : '<span class="big1 pts">' + parts(w, all) + '</span>'; }
-  const solved = w => '<span class="big1 pts">' + (isL(w) ? '' : parts(w) + '<u>=</u>') + '</span>' + bigw(w);
+  /* the word as spoken pieces: a voweled letter is spelled («مِيم فَتْحَة مَ»), a long or closed part is said as it is (قَا · رَجْ); null = no voice */
+  const MK = {a: 'َ', i: 'ِ', u: 'ُ', an: 'ً', in: 'ٍ', un: 'ٌ'};
+  function spell(w){ if(isF(w)) return null; const u = units(w), o = []; for(let i = 0; i < u.length; i++){ const g = sign(u[i], u[i - 1]), b0 = bare(u[i]), k = o.length - 1; if(/^[اى]$/.test(u[i]) && k >= 0 && o[k].endsWith('ً')) continue; if(g === 'm' || g === 's'){ if(k < 0 || /[ًٌٍ]$/.test(o[k]) || b0 === 'ة' || b0.length !== 1) return null; o[k] += u[i]; continue; } if(!MK[g] || b0.length !== 1 || b0 === 'آ') return null; const b = b0 === 'ة' ? 'ت' : /[أإءؤئ]/.test(b0) ? (g[0] === 'i' ? 'إ' : 'أ') : b0; if(u[i].includes('ّ')){ if(k < 0 || /[ًٌٍ]$/.test(o[k])) return null; o[k] += b + 'ْ'; } o.push(b + MK[g]); } return o; }
+  const key = w => [...w].map(c => (c.charCodeAt(0) - 0x600).toString(16)).join('-');
+  const clips = w => { if(isL(w)){ const x = A.abc(w); return x ? [A.VO + 'n_' + x[0] + '.mp3'] : null; } const o = A.SAFE(w) && spell(w); return o && o.length ? o.map(x => A.VN + (x.length === 2 ? 'h' : 'w') + key(x) + '.mp3') : null; };
+  let hq = null; const hush = () => { if(hq){ hq.pause(); hq.onended = null; hq = null; } }; A.hush = hush;
+  function hear(w){ hush(); const l = clips(w); if(!l) return; const nx = i => { if(i >= l.length) return; const a = hq = new Audio(l[i]); a.onended = () => { if(hq === a) nx(i + 1); }; a.play().catch(() => {}); }; nx(0); }
+  const spk = (w, big) => clips(w) ? '<button type="button" class="hr1' + (big ? ' L' : '') + '" data-hear="' + esc(w) + '" aria-label="' + Tt('اسمع', 'Listen') + '">' + A.ic('spk') + (big ? Tt('اسمع', 'Listen') : '') + '</button>' : '';
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-hear]'); if(b){ e.stopPropagation(); hear(b.dataset.hear); } }, true);
+  A.spell = spell; A.clips = clips;
+  const solved = w => '<span class="big1 pts">' + (isL(w) ? '' : parts(w) + '<u>=</u>') + '</span>' + bigw(w) + spk(w);
   /* words that can be asked about without showing them (a letter alone in a shapes lesson cannot) */
   const askable = L => w => !(L.w === 'join' && L.rule !== 'hamza' && isL(w));
   /* close choices from the book's own words: same letters, another vowel first */
@@ -102,6 +113,7 @@ window.NOORSCENES = function(A){
   const w2 = L => A.nW(L, null, 6);
   A.apart = w => isL(w) || isF(w) || units(w).length < 2 ? w : groups(w).join(' ');
   A.solved = w => (isL(w) ? '<b>' + w + '</b> ' + Tt(...nm(w)) : isF(w) || units(w).length < 2 ? '<b>' + w + '</b>' : '<b>' + groups(w).join(' + ') + ' = ' + w + '</b>');
+  A.K = {V, LOOK, isL, isF, nm, bare, sign, groups, sound, parts, chip, plus, quest, solved, askable, like, near, why, hint, rule, fs, tag, im, scene, no, sparkle, at, bigw, deck, one, lv, by, HUE, $, $$, P, B, NB, spk, clips, hear, hush, split1, w2};
   return [
     {k: 'balloon', sk: ['يدمج الحروف في كلمة', 'Joins letters into a word'], ar: 'البالونات', en: 'Balloons', m: 'solo', bg: B + 'hills.jpg', im: 'balloon', can: w2, run: balloon},
     {k: 'pop', sk: ['يطبّق قاعدة الدرس', 'Uses the lesson’s rule'], ar: 'صيد السمك', en: 'Fishing', m: 'solo', bg: B + 'sea.jpg', im: 'fish', can: L => !!rule(L) || A.nW(L, w => units(w).length > 1, 8), run: fish},
@@ -116,5 +128,5 @@ window.NOORSCENES = function(A){
     {k: 'hid', sk: ['يراجع كلماته الصعبة', 'Goes over his hard words'], ar: 'قطف التفاح', en: 'Apple picking', m: 'read', bg: NB + 'orchard.jpg', im: 'apple', can: w2, run: apple},
     {k: 'track', sk: ['يقرأ بثقة وسرعة', 'Reads with confidence'], ar: 'سباق الجمال', en: 'Camel race', m: 'read', bg: B + 'oasis.jpg', im: 'camel', can: w2, run: camels},
     {k: 'race', sk: ['طلاقة: كلمات في دقيقة', 'Fluency: words in a minute'], ar: 'قارب الدقيقة', en: 'One-minute boat', m: 'read', bg: NB + 'river.jpg', im: 'boat', can: L => A.nW(L, null, 8), run: boat}
-  ];
+  ].concat(window.NOORSCENES2 ? NOORSCENES2(A) : []);
 };
