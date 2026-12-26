@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   <hr>
   <button class="tab d" data-v="lessons" data-ic="lessons">الدروس</button>
   <button class="tab d" data-v="list" data-ic="list">الواجبات</button>
-  <a class="tab d" data-ic="book" href="../noor/" target="_blank" rel="noopener">نور البيان</a>
+  <a class="tab d" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">نور البيان</a>
   <span class="sp"></span>
   <button class="rb d" id="find" data-ic="search" title="Ctrl + K">بحث</button>
   <button class="rb" id="moreB" data-ic="more" aria-expanded="false">المزيد</button>
@@ -101,8 +101,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   <button class="tab m" data-v="monthly" data-ic="monthly">الشهري</button>
   <button class="tab m" data-v="lessons" data-ic="lessons">الدروس</button>
   <button class="tab m" data-v="list" data-ic="list">الواجبات</button>
-  <a class="tab m" data-ic="book" href="../noor/" target="_blank" rel="noopener">نور البيان</a>
-  <a class="tab" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">صفحات الكتاب</a>
+  <a class="tab m" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">نور البيان</a>
   <button class="tab" data-v="games" data-ic="games">الألعاب</button>
   <button class="tab" data-v="mushaf" data-ic="mushaf">المصحف</button>
   <a class="tab" data-ic="site" href="../" target="_blank" rel="noopener">الموقع العام</a>
@@ -118,7 +117,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 <script src="config.js"></script>
 <script src="quran-data.js"></script>
 <script src="days.js?v=1220"></script>
-<script src="desk.js?v=1227"></script>
+<script src="desk.js?v=1228"></script>
 <script>
 (function(){
   const esc = TQ.esc, $ = id => document.getElementById(id), app = $('app');
@@ -690,7 +689,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       const m = e.data && e.data.tqBook; if(!m) return;
       let en = false; try{ en = window.effectiveLang() === 'en'; }catch(_){}
       const n = (m.re || []).length, rng = m.from === m.to ? (en ? 'p. ' + m.to : 'ص ' + m.to) : (en ? 'p. ' + m.from + ' to p. ' + m.to : 'ص ' + m.from + ' إلى ص ' + m.to);
-      const txt = en ? 'We read Al-Menhaj, ' + rng + '.' + (n ? ' ' + n + ' word(s) to review next time.' : '') : 'قرأنا من كتاب المنهاج: ' + rng + '.' + (n ? ' ' + n + ' كلمات نراجعها في الحصة القادمة.' : '');
+      const txt = en ? 'We read Al-Menhaj, ' + rng + '.' + (n ? ' ' + n + ' word(s) to review next time.' : '') + (m.errEn ? ' To practise: ' + m.errEn + '.' : '') : 'قرأنا من كتاب المنهاج: ' + rng + '.' + (n ? ' ' + n + ' كلمات نراجعها في الحصة القادمة.' : '') + (m.errAr ? ' نتدرّب على: ' + m.errAr + '.' : '');
       try{
         const have = [...document.querySelectorAll('#list-arabic textarea')].find(x => /المنهاج|Al-Menhaj/.test(x.value));
         if(have){ have.value = txt; have.dispatchEvent(new Event('input', {bubbles: true})); }

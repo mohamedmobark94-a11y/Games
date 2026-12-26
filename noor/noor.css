@@ -79,3 +79,10 @@ body.teen .ls{background-image:none!important;background-color:#fff;padding-top:
 .rl .pic{max-height:13vh;width:auto}
 #sg>img:not(.bk){height:17vh!important}
 }
+/* inside the book */
+.emb .tp h1,.emb .tp a,.emb .pls{display:none}.emb .hm{padding:10px 12px 40px}.emb .go{min-height:200px}.emb .pt{min-height:50px;padding:5px 8px;gap:8px}.emb .pt b{max-width:38vw}
+@media(max-width:520px){.emb .pt b{display:none}}
+.tl{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 3px var(--line);font:700 min(8vh,8vw)/1.75 var(--ar);padding:0 22px;direction:rtl}.lad{display:flex;gap:10px;direction:rtl}.lad i{width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:800}.lad .d{background:var(--ok);color:#fff}.lad .on{background:var(--gold);color:#3E2A00;transform:scale(1.15)}
+.hot{width:min(15vh,110px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFE7A8,#F2A100 45%,#D9622B);animation:hot 1s ease-in-out infinite alternate}@keyframes hot{to{transform:translateY(-14px) scale(1.06)}}
+.die{width:min(17vh,120px);aspect-ratio:1;background:#fff;border-radius:22px;box-shadow:inset 0 0 0 3px var(--line),0 8px 0 var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:14px;gap:6px}.die i{border-radius:50%}.die .on{background:var(--p)}
+.emb-map .tqb-bar{display:none!important}

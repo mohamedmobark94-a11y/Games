@@ -1,6 +1,6 @@
 import os,sys
 from playwright.sync_api import sync_playwright as P
-B='http://localhost:8765/noor/'; mock=open('tools/noor-test/mock.js').read(); err=[]
+B='http://localhost:8765/noor/?solo=1'; mock=open('tools/noor-test/mock.js').read(); err=[]
 with P() as pw:
     b=pw.chromium.launch(proxy={'server':os.environ['HTTPS_PROXY'],'bypass':'localhost'} if os.environ.get('HTTPS_PROXY') else None,args=['--ignore-certificate-errors'])
     c=b.new_context(viewport={'width':1366,'height':700}); c.route('**/supabase.min.js',lambda r:r.fulfill(body=mock,content_type='text/javascript'))

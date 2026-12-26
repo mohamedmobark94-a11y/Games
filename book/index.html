@@ -13,6 +13,7 @@
      No audio yet (Mohamed will record his own voice later).
      Progress is kept per student on this device for the prototype; phase 1 moves it to Supabase so the generator can open
      «كمّل من حيث وقفنا» and write «قرأنا من ص… إلى ص…» in the report. -->
+<link rel="stylesheet" href="lesson.css?v=1">
 <style>
 @font-face{font-family:'QHafs';src:url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format('woff2');font-display:swap}
 :root{--bg:#F5F8FB;--card:#fff;--ink:#1F2A37;--mut:#5B6B7C;--line:#DCE6F0;--p:#127F7C;--p2:#E4F4F3;--acc:#F2A100;--ok:#1FA463;--re:#E8590C;--f:'Cairo',system-ui,sans-serif;--ar:'Amiri',serif}
@@ -165,6 +166,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .focus{position:relative;min-height:100cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2.4cqh);padding:12px 12px}
 .focus .w{font:700 min(32cqw,30cqh,220px)/1.85 var(--ar);color:var(--ink);direction:rtl;animation:zin .3s ease-out}
 .focus .sy{display:flex;gap:14px;direction:rtl;flex-wrap:wrap;justify-content:center}
+.focus .sy{width:100%}.focus .sy.hid{pointer-events:none}.focus .sy .lt{border-color:var(--acc);transform:scale(1.06)}.focus .w{line-height:1.75}
 .focus .sy span{font:700 min(12cqw,9cqh,70px)/1.9 var(--ar);background:#fff;border:3px solid var(--line);border-radius:22px;padding:0 .3em;opacity:.25;transition:opacity .3s,transform .3s,border-color .3s}
 .focus .sy span.on{opacity:1;transform:scale(1.08);border-color:var(--acc)}
 .focus .hk{font-weight:800;color:var(--mut);font-size:1.1rem;text-align:center}
@@ -245,6 +247,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../assets/gkeys.js"></script>
 <script src="../assets/tq-ink.js?v=1225"></script>
 <script src="../assets/tq-class.js?v=1225"></script>
+<script src="../assets/tq-fix.js?v=1"></script>
+<script src="../noor/data.js?v=3"></script>
+<script src="lesson.js?v=1"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
@@ -254,9 +259,10 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const pages = Object.keys(B.pages).map(Number).sort((a, b) => a - b);
   let P = +(qs.get('p') || S.page || pages[0]); if(!B.pages[P]) P = pages[0];
   let view = S.view || 'scan', age = S.age || qs.get('age') || 'kid', mode = S.mode || 'learn', lang = S.lang || qs.get('lang') || 'ar', src = 'page', marking = false, cur = -1;
+  let LES = null, sErr = [];   /* the lesson beside the page (lesson.js) · mistakes corrected today */
   const startPage = P, sessionStart = Date.now();
   /* progress: this browser (localStorage) always; and the platform (docs «bookprog», one row per student) when the teacher is signed in */
-  const SK = qs.get('k'); let db = null, cloudT = 0, cloudOn = false;
+  const SK = /,/.test(qs.get('k') || '') ? '' : qs.get('k'); let db = null, cloudT = 0, cloudOn = false;
   try{ if(SK && window.supabase && window.TQ) db = supabase.createClient(TQ.url, TQ.key); }catch(_){}
   const save = () => { S.page = P; S.view = view; S.age = age; S.mode = mode; S.lang = lang; S.book = BK; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){}
     if(cloudOn){ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 1200); } };
@@ -268,7 +274,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     const C = (r.data || {}).data;
     if(C){ const marks = Object.assign({}, S.marks, C.marks || {}), seen = {}, log = (C.log || []).concat(S.log).filter(x => { const k = x.d + ':' + x.from + ':' + x.to; if(seen[k]) return false; return seen[k] = true; });
       S = Object.assign({}, S, C, {marks, log, stars: Math.max(S.stars || 0, C.stars || 0), players: (C.players && C.players.length) ? C.players : S.players});
-      if(!qs.get('p') && S.page && B.pages[S.page]) P = +S.page;
+      if(!qs.get('p') && !qs.get('l') && S.page && B.pages[S.page]) P = +S.page;
       view = S.view || view; age = S.age || age; mode = S.mode || mode; lang = S.lang || lang; }
     cloudOn = true; render(); toast('☁️ ' + Tt('التقدّم محفوظ على المنصة', 'Progress saved on the platform'));
   }
@@ -309,7 +315,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   function labels(){
     document.documentElement.lang = lang === 'en' ? 'en' : 'ar';
     const lb = (sel, ar, en) => { const b = $(sel); b.title = Tt(ar, en); b.setAttribute('aria-label', Tt(ar, en)); const l = b.querySelector('.lb'); if(l) l.textContent = Tt(ar, en); };
-    lb('#bToc', 'الفهرس', 'Contents'); lb('#prev', 'الصفحة السابقة', 'Previous page'); lb('#next', 'الصفحة التالية', 'Next page'); lb('#bSide', 'الأنشطة', 'Activities'); lb('#bMark', 'علّم: ضغطة ✅ وضغطتان 🔁', 'Mark: one tap ✅, two taps 🔁');
+    lb('#bToc', 'الفهرس', 'Contents'); lb('#prev', 'الصفحة السابقة', 'Previous page'); lb('#next', 'الصفحة التالية', 'Next page'); lb('#bSide', BK === 'menhaj' ? 'الطالب' : 'الأنشطة', BK === 'menhaj' ? 'Student' : 'Activities'); lb('#bMark', 'علّم: ضغطة ✅ وضغطتان 🔁', 'Mark: one tap ✅, two taps 🔁');
     lb('#bSave', 'وقفنا هنا', 'We stopped here'); lb('#bFull', 'ملء الشاشة', 'Full screen'); lb('#bSet', 'إعدادات العرض', 'View settings'); lb('#bArea', 'كبّر جزءًا: ارسم مربعًا حوله', 'Zoom to a part: draw a box around it');
     lb('[data-w=page]', 'الكتاب', 'Book'); lb('[data-w=split]', 'كتاب وسبورة', 'Book + board'); lb('[data-w=board]', 'سبورة', 'Board'); lb('#zoom [data-z="1"]', 'تكبير', 'Zoom in'); lb('#zoom [data-z="-1"]', 'تصغير', 'Zoom out'); lb('#zoom [data-z="0"]', 'مناسب للشاشة', 'Fit the screen'); $('#zoom [data-z="0"]').textContent = Math.round(zoom * 100) + '%';
     $('#hGames').innerHTML = '🎮 ' + T('ألعاب الصفحة', 'Page games') + ' <small style="color:var(--mut);font-weight:700">(' + Tt('تلقائية', 'automatic') + ')</small>';
@@ -329,7 +335,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#src').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; cur = -1; render(); });
     $('#bMark').classList.toggle('on', marking); $('#sBoard').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.w === space));
     const it = items(), expl = src === 'page' && !it.length;
-    $('#side .box').style.display = expl ? 'none' : '';
+    $('#side .box').style.display = expl || LES ? 'none' : '';
     if(expl){
       $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt=""></div>';
     } else if(view === 'scan' && src === 'page'){
@@ -340,7 +346,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
         (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
     }
     $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
-    banner(); student(); tiles(); save(); menu(); layout();
+    banner(); student(); tiles(); save(); menu(); document.body.dataset.space = space; if(LES) LES.page(); layout();
     const ok = Object.values(S.marks[MK()] || {}).filter(v => v === 'ok').length; $('#st').textContent = (it.length ? '✅ ' + ok + '/' + it.length + '  ' : '') + '⭐ ' + S.stars;
     if(ink) ink.setKey(P + (src === 'page' && view === 'scan' ? '' : src === 'page' ? ':clean' : ':' + src)); [1, -1].forEach(k => { const n = pages[pages.indexOf(P) + k]; if(n) new Image().src = B.pages[n].img; });
   }
@@ -368,7 +374,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#tiles').innerHTML = Array.from({length: 16}, (_, i) => '<i class="' + (ORDER[i] < n ? 'off' : '') + '"></i>').join(''); }
 
   /* ---------- marking a card: ✅ / 🔁 ---------- */
-  function mark(i, v){
+  function mark(i, v){ if(v === 'ok' && S.errs && S.errs[MK()]) delete S.errs[MK()][i];
     const k = MK(); S.marks[k] = S.marks[k] || {}; const was = S.marks[k][i]; S.marks[k][i] = v;
     const w = who(); if(v === 'ok' && was !== 'ok'){ S.stars++; if(w) w.s++; cheer(w && w.n); }
     if(w && v) S.turn = (S.turn + 1) % S.players.length;
@@ -377,16 +383,20 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   function tapCard(i){ cur = i; if(marking){ const v = mk(i); mark(i, v === 'ok' ? 're' : v === 're' ? undefined : 'ok'); return; } focus(i); }
 
   /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
+  const logErr = y => { const e = Object.assign({d: new Date().toLocaleDateString('en-CA'), p: P}, y); sErr.push(e); (S.elog = S.elog || []).push(e); S.elog = S.elog.slice(-300); };
   function focus(i){
-    const x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win('🔍 ' + Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
-    d.innerHTML = (mode === 'learn' ? '<div class="sy">' + sy.map(s => '<span>' + s + '</span>').join('') + '</div>' : '') + '<div class="w">' + show(x) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
+    const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win('🔍 ' + Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
+    d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0) : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
       (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
       '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>🎯 ' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
       '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
-    if(mode === 'learn'){ const sp = d.querySelectorAll('.sy span'); sp.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; sp.forEach(z => z.classList.remove('on')); s.classList.add('on');
+    /* a mistake: tap the letter, choose what was wrong; the word goes to review and the mistake to the student's record */
+    d.querySelector('.sy').appendChild(TQFix.row(w, {lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E) : show(x); render(); }}));
+    TQFix.pad(d.querySelector('.w'), {lang, key: MK() + ':' + i});
+    if(mode === 'learn'){ const live = () => [...d.querySelectorAll('.tqf-l button')], lit = k => live().forEach((z, j) => z.classList.toggle('lt', k === true || j === k)); sy.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; lit(k);
         const h = harakaOf(sy[k]), n = HN[h]; if(S.quiz) return; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
-      setTimeout(() => { if(!d.isConnected || S.quiz) return; sp.forEach(z => z.classList.add('on')); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
+      setTimeout(() => { if(!d.isConnected || S.quiz) return; lit(true); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
     /* 🎯 quiz: the name (and the letter-by-letter help) stay hidden; the student says it; ✅ shows it with praise */
     if(S.quiz){ d.querySelectorAll('.lnp,.sy').forEach(z => z.classList.add('hid')); const fh = d.querySelector('#fh'); if(fh){ fh.textContent = Tt('❓ ما هذا؟ قله بصوت عالٍ', '❓ What is it? Say it aloud'); fh.dataset.lock = 1; } }
     d.querySelector('[data-qz]').onclick = () => { S.quiz = !S.quiz; save(); d.remove(); focus(i); };
@@ -436,7 +446,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const dockH = () => { const d = document.querySelector('.tqc-dock'); return d && !d.classList.contains('mini') ? d.offsetHeight + 8 : 0; };
   const later = () => { cancelAnimationFrame(lt); lt = requestAnimationFrame(layout); };
   function area(){ const w = document.querySelector('.fw[data-p=side]:not(.min)'), tray = document.body.classList.contains('tqc-side') && innerWidth >= 900 ? 318 : 0, d = dockH();
-    return {x: 64, y: 62, w: innerWidth - 74 - (w ? sideW() + 10 : 0) - (w ? 0 : tray), h: innerHeight - 62 - (d ? d + 66 : 66)}; }
+    return {x: 64, y: 62, w: innerWidth - 74 - (w ? sideW() + 10 : LES ? LES.room() : 0) - (w ? 0 : tray), h: innerHeight - 62 - (d ? d + 66 : 66)}; }
   function layout(){
     const A = area(), gap = 24, U = space === 'split' ? 2000 + gap : 1000, fit = Math.min(A.w / U, A.h / RH), s = fit * zoom, w = U * s, h = RH * s;
     const mx = Math.max(0, (w - A.w) / 2), my = Math.max(0, (h - A.h) / 2); panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY));
@@ -450,7 +460,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   }
   function zoomAt(k, cx, cy){ const z = Math.max(1, Math.min(5, k)); if(cx === undefined){ const A = area(); cx = A.x + A.w / 2; cy = A.y + A.h / 2; } const v = V[0], X = (cx - v.x) / v.s, Y = (cy - v.y) / v.s; zoom = z; layout(); const n = V[0]; panX += cx - (n.x + X * n.s); panY += cy - (n.y + Y * n.s); layout(); }
   function setSpace(k){ space = S.space = k; zoom = 1; panX = panY = 0; render(); }
-  function turn(d){ const i = pages.indexOf(P) + d; if(i < 0 || i >= pages.length) return false; P = pages[i]; cur = -1; src = 'page'; panX = 0; panY = d > 0 ? 1e5 : -1e5; if(zoom === 1) panY = 0; document.querySelectorAll('.fw').forEach(x => x.remove());
+  function turn(d){ const i = pages.indexOf(P) + d; if(i < 0 || i >= pages.length) return false; P = pages[i]; cur = -1; src = 'page'; panX = 0; panY = d > 0 ? 1e5 : -1e5; if(zoom === 1) panY = 0; document.querySelectorAll('.fw').forEach(x => { if(!(LES && LES.W() === x && LES.keep(P))) x.remove(); });
     render(); const p = $('#paper'); p.classList.remove('nx', 'pv'); void p.offsetWidth; p.classList.add(d > 0 ? 'nx' : 'pv'); return true; }
 
   /* ⚙️ view settings */
@@ -586,7 +596,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     [264,'الفصل السادس: التشديد','Chapter 6: Al-Tashdeed',1],[266,'مقدمة التشديد','Introduction to Al-Tashdeed'],[268,'تشديد الفتح','Tashdeed Al-Fath'],[280,'تشديد الكسر','Tashdeed Al-Kasr'],[293,'تشديد الضمّ','Tashdeed Al-Dam'],[304,'مراجعة سريعة','Quick Revision'],[308,'تمارين عامة','General Exercises'],
     [312,'التشديد مع التنوين','Al-Tashdeed with Tanween'],[323,'المراجعة النهائية','Final Revision'],[339,'تمارين نهائية','Final Exercises'],
     [344,'مقتطفات حول عقيدتنا','Islamic Quotes About Faith',1],[347,'شعر أدبي','Literary Poetry',1],[355,'اقتباسات أدبية','Literature Quotes',1],[361,'مقال قصير','Short Article',1],[363,'شعر للحفظ','Poetry to Memorize',1],[366,'مأثورات نبوية','Prophetic Sayings',1],[368,'آيات قرآنية','Qur’anic Verses',1],[372,'الفهرس','Table of Contents',1]]};
-  function toc(){
+  function toc(map){
     const rows = TOC[BK] || [], lastTo = (S.log[S.log.length - 1] || {}).to;
     const end = i => (rows[i + 1] ? rows[i + 1][0] : pages[pages.length - 1] + 1) - 1;
     const prog = i => { let ok = 0, all = 0; pages.filter(n => n >= rows[i][0] && n <= end(i)).forEach(n => { const it = (B.pages[n].items || []).length; if(!it) return; all += it; ok += Object.values(S.marks[n + ':page'] || {}).filter(v => v === 'ok').length; }); return all ? ok / all : -1; };
@@ -595,7 +605,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
         (f >= 0 ? '<i class="pb"><i style="width:' + Math.round(f * 100) + '%"></i></i>' : '') + '</span><span class="pg">' + r[0] + '</span></button>'; };
     const half = Math.ceil(rows.length / 2), col = (a, o) => '<div class="tc"><div class="th"><span>' + Tt('المحتويات', 'Contents') + '</span><span>' + Tt('ص', 'P.') + '</span></div>' + a.map((r, i) => row(r, i + o)).join('') + '</div>';
     const d = document.createElement('div'); d.className = 'toc';
-    d.innerHTML = '<div class="in"><div class="hd"><span class="ttl">' + Tt('الفهرس', 'Table of Contents') + '</span><span style="flex:1"></span>' +
+    d.innerHTML = '<div class="in"><div class="hd">' + (LES ? '<div class="tabs"><button data-tb="m">' + Tt('خريطة الدروس', 'Lesson map') + '</button><button data-tb="i">' + Tt('الفهرس', 'Contents') + '</button></div>' : '<span class="ttl">' + Tt('الفهرس', 'Table of Contents') + '</span>') + '<span style="flex:1"></span>' +
       '<input id="tq" inputmode="numeric" placeholder="' + Tt('اذهب إلى صفحة…', 'Go to page…') + '" style="max-width:170px">' +
       '<button class="pill" id="tPic">🖼️ ' + Tt('صور الصفحات', 'Page pictures') + '</button>' + (lastTo ? '<button class="pill" id="tLast">📌 ' + Tt('وقفنا عند ص ', 'We stopped at p. ') + lastTo + '</button>' : '') + '<button class="pill" id="tX">✕</button></div>' +
       '<div class="tg">' + col(rows.slice(0, half), 0) + col(rows.slice(half), half) + '</div></div>';
@@ -603,6 +613,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     const go = n => { if(!B.pages[n]) return; P = n; cur = -1; src = 'page'; d.remove(); zoom = 1; render(); };
     d.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(+b.dataset.p));
     d.querySelector('#tq').onkeydown = e => { if(e.key === 'Enter') go(+String(e.target.value).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c))); };
+    if(LES){ const g = d.querySelector('.tg'), mp = document.createElement('div'); g.after(mp); const show2 = m => { g.hidden = m; g.style.display = m ? 'none' : ''; mp.hidden = !m; if(m && !mp.firstChild) LES.map(mp); d.querySelectorAll('[data-tb]').forEach(b => b.classList.toggle('on', (b.dataset.tb === 'm') === m)); ['#tPic', '#tq'].forEach(q => d.querySelector(q).style.display = m ? 'none' : ''); S.tocMap = m; save(); }; d.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => show2(b.dataset.tb === 'm')); show2(map === true || (map !== false && S.tocMap !== false)); }
     d.querySelector('#tX').onclick = () => d.remove(); d.onclick = e => { if(e.target === d) d.remove(); };
     d.querySelector('#tPic').onclick = () => { const g = d.querySelector('.tg'); g.className = 'thumbs'; d.querySelector('#tPic').hidden = true; g.innerHTML = pages.map(n => '<button data-p="' + n + '" class="' + (n === P ? 'cur' : '') + '"><img loading="lazy" src="' + B.pages[n].img.replace(/([^/]+)\.jpg$/, 't/$1.webp') + '" alt="">' + n + '</button>').join(''); g.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(+b.dataset.p)); const c = g.querySelector('.cur'); if(c) c.scrollIntoView({block: 'center'}); };
     const tl = d.querySelector('#tLast'); if(tl) tl.onclick = () => go(lastTo);
@@ -634,9 +645,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     pj.onfocus = () => pj.select(); pj.onkeydown = e => { if(e.key === 'Enter') jump(); }; pj.onchange = () => { if(/^\d/.test(pj.value)) jump(); }; }
   $('#prev').onclick = () => turn(-1); $('#next').onclick = () => turn(1);
   $('#bSave').onclick = () => { const re = []; Object.keys(SRC).forEach(k => { const m = S.marks[P + ':' + k] || {}; Object.keys(m).forEach(i => { if(m[i] === 're') re.push(k + ':' + i); }); });
-    const entry = {d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000)};
+    const entry = {d: new Date().toISOString().slice(0, 10), from: startPage, to: P, re, mins: Math.round((Date.now() - sessionStart) / 60000), errs: TQFix.sum(sErr, 'ar')};
     S.log.push(entry); save(); if(cloudOn){ clearTimeout(cloudT); cloudSave(); } render();
-    try{ if(window.parent !== window) window.parent.postMessage({tqBook: Object.assign({book: BK, title: B.title}, entry)}, '*'); }catch(_){}
+    try{ if(window.parent !== window) window.parent.postMessage({tqBook: Object.assign({book: BK, title: B.title, errAr: TQFix.sum(sErr, 'ar'), errEn: TQFix.sum(sErr, 'en')}, entry)}, '*'); }catch(_){}
     toast('📌 ' + Tt('تم الحفظ: وقفنا عند ص ', 'Saved: we stopped at p. ') + P); };
   addEventListener('keydown', e => { if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, fo = document.querySelector('.focus'), f = {ArrowLeft: 1, ArrowRight: -1}[k];
     if(k === 'Escape'){ const t = document.querySelector('.toc,.fw'); if(t) t.remove(); $('#side').hidden = $('#menu').hidden = true; return; } if(document.querySelector('.toc')) return;
@@ -681,6 +692,11 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   try{ TQClass.mount({lang: () => lang === 'en' ? 'en' : 'ar', name: () => S.name || '', theme: qs.get('g') === 'f' ? 'girl' : age === 'adult' ? 'teen' : 'boy', reading: true, mini: true, room: true}); }catch(_){}
   ink = window.__brd = TQInk.mount({stage, lang: () => lang, views: () => V, store}); layout();
   addEventListener('resize', () => { const w = document.querySelector('.fw'); if(w) w.put(); layout(); }); document.addEventListener('fullscreenchange', later);
+  if(BK === 'menhaj' && window.TQLesson){
+    window.TQBOOK_WHO = () => ({look: age === 'kid' ? 'kid' : 'teen', pl: S.players.length > 1 && S.gm !== 'one' ? S.players.map(p => ({id: 'n-' + p.n, n: p.n, g: p.g || '', age: age === 'kid' ? 9 : 16})) : !qs.get('k') && S.name ? [{id: 'n-' + S.name, n: S.name, g: qs.get('g') || '', age: age === 'kid' ? 9 : 16}] : []});
+    LES = TQLesson({S, save, win, toast, later, toc, T, Tt, esc, page: () => P, lang: () => lang, age: () => age, setAge: v => { age = v; render(); }, go: n => { if(!B.pages[n]) return; document.querySelectorAll('.fw').forEach(x => x.remove()); P = n; cur = -1; src = 'page'; zoom = 1; panX = panY = 0; render(); }, game, games: () => items().length ? GAMES : [], err: logErr, errs: () => S.elog || [], kids: () => S.stars, group: () => /,/.test(qs.get('k') || '') || S.players.length > 1, render});
+    if(LES.start && !qs.get('p')) P = LES.start; $('#hGames').parentNode.classList.add('moved');
+  }
   new MutationObserver(later).observe(document.body, {attributes: true, attributeFilter: ['class']});
   render(); cloudLoad().catch(e => console.warn(e));
 })();
