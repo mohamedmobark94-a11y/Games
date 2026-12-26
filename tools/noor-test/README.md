@@ -1,0 +1,5 @@
+# Tests for noor/ (run from the repo root, all data here is invented)
+    python3 -m http.server 8765 &
+    python3 tools/noor-test/steps.py              # opens every step of every lesson: EMPTY and ERR must be empty; "tall" = scrolls a little
+    python3 tools/noor-test/play.py harakat14 x   # a bot plays every game alone and with 3 players ("rule" STUCK on a lesson with no rule is expected)
+    python3 tools/noor-test/live.py               # the published site: resume, save, desk links
