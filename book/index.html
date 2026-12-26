@@ -13,7 +13,7 @@
      No audio yet (Mohamed will record his own voice later).
      Progress is kept per student on this device for the prototype; phase 1 moves it to Supabase so the generator can open
      «كمّل من حيث وقفنا» and write «قرأنا من ص… إلى ص…» in the report. -->
-<link rel="stylesheet" href="lesson.css?v=1">
+<link rel="stylesheet" href="lesson.css?v=2">
 <style>
 @font-face{font-family:'QHafs';src:url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2) format('woff2');font-display:swap}
 :root{--bg:#F5F8FB;--card:#fff;--ink:#1F2A37;--mut:#5B6B7C;--line:#DCE6F0;--p:#127F7C;--p2:#E4F4F3;--acc:#F2A100;--ok:#1FA463;--re:#E8590C;--f:'Cairo',system-ui,sans-serif;--ar:'Amiri',serif}
@@ -222,8 +222,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     <button class="ib" id="bToc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <button class="ib" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="pj" list="pjl" inputmode="search"><datalist id="pjl"></datalist><button class="ib" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <span id="pt"></span><span class="sp"></span><span class="st" id="st"></span>
+    <div class="seg md" id="sMode" hidden><button data-m="book" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7a2 2 0 012 2v13a2 2 0 00-2-2H3zM21 5h-7a2 2 0 00-2 2v13a2 2 0 012-2h7z"/></svg><span></span></button><button data-m="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8a5 5 0 0 1 5 5.500c0 3-2.500 4.500-4.500 2.500l-1-1h-7l-1 1C5.500 18 3 16.500 3 13.500A5 5 0 0 1 8 8zM8 11v3M6.500 12.500h3M15.500 12h.01M17.500 13.500h.01"/></svg><span></span></button></div>
     <div class="seg" id="sBoard"><button data-w="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="2"/><path d="M8.500 8h7M8.500 12h7M8.500 16h4"/></svg><span class="lb"></span></button><button data-w="split"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M15 9h3"/></svg><span class="lb"></span></button><button data-w="board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 20l2-4M16 20l-2-4M7 11l3-3 3 3 3-3"/></svg><span class="lb"></span></button></div>
-    <button class="pill" id="bSide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h8a5 5 0 0 1 5 5.500c0 3-2.500 4.500-4.500 2.500l-1-1h-7l-1 1C5.500 18 3 16.500 3 13.500A5 5 0 0 1 8 8zM8 11v3M6.500 12.500h3M15.500 12h.01M17.500 13.500h.01"/></svg><span class="lb"></span></button>
+    <button class="ib" id="bSide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg><span class="lb" hidden></span></button>
     <button class="ib" id="bMark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500l5 5L20 6.500"/></svg></button>
     <button class="pill" id="bSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span class="lb"></span></button>
     <button class="ib" id="bFull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -249,7 +250,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../assets/tq-class.js?v=1225"></script>
 <script src="../assets/tq-fix.js?v=1"></script>
 <script src="../noor/data.js?v=3"></script>
-<script src="lesson.js?v=1"></script>
+<script src="lesson.js?v=2"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
@@ -317,7 +318,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     const lb = (sel, ar, en) => { const b = $(sel); b.title = Tt(ar, en); b.setAttribute('aria-label', Tt(ar, en)); const l = b.querySelector('.lb'); if(l) l.textContent = Tt(ar, en); };
     lb('#bToc', 'الفهرس', 'Contents'); lb('#prev', 'الصفحة السابقة', 'Previous page'); lb('#next', 'الصفحة التالية', 'Next page'); lb('#bSide', BK === 'menhaj' ? 'الطالب' : 'الأنشطة', BK === 'menhaj' ? 'Student' : 'Activities'); lb('#bMark', 'علّم: ضغطة ✅ وضغطتان 🔁', 'Mark: one tap ✅, two taps 🔁');
     lb('#bSave', 'وقفنا هنا', 'We stopped here'); lb('#bFull', 'ملء الشاشة', 'Full screen'); lb('#bSet', 'إعدادات العرض', 'View settings'); lb('#bArea', 'كبّر جزءًا: ارسم مربعًا حوله', 'Zoom to a part: draw a box around it');
-    lb('[data-w=page]', 'الكتاب', 'Book'); lb('[data-w=split]', 'كتاب وسبورة', 'Book + board'); lb('[data-w=board]', 'سبورة', 'Board'); lb('#zoom [data-z="1"]', 'تكبير', 'Zoom in'); lb('#zoom [data-z="-1"]', 'تصغير', 'Zoom out'); lb('#zoom [data-z="0"]', 'مناسب للشاشة', 'Fit the screen'); $('#zoom [data-z="0"]').textContent = Math.round(zoom * 100) + '%';
+    lb('[data-w=page]', 'صفحة', 'Page'); lb('[data-w=split]', 'صفحة وسبورة', 'Page + board'); $('#sMode [data-m=book] span').textContent = Tt('الكتاب', 'Book'); $('#sMode [data-m=play] span').textContent = Tt('الألعاب', 'Games'); lb('[data-w=board]', 'سبورة', 'Board'); lb('#zoom [data-z="1"]', 'تكبير', 'Zoom in'); lb('#zoom [data-z="-1"]', 'تصغير', 'Zoom out'); lb('#zoom [data-z="0"]', 'مناسب للشاشة', 'Fit the screen'); $('#zoom [data-z="0"]').textContent = Math.round(zoom * 100) + '%';
     $('#hGames').innerHTML = '🎮 ' + T('ألعاب الصفحة', 'Page games') + ' <small style="color:var(--mut);font-weight:700">(' + Tt('تلقائية', 'automatic') + ')</small>';
     $('#hStu').innerHTML = '👤 ' + T('الطالب', 'Student'); $('#hPic').innerHTML = '🖼️ ' + T('الصورة المخفية', 'Hidden picture'); $('#nPic').innerHTML = T('كل بطاقة ✅ تكشف قطعة من الصورة.', 'Each ✅ card uncovers a piece of the picture.');
     const gB = g => '<button data-g="' + g[0] + '"' + (g[4] && S.stars < g[4] ? ' class="lock" title="' + Tt('تُفتح بعد ', 'Unlocks at ') + g[4] + ' ⭐"' : '') + '><b>' + (g[4] && S.stars < g[4] ? '🔒' : g[1]) + '</b>' + T(g[2], g[3]) + (g[4] ? '<small>⭐ ' + g[4] + '</small>' : '') + '</button>';
@@ -325,13 +326,13 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     $('#games').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { $('#side').hidden = true; if(space === 'board') setSpace('page'); game(b.dataset.g); });
   }
   function render(){
-    document.body.className = (age === 'kid' ? 'kid' : '') + (qs.get('g') === 'f' ? ' girl' : '');
+    document.body.className = (age === 'kid' ? 'kid' : '') + (qs.get('g') === 'f' ? ' girl' : '') + (LES && LES.inRoom() ? ' in-room' : '');
     labels();
     $('#pt').textContent = lang === 'en' ? pg().unit.en + ' · ' + pg().title.en : pg().unit.ar + ' · ' + pg().title.ar; $('#pt').title = Tt(pg().unit.ar + ' · ' + pg().title.ar, pg().unit.en + ' · ' + pg().title.en);
     if(document.activeElement !== $('#pj')) $('#pj').value = (lang === 'en' ? 'p. ' : 'ص ') + P; $('#pj').title = Tt('رقم أو اسم الصفحة ثم Enter', 'Page no. or name, then Enter');
     $('#prev').disabled = P === pages[0]; $('#next').disabled = P === pages[pages.length - 1];
     const SK2 = Object.keys(SRC).filter(k => k === 'page' || (pg()[k] || []).length);
-    $('#src').innerHTML = SK2.length < 2 ? '' : SK2.map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + SRC[k][0] + ' ' + (lang === 'en' ? SRC[k][2] : SRC[k][1]) + ' <small>' + (k === 'page' ? pg().items.length || '' : pg()[k].length) + '</small></button>').join('');
+    $('#src').innerHTML = SK2.length < 2 ? '' : SK2.map(k => '<button data-s="' + k + '" class="' + (src === k ? 'on' : '') + '">' + (lang === 'en' ? SRC[k][2] : SRC[k][1]) + ' <small>' + (k === 'page' ? pg().items.length || '' : pg()[k].length) + '</small></button>').join('');
     $('#src').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { src = b.dataset.s; cur = -1; render(); });
     $('#bMark').classList.toggle('on', marking); $('#sBoard').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.w === space));
     const it = items(), expl = src === 'page' && !it.length;
@@ -347,7 +348,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     }
     $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
     banner(); student(); tiles(); save(); menu(); document.body.dataset.space = space; if(LES) LES.page(); layout();
-    const ok = Object.values(S.marks[MK()] || {}).filter(v => v === 'ok').length; $('#st').textContent = (it.length ? '✅ ' + ok + '/' + it.length + '  ' : '') + '⭐ ' + S.stars;
+    const ok = Object.values(S.marks[MK()] || {}).filter(v => v === 'ok').length; $('#st').textContent = it.length ? ok + ' / ' + it.length : '';
     if(ink) ink.setKey(P + (src === 'page' && view === 'scan' ? '' : src === 'page' ? ':clean' : ':' + src)); [1, -1].forEach(k => { const n = pages[pages.indexOf(P) + k]; if(n) new Image().src = B.pages[n].img; });
   }
   function banner(){
@@ -385,12 +386,12 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
   const logErr = y => { const e = Object.assign({d: new Date().toLocaleDateString('en-CA'), p: P}, y); sErr.push(e); (S.elog = S.elog || []).push(e); S.elog = S.elog.slice(-300); };
   function focus(i){
-    const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win('🔍 ' + Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
+    const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win(Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
     d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0) : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
       (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
-      '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>🎯 ' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
-      '<div class="row"><button class="big ok" data-v="ok">✅ ' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">🔁 ' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
+      '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
+      '<div class="row"><button class="big ok" data-v="ok">' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
     /* a mistake: tap the letter, choose what was wrong; the word goes to review and the mistake to the student's record */
     d.querySelector('.sy').appendChild(TQFix.row(w, {lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E) : show(x); render(); }}));
     TQFix.pad(d.querySelector('.w'), {lang, key: MK() + ':' + i});
@@ -446,7 +447,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const dockH = () => { const d = document.querySelector('.tqc-dock'); return d && !d.classList.contains('mini') ? d.offsetHeight + 8 : 0; };
   const later = () => { cancelAnimationFrame(lt); lt = requestAnimationFrame(layout); };
   function area(){ const w = document.querySelector('.fw[data-p=side]:not(.min)'), tray = document.body.classList.contains('tqc-side') && innerWidth >= 900 ? 318 : 0, d = dockH();
-    return {x: 64, y: 62, w: innerWidth - 74 - (w ? sideW() + 10 : LES ? LES.room() : 0) - (w ? 0 : tray), h: innerHeight - 62 - (d ? d + 66 : 66)}; }
+    return {x: 64, y: 62, w: innerWidth - 74 - (w ? sideW() + 10 : LES ? LES.width() : 0) - (w ? 0 : tray), h: innerHeight - 62 - (d ? d + 66 : 66)}; }
   function layout(){
     const A = area(), gap = 24, U = space === 'split' ? 2000 + gap : 1000, fit = Math.min(A.w / U, A.h / RH), s = fit * zoom, w = U * s, h = RH * s;
     const mx = Math.max(0, (w - A.w) / 2), my = Math.max(0, (h - A.h) / 2); panX = Math.max(-mx, Math.min(mx, panX)); panY = Math.max(-my, Math.min(my, panY));
@@ -653,6 +654,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     if(k === 'Escape'){ const t = document.querySelector('.toc,.fw'); if(t) t.remove(); $('#side').hidden = $('#menu').hidden = true; return; } if(document.querySelector('.toc')) return;
     if(fo && f){ const b = fo.querySelector('.nv.' + (f > 0 ? 'nx' : 'pv')); if(b && !b.disabled) b.click(); return; }
     if(e.shiftKey && /Arrow/.test(k)) return;      // the reading ruler
+    if(LES && LES.inRoom()) return;
     const d = f || {ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1}[k]; if(d && !(k === ' ' && e.target.tagName === 'BUTTON')){ e.preventDefault(); turn(d); } });
 
   /* ---------- scroll, swipe, pinch: the page fits the screen, so a scroll brings the next page ---------- */
@@ -693,8 +695,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   ink = window.__brd = TQInk.mount({stage, lang: () => lang, views: () => V, store}); layout();
   addEventListener('resize', () => { const w = document.querySelector('.fw'); if(w) w.put(); layout(); }); document.addEventListener('fullscreenchange', later);
   if(BK === 'menhaj' && window.TQLesson){
-    window.TQBOOK_WHO = () => ({look: age === 'kid' ? 'kid' : 'teen', pl: S.players.length > 1 && S.gm !== 'one' ? S.players.map(p => ({id: 'n-' + p.n, n: p.n, g: p.g || '', age: age === 'kid' ? 9 : 16})) : !qs.get('k') && S.name ? [{id: 'n-' + S.name, n: S.name, g: qs.get('g') || '', age: age === 'kid' ? 9 : 16}] : []});
-    LES = TQLesson({S, save, win, toast, later, toc, T, Tt, esc, page: () => P, lang: () => lang, age: () => age, setAge: v => { age = v; render(); }, go: n => { if(!B.pages[n]) return; document.querySelectorAll('.fw').forEach(x => x.remove()); P = n; cur = -1; src = 'page'; zoom = 1; panX = panY = 0; render(); }, game, games: () => items().length ? GAMES : [], err: logErr, errs: () => S.elog || [], kids: () => S.stars, group: () => /,/.test(qs.get('k') || '') || S.players.length > 1, render});
+    window.TQBOOK_WHO = () => ({look: age === 'kid' ? 'kid' : 'teen', pl: S.players.length > 1 && S.gm !== 'one' ? S.players.map(p => ({id: p.id || 'n-' + p.n, db: p.db, n: p.n, g: p.g || '', age: age === 'kid' ? 9 : 16})) : !qs.get('k') && S.name ? [{id: 'n-' + S.name, n: S.name, g: qs.get('g') || '', age: age === 'kid' ? 9 : 16}] : []});
+    LES = TQLesson({S, save, win, toast, later, toc, T, Tt, esc, page: () => P, lang: () => lang, age: () => age, setAge: v => { age = v; render(); }, ageOnly: v => { age = v; save(); document.body.className = document.body.className; }, tabs: () => { const r = !!(LES && LES.inRoom()); $('#sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'play') === r)); if(!r) render(); }, go: n => { if(!B.pages[n]) return; document.querySelectorAll('.fw').forEach(x => x.remove()); P = n; cur = -1; src = 'page'; zoom = 1; panX = panY = 0; render(); }, game, games: () => items().length ? GAMES : [], err: logErr, errs: () => S.elog || [], kids: () => S.stars, group: () => /,/.test(qs.get('k') || '') || S.players.length > 1, render});
+    $('#sMode').hidden = false; $('#sMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b) LES.room2(b.dataset.m === 'play'); };
     if(LES.start && !qs.get('p')) P = LES.start; $('#hGames').parentNode.classList.add('moved');
   }
   new MutationObserver(later).observe(document.body, {attributes: true, attributeFilter: ['class']});

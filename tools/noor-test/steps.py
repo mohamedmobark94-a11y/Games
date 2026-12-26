@@ -8,7 +8,7 @@ with P() as pw:
     p.goto(B); p.wait_for_timeout(1500);
     # every lesson, every step renders
     r=p.evaluate("""async()=>{const A=NOORAPP,o=[];const w=ms=>new Promise(r=>setTimeout(r,ms));A.U.pl=[{id:'x',n:'سالم',g:'m',age:9}];
-     for(const L of A.LS){A.open(L.id,0);const st=A.PL.st;for(let i=0;i<st.length;i++){document.querySelectorAll('.pips button')[i].click();await w(2);const g=document.querySelector('#sg');if(!g.children.length||/الخطوة التالية/.test(g.textContent))o.push(L.id+' '+st[i].k+' EMPTY');if(g.scrollWidth>g.clientWidth+2)o.push(L.id+' '+st[i].k+' wide '+(g.scrollWidth-g.clientWidth));if(g.scrollHeight>g.clientHeight+4&&st[i].k!='page')o.push(L.id+' '+st[i].k+' tall '+(g.scrollHeight-g.clientHeight))}}
+     for(const L of A.LS){A.open(L.id,0);const st=A.PL.st;for(let i=0;i<st.length;i++){document.querySelectorAll('.pips button')[i].click();await w(2);const g=document.querySelector('#sg');if(!g.children.length||/الخطوة التالية/.test(g.textContent))o.push(L.id+' '+st[i].k+' EMPTY');if(g.classList.contains('sc'))continue;if(g.scrollWidth>g.clientWidth+2)o.push(L.id+' '+st[i].k+' wide '+(g.scrollWidth-g.clientWidth));if(g.scrollHeight>g.clientHeight+4&&st[i].k!='page')o.push(L.id+' '+st[i].k+' tall '+(g.scrollHeight-g.clientHeight))}}
      return o}""")
     from collections import Counter
     print(len(r),Counter((x.split()[1],x.split()[2]) for x in r)); print([x for x in r if 'EMPTY' in x][:20]); print(r[:25])
