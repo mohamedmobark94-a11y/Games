@@ -69,3 +69,13 @@ body.teen .ls{background-image:none!important;background-color:#fff;padding-top:
 .enw{font-family:var(--f);direction:ltr;unicode-bidi:isolate;display:block;font-size:1.15rem;line-height:1.35;color:var(--mut);font-weight:700}.op .enw{max-width:230px;margin:auto;padding-bottom:8px}.fm .enw{font-size:.95rem}
 .snd{text-align:center}.snd img{height:min(25vh,30vw)}.snd b.enw{font-size:min(8vh,3rem);color:var(--ink);line-height:1.2}.snd b small{font-size:.5em;color:var(--mut)}
 .mp svg{height:min(44vh,360px)}.mp:has(svg){display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}.zb{display:block;width:min(420px,80vw);margin:6px 0;background:#fff;border-radius:16px;padding:7px 18px;font-weight:700;text-align:start;box-shadow:inset 7px 0 0 var(--c),inset 0 0 0 2px var(--line);line-height:1.35}.zb.on{background:var(--c);color:#fff}.zb.on .en2{color:#fff}
+/* phone */
+.op .enw{unicode-bidi:plaintext;text-align:center}
+@media (max-width:600px) and (orientation:portrait){
+#sg{padding-bottom:74px}
+.op:has(img){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.op:has(img) button{min-width:0;width:auto;padding:8px 4px}.op:has(img) img{height:auto!important;width:100%;max-height:110px;object-fit:contain}
+.mp:has(svg){gap:8px}.mp svg{height:22vh}.zb{margin:4px 0;padding:4px 14px}
+.op:has([data-c]){gap:8px;width:100%}.op:has([data-c]) button{font-size:2.7rem!important;line-height:1.85;width:100%;padding:2px 10px}.op:has([data-c]) .enw{max-width:none;font-size:1rem}
+.rl .pic{max-height:13vh;width:auto}
+#sg>img:not(.bk){height:17vh!important}
+}
