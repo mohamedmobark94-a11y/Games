@@ -1,7 +1,7 @@
 # Tests for noor/ (run from the repo root, all data here is invented)
     python3 -m http.server 8765 &
     python3 tools/noor-test/steps.py              # opens every step of every lesson: EMPTY and ERR must be empty; "tall" = scrolls a little
-    python3 tools/noor-test/play.py harakat14 x   # a bot plays every game alone and with 3 players ("rule" STUCK on a lesson with no rule is expected)
+    python3 tools/noor-test/play.py harakat14 x   # a bot plays every game alone and with 3 players ("rule", and "blend" on a one-letter lesson, always show STUCK: nothing is left to press; scene games are left to scenes.py)
     python3 tools/noor-test/scenes.py harakat7,letters3   # plays every scene game to its end, alone and as a group, all levels
     python3 tools/noor-test/book.py [site url]     # the book with its lessons: card, word correction, pen, map, group, link; look at /tmp/nr/KK.png and TM.png
     python3 tools/noor-test/live.py               # the published site: runs book.py on it

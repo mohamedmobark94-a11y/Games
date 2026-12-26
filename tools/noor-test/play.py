@@ -15,9 +15,9 @@ with P() as pw:
     c.add_init_script("const st=window.setTimeout,si=window.setInterval;window.setTimeout=(f,t,...a)=>st(f,t>20?t/40:t,...a);window.setInterval=(f,t,...a)=>si(f,t/40,...a);")
     p=c.new_page(); p.on('pageerror',lambda e:err.append(str(e)[:300])); p.goto(B); p.wait_for_timeout(800)
     one=[{'id':'a','n':'سالم','g':'m','age':9}]; three=one+[{'id':'b','n':'هناء','g':'f','age':8},{'id':'c','n':'بدر','g':'m','age':11}]
-    ks=p.evaluate("NOORAPP.GAMES.map(g=>g.k)"); res={}
+    ks=p.evaluate("NOORAPP.GAMES.map(g=>g.k).filter(k=>!NOORAPP.SC.some(s=>s.k===k))"); res={}   # the scene games are played by scenes.py
     for ln in (sys.argv[1].split(',')):
-        for k in ks+(['rule','cards','blend','quran'] if ln not in('letters9',) else ['rule','cards','popl']):
+        for k in ks+(['rule','cards','blend','quran'] if ln not in('letters9',) else ['rule','cards','popl'])+(['three','mouth','terms'] if ln=='harakat1' else []):
             for pl,nm in((one,1),(three,3)):
                 r=p.evaluate(BOT,[ln,k,pl]);print(ln,k,nm,r[:90],flush=True) if r[:2] not in('ok','n/') else None; res.setdefault(k,[]).append((r.split()[0],ln,nm,r))
     for ln,k in [] if len(sys.argv)<3 else [('letters1','tf'),('letters2','pic'),('letters3','how'),('letters3','pic'),('letters10','sort'),('letters11','sort'),('letters11','pop'),('letters11','how'),('letters14','popl'),('letters14','duel'),('join2','pos'),('join5','pos'),('join9','pos'),('join10','find'),('join11','find'),('join9','find'),('harakat16','chain')]:
