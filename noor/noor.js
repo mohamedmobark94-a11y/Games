@@ -75,7 +75,19 @@ function MAT(l){ if(cache[l.id]) return cache[l.id]; const pg = l.pg.map(p => PG
   if(l.only) items = items.filter(w => w.includes(l.only)); if(l.mix) items = shuf(uniq(items)).slice(0, 24); if(l.l) items = l.l; if(l.rule === 'heavy' || l.rule === 'lith') prac = [];
   const one = uniq(items.concat(prac).flatMap(w => w.split(' '))).filter(w => l.one || l.l ? true : strip(w).length > 1 && !/^ا[^\u064B-\u0652]/.test(w));
   const Q = [], seen = {}; pg.flatMap(p => p.quran || []).forEach(q => { const k = q.t + q.s + q.a; if(seen[k]) return; seen[k] = 1; const f = WB[q.s + ':' + q.a + ':' + q.t]; Q.push(Object.assign({}, q, {mid: !!(f && f[1]), src: f ? 'https://audio.qurancdn.com/wbw/' + f[0] + '.mp3' : ''})); });
-  return cache[l.id] = {items, uniq: uniq(items), prac, one, Q, imgs: l.pg}; }
+  return cache[l.id] = {items, uniq: uniq(items), prac, one: one.length < 9 ? extra(l, items, one) : one, Q, imgs: l.pg}; }
+/* lessons with few words of their own still get games: the lesson's letters, their shapes or the signs (the student names them) */
+const NJ = 'ادذرزو', shp = x => NJ.includes(x) ? [x, 'ـ' + x] : [x, x + 'ـ', 'ـ' + x + 'ـ', 'ـ' + x];
+function extra(l, items, one){
+  if(l.kind === 'pairs') return uniq(l.pairs.join('').split(''));
+  if(l.rule === 'place' || l.rule === 'engl') return LV.slice();
+  if(l.forms) return uniq(l.forms.split('').flatMap(shp).concat(l.forms.length < 4 ? 'بتجسعلم'.split('').flatMap(shp) : []));
+  if(l.rule === 'join') return 'بتسعمل'.split('').flatMap(shp);
+  if(l.rule === 'tamar') return ['ة', 'ـة', 'ه', 'هـ', 'ـهـ', 'ـه', 'ت', 'تـ', 'ـتـ', 'ـت'];
+  if(l.rule === 'lamalif') return ['لا', 'ـلا', 'ل', 'لـ', 'ـلـ', 'ـل', 'ا', 'ـا', 'با', 'كا'];
+  if(l.rule === 'symbols') return ['بَ', 'بِ', 'بُ', 'بَا', 'بِي', 'بُو', 'أَبْ', 'بًا', 'بٍ', 'بٌ', 'أَبَّ', 'أَبِّ', 'أَبُّ'];
+  if(l.kind === 'read') return shuf(uniq(LS.filter(z => (z.w === 'shadda' || z.w === 'tanween') && z.kind === 'prac').flatMap(z => MAT(z).one))).slice(0, 60);
+  return one.length < 6 && items.length > 8 ? uniq(items) : one; }
 const SAFE = w => !/لله|لَّه|رَب|رَّب|إِلَه|رَحْم|نَبِي|رَسُول|قُرْآن/.test(w);   /* never shown with changed vowels */
 const pool = (L, n, f) => { const b = prog(cur()).box, a = shuf(MAT(L).one.filter(w => (!f || f(w)))); return a.sort((x, y) => ((b[x] || 0) < 0 ? 0 : 1) - ((b[y] || 0) < 0 ? 0 : 1)).slice(0, n); };
 
@@ -117,19 +129,19 @@ const cur = () => grp() ? U.pl[(PL ? PL.turn : 0) % U.pl.length] : P0();
 function open(id, step){ const L = LS.find(l => l.id === id); if(!L) return home(); const d = prog(P0()); PL = {L, i: 0, vis: 0, turn: 0, ok: 0, re: 0, bad: {}, pts: {}, st: plan(L), dn: {}, t0: Date.now()}; if(step == null && d.at === id && d.step > 0 && d.step < PL.st.length && !d.done[id]) step = d.step; PL.i = step || 0; $('#home').hidden = true; $('#play').hidden = false; skin(); frame(); }
 function review(){ const ids = LS.filter(dn).slice(-6), L = {id: 'rev', w: ids.length ? ids[ids.length - 1].w : 'letters', kind: 'rev', ar: 'مراجعة وألعاب', en: 'Review and games', pg: uniq(ids.flatMap(l => l.pg)), of: 'aiu', sort: 'beats', mix: 1}; if(ids.every(l => l.w === 'letters')) L.one = 1; delete cache.rev; PL = {L, i: 0, vis: 0, turn: 0, ok: 0, re: 0, bad: {}, pts: {}, dn: {}, t0: Date.now(), st: []}; const g = GAMES.filter(x => x.can(L)); PL.st = [{k: 'warm'}].concat(shuf(g).slice(0, 5).map(x => ({k: x.k}))).concat([{k: 'end'}]); $('#home').hidden = true; $('#play').hidden = false; frame(); }
 /* the routine; games change with every visit so a lesson can be opened again */
-function plan(L){ const g = k => GAMES.find(x => x.k === k), can = ks => ks.filter(k => g(k) && g(k).can(L)), pick = (ks, n) => shuf(can(ks)).slice(0, n).map(k => ({k})), M = MAT(L), first = LS.indexOf(L) === 0;
+function plan(L){ const g = k => GAMES.find(x => x.k === k), can = ks => ks.filter(k => g(k) && g(k).can(L)), pick = (ks, n) => shuf(can(ks)).slice(0, n).map(k => ({k})), FUN = ['boxes', 'wheel', 'track', 'xo', 'hid', 'race'], M = MAT(L), first = LS.indexOf(L) === 0;
   const warm = first || !hist().some(l => MAT(l).items.length) ? [] : [{k: 'warm'}], end = [{k: 'end'}], lt = L.w === 'letters', j = L.w === 'join';
-  if(L.kind === 'read') return L.pg.map(p => ({k: 'page', p})).concat(end);
+  if(L.kind === 'read') return L.pg.map(p => ({k: 'page', p})).concat(pick(FUN, 3), end);
   const ex = L.ex ? [{k: 'bookx'}] : [], rl = L.rule ? [{k: 'rule'}] : [];
   if(L.rule === 'start') return rl.concat([{k: 'tf'}], end);
-  if(L.look != null) return warm.concat(rl, ex, L.look ? [{k: 'find'}] : [], end);
-  if(L.rule === 'place' || L.rule === 'engl') return warm.concat(rl, L.map ? [{k: 'map'}] : [{k: 'how'}], [{k: 'sort'}, {k: 'pop'}], pick(['boxes', 'wheel', 'track', 'xo'], 1), end);
-  if(L.kind === 'let') return warm.concat(L.l.map(x => ({k: 'meet', x})), [{k: 'trace'}, {k: 'popl'}, {k: 'pic'}], L.l.some(x => N.snd[x].tip) ? [{k: 'how'}] : [], pick(['boxes', 'wheel', 'track'], 1), end);
-  if(L.kind === 'pairs') return warm.concat([{k: 'duel'}, {k: 'popl'}], pick(['boxes', 'wheel', 'xo'], 1), end);
-  if(L.kind === 'forms') return warm.concat([{k: 'forms'}], ex, [{k: 'pos'}, {k: 'find'}, {k: 'glue'}, {k: 'mem'}], end);
-  if(j) return warm.concat(rl, ex, L.rule === 'hamza' ? [{k: 'cards'}, {k: 'sort'}] : [{k: 'forms'}, {k: 'glue'}, {k: 'mem'}], end);
-  if(L.one) return warm.concat(rl, ex, [{k: 'cards'}], pick(['sort'], 1), [{k: 'popl'}], pick(['boxes', 'wheel', 'track', 'xo', 'hid'], 2), end);
-  const rd = [{k: 'cards'}], chk = pick(['build', 'miss', 'beats', 'mem', 'twin'], 1), tst = can(['sort', 'pop']).length ? pick(['sort', 'pop'], 1) : pick(['build', 'miss'], 1), fun = pick(['boxes', 'wheel', 'track', 'xo', 'hid'], 1), qr = M.Q.length ? [{k: 'quran'}] : [], li = can(['listen']).length ? [{k: 'listen'}] : [], sent = !M.items.some(w => !w.includes(' '));
+  if(L.look != null) return warm.concat(rl, ex, L.look ? [{k: 'find'}] : [], pick(FUN, 3), end);
+  if(L.rule === 'place' || L.rule === 'engl') return warm.concat(rl, L.map ? [{k: 'map'}] : [{k: 'how'}], [{k: 'sort'}, {k: 'pop'}], pick(FUN, 2), end);
+  if(L.kind === 'let') return warm.concat(L.l.map(x => ({k: 'meet', x})), [{k: 'trace'}, {k: 'popl'}, {k: 'pic'}], L.l.some(x => N.snd[x].tip) ? [{k: 'how'}] : [], pick(FUN, 3), end);
+  if(L.kind === 'pairs') return warm.concat([{k: 'duel'}, {k: 'popl'}], pick(FUN, 3), end);
+  if(L.kind === 'forms') return warm.concat([{k: 'forms'}], ex, [{k: 'pos'}, {k: 'find'}, {k: 'glue'}, {k: 'mem'}], pick(FUN, 2), end);
+  if(j) return warm.concat(rl, ex, L.rule === 'hamza' ? [{k: 'cards'}, {k: 'sort'}] : [{k: 'forms'}, {k: 'glue'}, {k: 'mem'}], pick(FUN, 2), end);
+  if(L.one) return warm.concat(rl, ex, [{k: 'cards'}], pick(['sort'], 1), [{k: 'popl'}], pick(FUN, 3), end);
+  const rd = [{k: 'cards'}], chk = pick(['build', 'miss', 'beats', 'mem', 'twin'], 1), tst = can(['sort', 'pop']).length ? pick(['sort', 'pop'], 1) : pick(['build', 'miss'], 1), fun = pick(['boxes', 'wheel', 'track', 'xo', 'hid'], 2), qr = M.Q.length ? [{k: 'quran'}] : [], li = can(['listen']).length ? [{k: 'listen'}] : [], sent = !M.items.some(w => !w.includes(' '));
   return warm.concat(rl, ex, sent ? [] : [{k: L.see ? 'chain' : 'blend'}].filter(x => x.k === 'chain' ? g('chain').can(L) : M.one.filter(w => strip(w).length > 1 && syl(w).length > 1).length > 3), rd, chk, tst.filter(x => !chk.some(c => c.k === x.k)), fun, qr, li, [{k: 'race'}], end); }
 const hist = () => LS.filter(l => prog(P0()).done[l.id]);
 const NAME = {warm: ['تسخين', 'Warm-up'], rule: ['القاعدة', 'The rule'], cards: ['نقرأ', 'Read'], quran: ['من القرآن', 'Qurʾan'], end: ['النهاية', 'Finish'], blend: ['نركّب معًا', 'Blend'], meet: ['', ''], page: ['', ''], forms: ['الأشكال', 'Shapes'], trace: ['نكتب', 'Write'], duel: ['نفرّق', 'Compare'], pic: ['الصور', 'Pictures'], popl: ['بالونات', 'Balloons'], find: ['في أيّ كلمة؟', 'Which word?'], glue: ['نوصل', 'Join'], bookx: ['شرح الكتاب', 'The book explains'], how: ['كيف ننطقه؟', 'How do we say it?'], map: ['خريطة الفم', 'Mouth map'], tf: ['صح أم خطأ؟', 'True or false?'], pos: ['أين الحرف؟', 'Where is it?']};
@@ -215,6 +227,8 @@ const GAMES = [
  {k: 'chain', i: 'glowing_star', ar: 'السلسلة', en: 'The chain', sa: 'يتغيّر شيء واحد كل مرة', se: 'One thing changes each time', can: L => !!CH[L.see], run(g, L){ const f = CH[L.see], ls = shuf(LV.filter(c => !'اءوي'.includes(c))), l = []; let c = 0, h = 0; for(let k = 0; k < 12; k++){ l.push(f[h](ls[c])); if(k % 2 && f.length > 1) c++; else if(f.length > 1) h = (h + 1) % f.length; else c++; } let i = 0; const draw = () => { g.innerHTML = ask('اقرأ، ثم انتبه: ماذا تغيّر؟', 'Read, then look: what changed?') + '<div class="wbig w2">' + colr(l[i]) + '</div><div class="rw" style="flex-wrap:wrap">' + l.slice(0, i).map(x => '<b>' + x + '</b>').join('') + '</div>'; }; marks(ok => { rec('', ok); if(ok) i++; i < l.length ? draw() : won(g, 'chain'); }); draw(); }},
  {k: 'race', i: 'hourglass_not_done', ar: 'سباق الدقيقة', en: 'One-minute race', sa: 'كم كلمة في دقيقة؟', se: 'How many words in a minute?', can: L => nW(L, null, 8), run(g, L){ const ws = pool(L, 80); g.innerHTML = '<div class="tim">' + num(60) + '</div>' + ask(grp() ? 'كل الفريق في دقيقة واحدة' : 'كم كلمة تقرأ في دقيقة؟', grp() ? 'The whole team in one minute' : 'How many words can you read in a minute?') + (best(L) ? '<div style="font-weight:700">' + Tt('أفضل رقم: ' + num(best(L)), 'Best: ' + best(L)) + '</div>' : ''); const b = nextB(g, 'ابدأ', 'Start'); b.onclick = () => { let i = 0, n = 0, t = 60; const draw = () => { $('#rw').className = 'wbig ' + big(ws[i % ws.length]); $('#rw').innerHTML = colr(ws[i % ws.length]); }; g.innerHTML = '<div class="tim" id="rt">' + num(60) + '</div><div id="rw"></div><div class="ask" id="rn">' + num(0) + '</div>'; draw(); marks(ok => { rec(ws[i % ws.length], ok); if(ok){ n++; $('#rn').textContent = num(n); } i++; draw(); }); clearInterval(clearTimers.iv); clearTimers.iv = setInterval(() => { t--; if($('#rt')) $('#rt').textContent = num(t); if(t <= 0){ clearInterval(clearTimers.iv); const o = best(L), d = prog(P0()); if(!grp() && n > o){ d.best = d.best || {}; d.best[L.id] = n; save(P0()); } won(g, 'race', num(n) + ' كلمة في دقيقة' + (!grp() && o && n > o ? '، رقم جديد!' : ''), n + ' words in a minute' + (!grp() && o && n > o ? ', a new record!' : '')); } }, 1000); }; }}
 ];
+/* shapes and signs can be named, not built or clapped */
+GAMES.forEach(x => { const f = x.can; x.can = L => (L.kind === 'pairs' || L.w === 'join' && L.rule !== 'hamza') ? ['boxes', 'wheel', 'track', 'xo', 'hid', 'race'].includes(x.k) && f(L) || x.k === 'mem' && !!L.forms : f(L); });
 const best = L => ((prog(P0()).best || {})[L.id]) || 0;
 const h1 = (a, b) => c => c + a + (b || ''), CH = {a: [h1('َ')], i: [h1('َ'), h1('ِ')], u: [h1('َ'), h1('ِ'), h1('ُ')], aa: [h1('َ'), h1('َ', 'ا')], ii: [h1('ِ'), h1('ِ', 'ي')], uu: [h1('ُ'), h1('ُ', 'و')], suk: [c => 'أَ' + c + 'ْ', c => 'إِ' + c + 'ْ', c => 'أُ' + c + 'ْ'], an: [h1('َ'), h1('ً', 'ا')], in: [h1('ِ'), h1('ٍ')], un: [h1('ُ'), h1('ٌ')], sa: [c => 'أَ' + c + 'َ', c => 'أَ' + c + 'َّ'], si: [c => 'أَ' + c + 'ِ', c => 'أَ' + c + 'ِّ'], su: [c => 'أَ' + c + 'ُ', c => 'أَ' + c + 'ُّ'], st: [c => 'أَ' + c + 'ٌّ', c => 'أَ' + c + 'ٍّ']};
 function sorted(L){ if(!L.sort || !SORT[L.sort]) return null; const [q, B, f] = SORT[L.sort], m = {}; const src = L.one ? L.rule === 'lith' ? 'ثذظسزصتدض'.split('') : L.rule === 'place' || L.rule === 'engl' ? LV : MAT(L).one : MAT(L).one; shuf(src).forEach(w => { const k = f(w); if(k) (m[k] = m[k] || []).push(w); }); const b = B.filter(x => m[x[0]] && m[x[0]].length > 1); return b.length > 1 ? {q, b, m} : null; }
