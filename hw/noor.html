@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>لعبة القراءة</title><link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap">
+<!-- A Noor Al-Bayan game as homework: ?l=<lesson>&g=<game,game>&lv=1..3&look=kid|teen&lg=ar|both|en. The game itself is noor/ (?embed=hw); the score and recordings go back through hwkit. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EAF3FC;font:700 1rem/1.6 Cairo,system-ui,sans-serif;color:#1F2A37}
+#w{max-width:1280px;margin:0 auto;padding:8px;display:grid;gap:8px}#top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#gs{display:flex;gap:6px;flex-wrap:wrap;flex:1}#gs span{background:#fff;border-radius:99px;padding:3px 14px;box-shadow:inset 0 0 0 2px #D6E3F0}#gs .d{background:#DFF5E8;box-shadow:inset 0 0 0 2px #1E9E62;color:#11593A}
+#fs{font:inherit;border:0;border-radius:14px;background:#1C6FD0;color:#fff;min-height:44px;padding:0 18px;cursor:pointer}#fs:focus-visible{outline:3px solid #E9A51B;outline-offset:2px}
+iframe{border:0;width:100%;border-radius:18px;display:block;background:#fff}#m{text-align:center;min-height:1.6em;color:#11593A}
+</style></head>
+<body><div id="w"><div id="top"><div id="gs"></div><button id="fs" type="button"></button></div><iframe id="f" title="لعبة" allow="microphone; autoplay; fullscreen"></iframe><div id="m" role="status"></div></div>
+<script src="../app/hwkit.js"></script>
+<script>
+(function(){
+  const q = new URLSearchParams(location.search), f = document.getElementById('f'), gs = document.getElementById('gs'), fs = document.getElementById('fs'), m = document.getElementById('m'), lg = q.get('lg') || '';
+  const en = () => (lg && lg !== 'both' ? lg : TQHW.lang) === 'en', t = (a, e) => en() ? e : a, best = {}; let G = [];
+  const u = new URL('../noor/index.html', location.href); ['l', 'g', 'lv', 'look'].forEach(k => u.searchParams.set(k, q.get(k) || '')); u.searchParams.set('embed', 'hw'); u.searchParams.set('lg', lg || TQHW.lang);
+  const size = () => { const w = innerWidth; f.style.height = (w < 620 ? Math.min(680, Math.max(560, w * 1.6)) : Math.min(740, Math.max(600, w * .6))) + 'px'; }; size(); addEventListener('resize', size); f.src = u.href;
+  const draw = () => { document.documentElement.lang = en() ? 'en' : 'ar'; document.documentElement.dir = en() ? 'ltr' : 'rtl'; fs.textContent = t('ملء الشاشة', 'Full screen'); gs.innerHTML = ''; G.forEach(g => { const s = document.createElement('span'), b = best[g.k]; s.textContent = t(g.ar, g.en) + (b ? ' ' + b.ok + '/' + b.tot : ''); if(b) s.className = 'd'; gs.appendChild(s); }); const d = G.length && G.every(g => best[g.k]); m.textContent = d ? t('أحسنت! أنهيت الواجب، والآن اضغط «إرسال» في الأسفل.', 'Well done! You have finished. Now press Send below.') : ''; if(d && !TQHW.embedded) m.textContent = t('أحسنت! أنهيت الألعاب.', 'Well done! You have finished.'); };
+  const out = () => { const l = G.filter(g => best[g.k]); if(TQHW.embedded) TQHW.result({score: l.reduce((a, g) => a + best[g.k].ok, 0), max: l.reduce((a, g) => a + best[g.k].tot, 0), done: G.every(g => best[g.k]), details: G.map(g => { const b = best[g.k]; return {q: g.ar + ' · ' + g.en, a: b ? b.ok + ' / ' + b.tot + (b.n > 1 ? ' (' + b.n + '×)' : '') + (b.bad.length ? ' · ' + b.bad.join('، ') : '') : '—', ok: b ? b.s > 1 : null}; })}); };
+  addEventListener('message', e => { if(e.origin !== location.origin || e.source !== f.contentWindow) return; const x = e.data && e.data.noorBook; if(!x) return; if(x.games){ G = x.games; draw(); } if(x.rec) TQHW.recording(x.rec, x.label); if(x.hw){ const o = best[x.hw.k], h = x.hw; if(!h.tot){ h.ok = h.tot = 1; } best[h.k] = !o || h.ok / h.tot >= o.ok / o.tot ? h : o; best[h.k].n = (o ? o.n : 0) + 1; draw(); out(); } });
+  fs.onclick = () => { const r = f.requestFullscreen || f.webkitRequestFullscreen; if(r) r.call(f); }; if(!(f.requestFullscreen || f.webkitRequestFullscreen)) fs.hidden = true; TQHW.on('lang', draw); draw();
+})();
+</script></body></html>

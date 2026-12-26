@@ -8,7 +8,7 @@ window.TQLesson = function(A){
   const own = {}; LS.forEach(l => l.pg.forEach(p => (own[p] = own[p] || []).push(l))); Object.values(own).forEach(a => a.sort((x, y) => (x.pg.length > 6) - (y.pg.length > 6) || LS.indexOf(x) - LS.indexOf(y)));
   const of = p => { if(own[p]) return own[p]; for(let q = p + 1; q < p + 14; q++) if(own[q]) return [own[q][0]]; return []; };
   const all = l => { const a = new Set(l.pg); for(let p = first(l) - 1; p > 0 && !own[p] && of(p)[0] === l; p--) a.add(p); return a; };
-  let L = byId(qs.get('l')) || null, fr = null, ready = false, W = null, lastP = 0;
+  let gl = '', L = byId(qs.get('l')) || null, fr = null, ready = false, W = null, lastP = 0;
   const T = A.T, Tt = A.Tt, esc = A.esc, lg = () => A.lang();
   const box = document.createElement('aside'); box.id = 'les'; $('#stage').appendChild(box);
   const tab = document.createElement('button'); tab.id = 'lesTab'; tab.type = 'button'; $('#stage').appendChild(tab);
@@ -38,10 +38,10 @@ window.TQLesson = function(A){
     if(a === 'hide'){ if(wide()){ A.S.les = false; A.save(); } box.classList.remove('up'); draw(); } else if(a === 'play') play(L); else if(a === 'note') note(); else if(a === 'link') link(); else if(a === 'map') A.toc(true); else if(a === 'room') room(true); };
   /* the games room covers the page; the book's own bar stays on top */
   const rm = document.createElement('div'); rm.id = 'lroom'; rm.hidden = true; $('#stage').appendChild(rm); let rk = '';
-  function room(on){ if(on && !L) return; rm.hidden = !on; if(on){ const k = L.id + lg() + A.age(); if(k !== rk || !rm.firstChild){ rk = k; rm.innerHTML = '<iframe title="' + esc(Tt('الألعاب', 'Games')) + '" src="' + url(L).replace('embed=play', 'embed=room') + '" allow="fullscreen; autoplay"></iframe>'; } } else rm.innerHTML = ''; document.body.classList.toggle('in-room', !!on); A.tabs(); }
+  function room(on){ if(on && !L) return; rm.hidden = !on; if(on){ const k = L.id + (gl || lg()) + A.age(); if(k !== rk || !rm.firstChild){ rk = k; rm.innerHTML = '<iframe title="' + esc(Tt('الألعاب', 'Games')) + '" src="' + url(L).replace('embed=play', 'embed=room').replace('&lg=' + lg(), '&lg=' + (gl || lg())) + '" allow="microphone; fullscreen; autoplay; clipboard-write"></iframe>'; } } else rm.innerHTML = ''; document.body.classList.toggle('in-room', !!on); A.tabs(); }
   tab.onclick = () => { if(wide()){ A.S.les = true; A.save(); } else box.classList.add('up'); draw(); };
   addEventListener('message', e => { if(e.origin !== location.origin || !e.data) return; if(e.data.tqBook){ if(window.parent !== window) window.parent.postMessage(e.data, '*'); return; }
-    const m = e.data.noorBook; if(!m) return; if(m.room === 0) room(false); else if(m.age){ A.S.age = m.age === 'kid' ? 'kid' : 'adult'; A.ageOnly(A.S.age); rk = L.id + lg() + A.age(); } else if(m.players){ A.S.players = m.players.length > 1 ? m.players.map(p => ({n: p.n, s: 0, g: p.g || '', id: p.id, db: p.db, age: p.age})) : []; if(m.players.length === 1 && !qs.get('k')) A.S.name = m.players[0].n; A.S.gm = 'grp'; A.save(); } else if(m.err){ A.err(m.err); A.save(); } else if(m.ready){ ready = true; draw(); } else if(m.close){ if(W){ W.remove(); W = null; } draw(); } else if(m.go){ $$('.toc').forEach(x => x.remove()); if(W){ W.remove(); W = null; } go(m.go, m.start); } });
+    const m = e.data.noorBook; if(!m) return; if(m.lang && !rm.hidden) gl = m.lang; else if(m.room === 0) room(false); else if(m.age){ A.S.age = m.age === 'kid' ? 'kid' : 'adult'; A.ageOnly(A.S.age); rk = L.id + lg() + A.age(); } else if(m.players){ A.S.players = m.players.length > 1 ? m.players.map(p => ({n: p.n, s: 0, g: p.g || '', id: p.id, db: p.db, age: p.age})) : []; if(m.players.length === 1 && !qs.get('k')) A.S.name = m.players[0].n; A.S.gm = 'grp'; A.save(); } else if(m.err){ A.err(m.err); A.save(); } else if(m.ready){ ready = true; draw(); } else if(m.close){ if(W){ W.remove(); W = null; } draw(); } else if(m.go){ $$('.toc').forEach(x => x.remove()); if(W){ W.remove(); W = null; } go(m.go, m.start); } });
   addEventListener('resize', () => draw());
   setTimeout(() => { fr = document.createElement('iframe'); fr.hidden = true; fr.title = 'lessons'; fr.src = '../noor/index.html?embed=info'; document.body.appendChild(fr); }, 60);
   return {start: L ? first(L) : 0,

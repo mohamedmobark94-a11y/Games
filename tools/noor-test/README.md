@@ -5,3 +5,5 @@
     python3 tools/noor-test/scenes.py harakat7,letters3   # plays every scene game to its end, alone and as a group, all levels
     python3 tools/noor-test/book.py [site url]     # the book with its lessons: card, word correction, pen, map, group, link; look at /tmp/nr/KK.png and TM.png
     python3 tools/noor-test/live.py               # the published site: runs book.py on it
+    python3 tools/noor-test/explain.py x          # plays every activity made from the book's explanation pages (without x: also as a group)
+    python3 tools/noor-test/homework.py           # a game as homework: score comes back, and the teacher's send window
