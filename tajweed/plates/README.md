@@ -1,0 +1,1 @@
+These plates and pictures are from «التجويد المصوّر» by Dr Ayman Rushdi Suwaid, Dar al-Ghawthani. They are shown here with the author's permission (as told by the site owner, 2026-12-27), on condition that the book is named beside them. They are not covered by any licence for reuse; ask the author or publisher.
