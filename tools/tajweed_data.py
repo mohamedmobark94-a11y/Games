@@ -1,7 +1,12 @@
 # builds tajweed/quran.js: ayat (text of quran.com for the Hafs font), every noon sakinah / tanween in them with its rule (checked against the mushaf's own marks), meaning (al-Muyassar) and translation (Saheeh International)
 import json,urllib.request,re,html,sys
-AY="1:7 78:36 80:19 81:20 84:25 88:5 88:10 92:5 95:6 96:2 96:16 97:3 97:5 99:7 101:11 105:3 106:4 108:2 111:2 112:4 113:3 113:5".split()
-TB={'ء':['6:26 وينون','2:62 من ءامن','2:276 كفار أثيم'],'ه':['80:37 منهم','13:33 من هاد','13:7 قوم هاد'],'ع':['1:7 أنعمت','96:2 من علق','2:181 سميع عليم'],'ح':['108:2 وٱنحر','41:42 من حكيم','8:71 عليم حكيم'],'غ':['17:51 فسينغضون','7:43 من غل','95:6 أجر غير'],'خ':['5:3 وٱلمنخنقة','106:4 من خوف','99:7 ذرة خيرا']}
+AY="1:7 78:14 78:34 78:36 79:43 80:16 80:19 80:27 80:37 80:38 81:9 81:20 81:28 83:15 84:19 84:25 86:6 86:7 88:5 88:8 88:10 88:12 89:23 90:2 90:5 91:12 92:3 92:5 92:8 92:19 94:7 95:4 95:6 96:2 96:15 96:16 97:1 97:3 97:5 98:3 98:4 99:7 99:8 101:6 101:7 101:11 104:1 104:4 105:3 105:4 106:4 108:2 111:1 111:2 111:5 112:4 113:2 113:3 113:5".split()
+# an example for every letter: in one word (1), in two words (2), after tanween (t); «-» where the rule has no such case
+TB={'ء':'6:26 2:62 2:276','ه':'80:37 39:36 13:7','ع':'1:7 96:2 2:181','ح':'108:2 41:42 8:71','غ':'17:51 7:43 95:6','خ':'5:3 106:4 99:7',
+ 'ي':'- 99:7 99:7','ن':'- 72:2 54:6','م':'- 23:55 97:3','و':'- 2:107 6:102','ل':'- 4:40 54:27','ر':'- 78:36 2:173','ب':'80:27 98:4 22:61',
+ 'ص':'17:33 107:5 69:6','ذ':'36:10 79:43 3:4','ث':'92:3 101:6 78:14','ك':'81:28 96:11 82:11','ج':'7:64 80:2 88:12','ش':'80:22 113:2 85:9','ق':'94:3 86:10 98:3','س':'96:2 105:4 18:22',
+ 'د':'81:20 91:10 78:34','ط':'45:29 84:19 14:24','ز':'97:1 91:9 18:74','ف':'82:1 2:90 93:6','ت':'78:40 83:27 85:11','ض':'11:82 88:6 53:22','ظ':'88:17 34:22 34:18'}
+MORE='2:33 1 ب,5:20 1 ب,20:99 1 ب,27:8 2 ب,42:27 t ب,31:28 t ب,22:61 t ب'.split(',')  # iqlab is rare in the short surahs
 get=lambda u:json.load(urllib.request.urlopen(urllib.request.Request('https://api.quran.com/api/v4/'+u,headers={'User-Agent':'Mozilla/5.0'})))
 MK=set('\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0653\u0654\u0655\u0656\u0657\u065e\u0670\u0640')|{chr(c) for c in range(0x6d6,0x6ee)}
 def cl(w):
@@ -27,7 +32,6 @@ def case(w,nx):
             assert (k in('izhar','mutlaq'))==clear,(w,nx,k,x)
             return [k,j,'t' if tn else '1' if one else '2',l]
 def words(key): return [(w['text_uthmani'].strip(),w['text_qpc_hafs'].strip()) for w in get(f'verses/by_key/{key}?words=true&word_fields=text_uthmani,text_qpc_hafs')['verse']['words'] if w['char_type_name']=='word']
-bare=lambda s:''.join(c for c in s if c not in MK).replace('أ','ا').replace('ء','').replace('ؤ','و').replace('ئ','ي')
 out={'ay':{},'tb':{},'pairs':[]}
 for k in AY:
     ws=words(k); cs={}
@@ -37,12 +41,14 @@ for k in AY:
         if c: cs[i]=c
     v=get(f'verses/by_key/{k}?translations=20')['verse']; tr=re.sub(r'<sup.*?</sup>','',v['translations'][0]['text']); tf=html.unescape(re.sub('<[^>]+>','',get(f'tafsirs/16/by_ayah/{k}')['tafsir']['text']))
     out['ay'][k]={'w':[q for _,q in ws],'c':cs,'en':tr,'ar':tf}
-for l,xs in TB.items():
-    r=[]
-    for x in xs:
-        k,*t=x.split(' '); ws=words(k); b=[bare(w) for w,_ in ws]; i=next((i for i in range(len(ws)) if b[i:i+len(t)]==[bare(z) for z in t]),None); assert i is not None,(x,b)
-        c=case(ws[i][0],ws[i+1][0] if len(t)>1 else ''); assert c and c[0]=='izhar',(x,c); r.append({'r':k,'w':[q for _,q in ws[i:i+len(t)]],'c':c})
-    out['tb'][l]=r
+def one(k,t,l):
+    ws=words(k)
+    for i,(w,q) in enumerate(ws):
+        c=case(w,ws[i+1][0] if i+1<len(ws) else '')
+        if c and c[2]==t and (c[3]==l or l=='ء' and c[3] in 'أإآؤئ') and c[0]==K(l):
+            assert len(cl(w))==len(cl(q)); return {'r':k,'w':[q] if t=='1' else [q,ws[i+1][1]],'c':c}
+    raise SystemExit(f'no {l} {t} in {k}: '+' '.join(w for w,_ in ws))
+for l,x in TB.items(): out['tb'][l]=[None if k=='-' else one(k,t,l) for k,t in zip(x.split(),'12t')]
 Q=json.load(open('/tmp/mk/q.json')) if len(sys.argv)<2 else {}; seen=set()
 for ch,vs in Q.items():
     for a,ws in vs.items():
@@ -53,5 +59,8 @@ for ch,vs in Q.items():
             if any(m in ''.join(t) for m in '\u06d6\u06d7\u06d8\u06d9\u06da\u06db ') or tuple(t) in seen: continue
             assert len(cl(w))==len(cl(q)),(w,q)
             seen.add(tuple(t)); out['pairs'].append([f'{ch}:{a}',t]+c)
+for m in MORE:
+    k,t,l=m.split(); z=one(k,t,l)
+    if tuple(z['w']) not in seen: seen.add(tuple(z['w'])); out['pairs'].append([k,z['w']]+z['c'])
 open('tajweed/quran.js','w').write('/* made by tools/tajweed_data.py from quran.com (Uthmani text for the Hafs font); do not type ayat here by hand */\nwindow.TJQ='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
-from collections import Counter; print(len(out['pairs']),Counter(p[2] for p in out['pairs'])); print({k:[' '.join(z['w']) for z in v] for k,v in out['tb'].items()}); print(out['ay']['108:2'],out['ay']['106:4']['c'],out['ay']['1:7']['c'])
+from collections import Counter; print(len(out['pairs']),Counter(p[2] for p in out['pairs'])); print({k:[' '.join(z['w']) if z else '-' for z in v] for k,v in out['tb'].items()}); print(out['ay']['108:2'],out['ay']['106:4']['c'],out['ay']['1:7']['c'])

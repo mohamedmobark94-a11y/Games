@@ -69,7 +69,7 @@ window.TJL = {izhar: {
 }};
 /* the contents of the book; a rule with an id in TJL is ready, the others are on the way */
 window.TJU = [
-  {ar: 'النون الساكنة والتنوين', en: 'The still noon and tanween', im: 'f-nun', r: [['izhar', 'الإظهار', 'Izhar'], ['idgham', 'الإدغام', 'Idgham'], ['iqlab', 'القلب', 'Iqlab'], ['ikhfa', 'الإخفاء', 'Ikhfa']]},
+  {ar: 'النون الساكنة والتنوين', en: 'The still noon and tanween', r: [['izhar', 'الإظهار', 'Izhar'], ['idgham', 'الإدغام', 'Idgham'], ['iqlab', 'القلب', 'Iqlab'], ['ikhfa', 'الإخفاء', 'Ikhfa'], ['four', 'الأحكام الأربعة معًا', 'The four rules together']]},
   {ar: 'الميم الساكنة والمشدّدتان واللامات والقلقلة', en: 'Still meem, doubled noon and meem, laams, qalqalah'},
   {ar: 'المدود', en: 'The madd rules'},
   {ar: 'التفخيم والترقيق والراء', en: 'Heavy and light letters, and raa'},
