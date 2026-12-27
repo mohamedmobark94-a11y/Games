@@ -205,6 +205,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:9790}
 .wc.qw{font-family:'QHafs','Amiri Quran',var(--ar);gap:.4cqh;font-size:min(calc(34cqh / var(--r,4)),calc(24cqw / var(--c,3)))}
 .wc .ay{display:block;font:400 min(calc(11cqh / var(--r,4) + .6cqh),2cqw)/1.75 'QHafs','Amiri Quran',var(--ar);color:var(--mut);white-space:normal;padding:0 6px}
+.wc.qw{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6cqh 0}.wc.qw>*{flex:none;max-width:100%}.wc.qw>.ay{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.wc.qw.l2,.wc.qw.l3{line-height:1.5;font-size:min(calc(24cqh / var(--r,4)),calc(18cqw / var(--c,3)))}.wc.l2 .ay{font-size:min(calc(9cqh / var(--r,4) + .6cqh),1.8cqw);line-height:1.65}.wc.l3 .ay{font-size:max(12px,min(calc(7.5cqh / var(--r,4) + .5cqh),1.6cqw));line-height:1.6}
+@media(max-width:600px){.wc.qw>.ay{display:none}}/* phone: the ayah is in the word's window, big enough to read */
 .wc .ay b{color:var(--p);font-weight:400;background:var(--p2);border-radius:6px;padding:0 3px}
 .wc .rf{display:block;font:700 max(10px,1.05cqw) var(--f);color:var(--mut)}
 .en{display:block;font-size:.78em;color:var(--mut);font-weight:700}
@@ -248,7 +251,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../assets/gkeys.js"></script>
 <script src="../assets/tq-ink.js?v=1225"></script>
 <script src="../assets/tq-class.js?v=1225"></script>
-<script src="../assets/tq-fix.js?v=1"></script>
+<script src="../assets/tq-fix.js?v=2"></script>
 <script src="../noor/data.js?v=5"></script>
 <script src="lesson.js?v=3"></script>
 <script>
@@ -304,7 +307,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       if(base === 'ا' && !harakaOf(s)) c = pc;
       pc = c; ph = harakaOf(s);
       return c ? '<span style="color:' + c + '">' + s + '</span>' : s; }).join('') + '</span>'; };
-  const show = x => src === 'quran' ? '<span class="word" dir="rtl">' + x.t + '</span>' : colored(x.t);   /* Qur'an text stays exactly as in the mushaf */
+  const show = x => src === 'quran' ? '<span class="word qf" dir="rtl">' + TQFix.mus(x.t) + '</span>' : colored(x.t);   /* Qur'an text stays exactly as in the mushaf */
   const HN = {'َ': ['فتحة', 'fatha', 'a'], 'ِ': ['كسرة', 'kasra', 'i'], 'ُ': ['ضمّة', 'ḍamma', 'u'], 'ْ': ['سكون', 'sukūn', '—']};
   const harakaOf = s => { const m = s.match(/[َُِْ]/); return m ? m[0] : ''; };
   const stripH = w => w.replace(/[ً-ْٰ]/g, '');
@@ -343,8 +346,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       $('#view').innerHTML = '<div class="scan"><img src="' + pg().img + '" alt="">' + it.map((x, i) => '<button class="hot ' + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '" style="left:' + x.box[0] + '%;top:' + x.box[1] + '%;width:' + x.box[2] + '%;height:' + x.box[3] + '%" aria-label="' + x.t + '"></button>').join('') + '</div>';
     } else {
       const q = src === 'quran', cols = q ? (it.length > 9 ? 4 : 3) : it.length > 20 ? Math.max(6, pg().cols || 0) : pg().cols || 4;
-      $('#view').innerHTML = '<div class="clean" style="--c:' + cols + ';--r:' + Math.ceil(it.length / cols) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) + (lname(x) ? '<span class="ln">' + lname(x)[1] + ' · <span dir="rtl">' + lname(x)[0] + '</span></span>' : '') +
-        (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>').replace(/\u06DF/g, '\u0652') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
+      $('#view').innerHTML = '<div class="clean" style="--c:' + cols + ';--r:' + Math.ceil(it.length / cols) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' + (x.ayah.length > 210 ? 'l3 ' : x.ayah.length > 72 ? 'l2 ' : '') : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) + (lname(x) ? '<span class="ln">' + lname(x)[1] + ' · <span dir="rtl">' + lname(x)[0] + '</span></span>' : '') +
+        (q ? '<span class="ay" dir="rtl">' + TQFix.mus(x.ayah.replace(x.t, '<b>' + x.t + '</b>')) + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
     }
     $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
     banner(); student(); tiles(); save(); menu(); document.body.dataset.space = space; if(LES) LES.page(); layout();
@@ -387,13 +390,13 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const logErr = y => { const e = Object.assign({d: new Date().toLocaleDateString('en-CA'), p: P}, y); sErr.push(e); (S.elog = S.elog || []).push(e); S.elog = S.elog.slice(-300); };
   function focus(i){
     const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win(Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
-    d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0) : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
-      (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>').replace(/\u06DF/g, '\u0652') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
+    d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0, src === 'quran') : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
+      (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + TQFix.mus(x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>')) + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
       '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
       '<div class="row"><button class="big ok" data-v="ok">' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
     /* a mistake: tap the letter, choose what was wrong; the word goes to review and the mistake to the student's record */
-    d.querySelector('.sy').appendChild(TQFix.row(w, {lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E) : show(x); render(); }}));
+    d.querySelector('.sy').appendChild(TQFix.row(w, {q: src === 'quran', lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E, src === 'quran') : show(x); render(); }}));
     TQFix.pad(d.querySelector('.w'), {lang, key: MK() + ':' + i});
     if(mode === 'learn'){ const live = () => [...d.querySelectorAll('.tqf-l button')], lit = k => live().forEach((z, j) => z.classList.toggle('lt', k === true || j === k)); sy.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; lit(k);
         const h = harakaOf(sy[k]), n = HN[h]; if(S.quiz) return; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));

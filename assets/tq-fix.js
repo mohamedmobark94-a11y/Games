@@ -2,6 +2,7 @@
    TQFix.row(word, {lang, snd, errs, onChange}) → element: tap the letter that was read wrong → what was wrong (vowel, sukūn, madd, shadda, tanwīn, the sound) → the short correction for the student
    TQFix.paint(word, errs) → the word with the wrong letters in red (colour only, so the letters stay joined)
    TQFix.pad(el, {lang, key}) → pen + highlighter over el, always ready: graphics tablet, mouse or finger
+   TQFix.mus(text) → the same Qur'an text spelled the way the muṣḥaf font (QHafs) expects; show it inside .q or .qf only
    TQFix.sum(list, lang) → «السكون ٢، المدّ ١» */
 (function(){
   const M = '\\u064B-\\u0652\\u0670\\u06D6-\\u06DC\\u06DF-\\u06E4\\u06E7\\u06E8\\u06EA-\\u06ED\\u08F0-\\u08F2', RX = new RegExp('[^' + M + '\\s][' + M + ']*|\\s+', 'g'), MR = new RegExp('[' + M + ']', 'g');
@@ -21,19 +22,25 @@
     const d = (snd || {})[/[أإآؤئ]/.test(b) ? 'ء' : b === 'ى' ? 'ا' : b === 'ة' ? 'ت' : b]; if(d && d.tip) return d.tip; if(d && d.w) return ['صوته مثل أول كلمة ' + d.w, 'It sounds like the start of “' + d.w + '”']; return ['اسمع الحرف وأعده وحده', 'Listen, then say the letter alone']; }
   const CSS = `.tqf{display:grid;gap:8px;justify-items:center;width:100%}.tqf-l{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;direction:rtl}
 .tqf-l button{border:3px solid #DCE6F0;background:#fff;border-radius:18px;min-width:54px;padding:0 12px;font:700 min(9cqw,2.5rem,6.5vh)/1.75 Amiri,serif;color:#1F2A37;cursor:pointer}.tqf-l button.on{border-color:#F2A100;box-shadow:0 0 0 3px #F2A10055}.tqf-l button.er{border-color:#D92D20;background:#FEF0EE;color:#D92D20}
+.qf,.tqf-l button.qf{font-family:QHafs,'Amiri Quran',Amiri,serif;font-weight:400}
 .tqf-k{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tqf-k button{border:2px solid #F0B7B1;background:#fff;color:#8F1D14;border-radius:99px;min-height:40px;padding:0 14px;font:800 .95rem Cairo,'Baloo Bhaijaan 2',sans-serif;cursor:pointer}.tqf-k button.on{background:#D92D20;color:#fff;border-color:#D92D20}
 .tqf-t{background:#FFF1D6;color:#6B4300;border-radius:16px;padding:6px 16px;font:700 1.05rem/1.55 Cairo,'Baloo Bhaijaan 2',sans-serif;text-align:center}.tqf-t small{display:block;direction:ltr;font-size:.88em}.tqf-h{font:700 .92rem Cairo,'Baloo Bhaijaan 2',sans-serif;color:#5B6B7C;text-align:center}
 .tqp{position:relative;display:grid;place-items:center;width:100%;border-radius:20px}.tqp>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:2}.tqp-b{display:flex;gap:6px;justify-content:center;direction:ltr}
 .tqp-b button{width:40px;height:40px;border-radius:12px;border:2px solid #DCE6F0;background:#fff;display:grid;place-items:center;padding:0;cursor:pointer;color:#33475B}.tqp-b button.on{border-color:#1F2A37;box-shadow:0 0 0 2px #1F2A37}.tqp-b i{width:22px;height:22px;border-radius:50%;display:block}.tqp-b i.h{border-radius:5px;height:14px;width:26px}.tqp-b svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;
+  /* our Qur'an text uses the general Unicode spelling; the QHafs font has its own for joined tanwīn, iqlāb and the ring over a silent alif (else: a stray small mīm, or a black dot).
+     Checked 2026-12-27 against quran.com's text for this font (text_qpc_hafs): 345 of 345 ayat. Used only once the font is really there; the stored text never changes. */
+  const QF = {'\u064B\u06ED': '\u0657', '\u064C\u06ED': '\u065E', '\u064D\u06E2': '\u0656', '\u064B\u06E2': '\u064E\u06E2', '\u064C\u06E2': '\u064F\u06E2', '\u064D\u06ED': '\u0650\u06ED', '\u06DF': '\u0652'}; let qf = 0;
+  try{ document.fonts.load('400 20px QHafs', 'ا').then(l => { qf = l.length; }).catch(() => {}); }catch(_){}
+  const mus = t => qf ? String(t).replace(/[\u064B-\u064D][\u06ED\u06E2]|\u06DF/g, m => QF[m] || m) : String(t);
   const css = () => { if(document.getElementById('tqfCss')) return; const s = document.createElement('style'); s.id = 'tqfCss'; s.textContent = CSS; document.head.appendChild(s); };
   const two = (lg, p) => lg === 'en' ? esc(p[1]) : esc(p[0]) + (lg === 'both' ? '<small>' + esc(p[1]) + '</small>' : ''), one = (lg, p) => lg === 'en' ? p[1] : p[0];
   function row(w, o){ css(); const e = document.createElement('div'), us = split(w), lg = o.lang || 'ar'; e.className = 'tqf'; let at = -1; const E = Object.assign({}, o.errs || {});
-    const draw = () => { const kk = at >= 0 ? kinds(us, at) : []; e.innerHTML = '<div class="tqf-l">' + us.map((u, i) => /^\s+$/.test(u) ? '' : '<button type="button" data-u="' + i + '" class="' + (i === at ? 'on ' : '') + (E[i] ? 'er' : '') + '">' + esc(u) + '</button>').join('') + '</div>' +
+    const draw = () => { const kk = at >= 0 ? kinds(us, at) : []; e.innerHTML = '<div class="tqf-l">' + us.map((u, i) => /^\s+$/.test(u) ? '' : '<button type="button" data-u="' + i + '" class="' + (o.q ? 'qf ' : '') + (i === at ? 'on ' : '') + (E[i] ? 'er' : '') + '">' + esc(o.q ? mus(u) : u) + '</button>').join('') + '</div>' +
         (at < 0 ? (Object.keys(E).length ? '' : '<div class="tqf-h">' + one(lg, ['خطأ في حرف؟ اضغط عليه', 'A mistake in a letter? Tap it']) + '</div>') : '<div class="tqf-k">' + kk.map(k => '<button type="button" data-k="' + k + '" class="' + (E[at] === k ? 'on' : '') + '">' + one(lg, K[k]) + '</button>').join('') + '</div>') +
         (at >= 0 && E[at] ? '<div class="tqf-t">' + two(lg, tip(us, at, E[at], o.snd)) + '</div>' : '');
       e.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const i = +b.dataset.u; at = at === i ? -1 : i; draw(); }); e.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, off = E[at] === k; if(off) delete E[at]; else E[at] = k; o.onChange && o.onChange(Object.assign({}, E), off ? null : {u: us[at], k}); draw(); }); };
     draw(); return e; }
-  const paint = (w, E) => '<span class="word" dir="rtl">' + split(w).map((u, i) => E && E[i] ? '<span style="color:#D92D20">' + u + '</span>' : u).join('') + '</span>';
+  const paint = (w, E, q) => '<span class="word' + (q ? ' qf' : '') + '" dir="rtl">' + split(w).map((u, i) => { const v = q ? mus(u) : u; return E && E[i] ? '<span style="color:#D92D20">' + v + '</span>' : v; }).join('') + '</span>';
   const keepInk = {};
   function pad(el, o){ css(); const box = document.createElement('div'), cv = document.createElement('canvas'), bar = document.createElement('div'), lg = o.lang || 'ar', x = cv.getContext('2d'); box.className = 'tqp'; bar.className = 'tqp-b'; el.parentNode.insertBefore(box, el); box.appendChild(el); box.appendChild(cv); box.after(bar);
     let S = keepInk[o.key] || [], cur = null; const T = [['#D92D20', 6, 'قلم أحمر', 'Red pen'], ['#1C6FD0', 6, 'قلم أزرق', 'Blue pen'], ['#FFE14D', 30, 'هايلايتر أصفر', 'Yellow highlighter'], ['#8DF0A6', 30, 'هايلايتر أخضر', 'Green highlighter']]; let t = Math.min(3, pad.t || 0);
@@ -46,5 +53,5 @@
       bar.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { t = pad.t = +b.dataset.t; bd(); }); bar.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { S = b.dataset.a === 'undo' ? S.slice(0, -1) : []; keepInk[o.key] = S; draw(); }); };
     bd(); requestAnimationFrame(size); if(window.ResizeObserver) new ResizeObserver(size).observe(box); return bar; }
   const sum = (l, lg) => { const c = {}; (l || []).forEach(x => c[x.k] = (c[x.k] || 0) + 1); return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => one(lg, K[k]) + ' ' + (lg === 'en' ? c[k] : String(c[k]).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]))).join(lg === 'en' ? ', ' : '، '); };
-  window.TQFix = {row, paint, pad, sum, kinds: (w, i) => kinds(split(w), i), split};
+  css(); window.TQFix = {mus, row, paint, pad, sum, kinds: (w, i) => kinds(split(w), i), split};
 })();
