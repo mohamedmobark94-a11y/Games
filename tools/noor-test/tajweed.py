@@ -1,8 +1,8 @@
 # tajweed book: every rule, step, version and language, and every game to the end. python3 tools/noor-test/tajweed.py [rule] | -s WxH lang version rule : pictures in /tmp/nr/TJ.png
 import sys
 from playwright.sync_api import sync_playwright as P
-BOT="""async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>[...document.querySelectorAll(s)],R=a=>a[Math.random()*a.length|0];TAJ.play(k);for(let i=0;i<4000;i++){if(q('.fin').length)return 'ok';await w(4);const b=q('.mid button:not([hidden]):not(.got)').filter(x=>x.className!=='ok');if(b.length)R(b).click()}return 'STUCK'}"""
-STEPS=('hear','terms','rule','see','try','find','read'); RULES=('izhar','idgham','iqlab','ikhfa','four')
+BOT="""async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>[...document.querySelectorAll(s)],R=a=>a[Math.random()*a.length|0];TAJ.play(k);for(let i=0;i<4000;i++){if(q('.fin').length)return 'ok';await w(4);const b=q('.mid button:not([hidden]):not(.got)').filter(x=>x.className!=='ok');if(b.length){const x=R(b);x.end?x.end([.5,2,2,3][Math.random()*4|0]):x.click()}}return 'STUCK'}"""
+STEPS=('hear','terms','rule','see','try','find','read'); RULES=('izhar','idgham','iqlab','ikhfa','four','mikhfa','midgham','mizhar','ghunna','lam','qalqala')
 CHK="""()=>{const e=document.querySelector('#st'),o=[];if(e.innerHTML.includes('undefined')||e.innerHTML.includes('NaN'))o.push('undefined');if(e.scrollWidth-e.clientWidth>2)o.push('wide '+(e.scrollWidth-e.clientWidth));if(innerWidth>820)document.querySelectorAll('.pp').forEach((p,i)=>{const h=p.scrollHeight-p.clientHeight,w=p.scrollWidth-p.clientWidth;(h>2||w>2)&&o.push('page'+i+' over '+h+'/'+w);const z=+getComputedStyle(p).getPropertyValue('--z');z<.7&&o.push('page'+i+' small '+z.toFixed(2))});const n=document.querySelector('#nav');if(n.scrollWidth-n.clientWidth>2)o.push('nav');if(document.documentElement.scrollWidth>innerWidth+2)o.push('body wide');return o}"""
 a=sys.argv[1:]; one=[x for x in a if x in RULES]
 with P() as pw:
