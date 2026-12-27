@@ -344,7 +344,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     } else {
       const q = src === 'quran', cols = q ? (it.length > 9 ? 4 : 3) : it.length > 20 ? Math.max(6, pg().cols || 0) : pg().cols || 4;
       $('#view').innerHTML = '<div class="clean" style="--c:' + cols + ';--r:' + Math.ceil(it.length / cols) + '">' + it.map((x, i) => '<button class="wc ' + (q ? 'qw ' : '') + (mk(i) || '') + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><span class="m">' + (mk(i) === 'ok' ? '✅' : mk(i) === 're' ? '🔁' : '') + '</span>' + show(x) + (lname(x) ? '<span class="ln">' + lname(x)[1] + ' · <span dir="rtl">' + lname(x)[0] + '</span></span>' : '') +
-        (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
+        (q ? '<span class="ay" dir="rtl">' + x.ayah.replace(x.t, '<b>' + x.t + '</b>').replace(/\u06DF/g, '\u0652') + '</span><span class="rf">' + sname(x.s) + ' ' + x.a + '</span>' : '') + '</button>').join('') + '</div>';
     }
     $('#view').querySelectorAll('[data-i]').forEach(b => b.onclick = () => tapCard(+b.dataset.i));
     banner(); student(); tiles(); save(); menu(); document.body.dataset.space = space; if(LES) LES.page(); layout();
@@ -388,7 +388,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   function focus(i){
     const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win(Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
     d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0) : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
-      (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
+      (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>').replace(/\u06DF/g, '\u0652') + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
       '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
       '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
       '<div class="row"><button class="big ok" data-v="ok">' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';

@@ -115,3 +115,18 @@ body.teen .ls{background-image:none!important;background-color:#fff;padding-top:
 @media(max-width:600px){#play:not(.pl) .st:not(.sc)>.ask{padding:4px 16px}}
 #play:not(.pl) .tqf-h{background:#fff;border-radius:99px;padding:1px 14px;color:#33475B}
 @media(max-width:600px){.v3.xh{grid-template-columns:1fr}}
+
+/* the Qur'an step: the muṣḥaf font for the big word, the ayah on its own plate; a long ayah gets smaller letters and scrolls inside its plate */
+.wbig.q{font-family:'QHafs','Amiri Quran',var(--ar);line-height:1.6;padding:1.6vh 5vw .6vh}.wbig.q.w1{font-size:min(19vh,24vw)}.wbig.q.w2{font-size:min(15vh,17vw)}.wbig.q.w3{font-size:min(12vh,12vw)}
+#play .ay{position:relative;background:rgba(255,255,255,.94);border-radius:22px;padding:4px 24px;max-height:27vh;overflow:auto;flex-shrink:0}#play .ay.l2{font-size:clamp(1.2rem,3.2vh,1.8rem)}#play .ay.l3{font-size:clamp(1.15rem,2.8vh,1.5rem)}
+.ref{display:flex;gap:8px 18px;align-items:center;justify-content:center;flex-wrap:wrap}.ref>div{background:#fff;border-radius:99px;padding:2px 18px}
+@media(max-width:600px){#play .ay{padding:4px 14px;max-height:34vh}.v3.xqn.q-tan{grid-template-columns:repeat(2,1fr)!important}}
+/* steps that were taller than the screen */
+@media(min-width:601px){.fm button{display:flex;align-items:center;justify-content:center;gap:.45em;line-height:1.5}.fm button small{line-height:1.6}.v3.xqn .xc{max-width:calc(var(--r)*15vh)}}
+@media(min-width:601px) and (max-height:740px){#play .st:not(.sc){gap:1.3vh;padding-block:8px}#play:not(.pl) .st:not(.sc)>.end{padding-block:12px}.v3.xqn{gap:10px}.v3.xqn>div{padding-block:6px}.v3.xqn .xc{max-width:calc(var(--r)*13vh)}.rd.w1{font-size:min(16vh,24vw)}.rd.w2{font-size:min(13.5vh,17vw)}}
+@media(min-width:601px) and (max-width:900px) and (max-height:740px){.rd.w1{font-size:min(13vh,24vw)}.rd.w2{font-size:min(11.5vh,17vw)}}
+/* narrow window beside the book page: choices stay in one row, and nothing hides under the pen bar */
+@media(min-width:601px) and (max-width:1100px){#play .st:not(.sc){padding-left:78px}}
+@media(min-width:601px) and (max-width:720px){.tqb-bar{bottom:auto!important}}
+@media(min-width:601px) and (max-width:900px){.op:has(img),.op:has([data-c]){flex-wrap:nowrap}.op:has(img) button,.op:has([data-c]) button{min-width:0;flex:1 1 0;padding:0 10px}.op:has([data-c]) button{font-size:min(9vh,15vw)!important}.mp:has(svg){flex-wrap:nowrap}.mp svg{height:36vh}.zb{width:min(300px,42vw)}}
+@media(min-width:601px) and (max-width:900px) and (max-height:740px){.st:not(.sc)>img[src*="/a-"]{height:22vh!important}}
