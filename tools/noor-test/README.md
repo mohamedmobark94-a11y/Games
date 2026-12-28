@@ -9,4 +9,4 @@
     python3 tools/noor-test/homework.py           # a game as homework: score comes back, and the teacher's send window
 - `older.py <lessons> [games]`: plays the games for older learners (`scenes4.js`) to the end.
 - `group.py <lessons> [games]`: plays the group games (`scenes5.js`) with 2, 3 and 6 students; `-s WxH lang` saves pictures.
-- `tajweed.py [rule]`: all 30 rules (about 10 minutes; pass rule names to test some), every step, version, language and game of `tajweed/`, a whole lesson and the mistakes notebook; `-s WxH lang version rule` saves pictures.
+- `tajweed.py [rule]`: all 30 rules (about 10 minutes; pass rule names to test some), every step in the five looks, the stories, the big examples, version, language and game of `tajweed/`, a whole lesson and the mistakes notebook; `-s WxH lang version rule` saves pictures.
