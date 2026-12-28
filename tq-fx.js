@@ -104,11 +104,16 @@
       : [{transform: 'scale(1)'}, {transform: 'scale(1.1)'}, {transform: 'scale(.97)'}, {transform: 'scale(1)'}];
     el.animate(K, {duration: name === 'shake' ? 420 : 460, easing: 'ease-out'}); }
 
+  /* the public games (games/) answer with the strong reactions of assets/tq-react.js: streaks, words, drums. Lessons and homework keep the soft ones here.
+     Games with ayat on the screen: no drums, no claps. */
+  const R = () => /\/games\//.test(location.pathname) && window.TQR;
+  if(/\/games\//.test(location.pathname) && !window.TQR){ const s = document.createElement('script'); s.src = ROOT + 'assets/tq-react.js?v=1'; s.onload = () => TQR.set({mute: () => muted || typeof soundOn !== 'undefined' && !soundOn, calm: () => /quran|hifz|page-map|waqf/.test(location.pathname), lang: () => { let l = null; try{ l = localStorage.getItem('tq-lang'); }catch(_){} return l || 'both'; }}); document.head.appendChild(s); }
+
   const K = {
     get muted(){ return muted; },
     setMuted(m){ muted = !!m; try{ localStorage.setItem('tq-sound', muted ? 'off' : 'on'); }catch(_){} if(muted && cur) cur.pause(); document.dispatchEvent(new CustomEvent('tq-sound', {detail: !muted})); },
-    ok(el, quiet){ if(!muted) SFX.ok(); anim(el, 'pop'); const [x, y] = center(el); burst(x, y, 18, 4, 3); },
-    bad(el, quiet){ if(!muted) SFX.bad(); anim(el, 'shake'); },
+    ok(el, quiet){ if(R()) return R().hit(true, el); if(!muted) SFX.ok(); anim(el, 'pop'); const [x, y] = center(el); burst(x, y, 18, 4, 3); },
+    bad(el, quiet){ if(R()) return R().miss(el); if(!muted) SFX.bad(); anim(el, 'shake'); },
     win(quiet){ if(!muted) SFX.win(); for(let i = 0; i < 4; i++) setTimeout(() => burst(innerWidth * (.2 + .2 * i), innerHeight * .35, 45, 7, 6), i * 160); },
     tap(){ if(!muted) SFX.tap(); }, whoosh(){ if(!muted) SFX.whoosh(); },
     say, cue, play: url => play(url, true), url: voiceUrl,

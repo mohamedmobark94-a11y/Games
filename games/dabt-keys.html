@@ -210,7 +210,7 @@ body.ink-laser .ink-cv{cursor:none!important}
 </div>
 <canvas id="fx"></canvas>
 
-<script>
+<script src="../assets/tq-react.js?v=1"></script><script>
 /* =====================================================================
    EDITABLE CONTENT — same «الآية بالكلمات» format as Quran Stars (2026-10-12)
    SETS = { key:{ ar, en, seq?:1, items:[ {ar:'كلمات / الآية / بمقاطع', en, ref, refEn, mean:[{w,pic,en}]} ] } }
@@ -312,13 +312,13 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- sound (Web Audio, starts after first tap) ---------- */
-let AC=null, mute=false;
+let AC=null, mute=false;TQR.set({mute:()=>mute,calm:()=>true});
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,t0,d,type='sine',v=.18,f2){const a=ac();if(!a||mute)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+t0+d);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.015);g.gain.exponentialRampToValueAtTime(.0005,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
 const sfx={
   tap(i=0){tone(520+i*45,0,.12,'triangle',.14)},
-  ok(){[660,830,990].forEach((f,i)=>tone(f,i*.08,.18,'triangle',.16))},
-  soft(){tone(300,0,.18,'sine',.12,240)},
+  ok(){if(window.TQR)return TQR.hit();[660,830,990].forEach((f,i)=>tone(f,i*.08,.18,'triangle',.16))},
+  soft(){if(window.TQR)return TQR.miss();tone(300,0,.18,'sine',.12,240)},
   brick(){tone(180,0,.12,'square',.08);tone(420,.05,.12,'triangle',.12)},
   key(){[1320,1760,1568,2093].forEach((f,i)=>tone(f,i*.07,.16,'sine',.12))},
   whoosh(){const a=ac();if(!a||mute)return;const n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.4,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(600,a.currentTime);f.frequency.exponentialRampToValueAtTime(2400,a.currentTime+.35);const g=a.createGain();g.gain.value=.25;n.connect(f).connect(g).connect(a.destination);n.start()},

@@ -67,7 +67,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stro
 </style>
 </head>
 <body><main id="map"></main><div id="play" hidden></div>
-<script>
+<script src="../assets/tq-react.js?v=1"></script><script>
 /* data: 28 letters [key, letter, name, name-en, picture, word, meaning]; audio = assets/voice/ar/zero1 (n_ name, w_ word, s_ syllable) */
 const L=[["alif", "ا", "أَلِف", "Alif", "arnab", "أَرْنَب", "rabbit"], ["ba", "ب", "بَاء", "Bāʾ", "batta", "بَطَّة", "duck"], ["ta", "ت", "تَاء", "Tāʾ", "tuffaha", "تُفَّاحَة", "apple"], ["tha", "ث", "ثَاء", "Thāʾ", "thalab", "ثَعْلَب", "fox"], ["jim", "ج", "جِيم", "Jīm", "jamal", "جَمَل", "camel"], ["ha", "ح", "حَاء", "Ḥāʾ", "hisan", "حِصَان", "horse"], ["kha", "خ", "خَاء", "Khāʾ", "kharuf", "خَرُوف", "sheep"], ["dal", "د", "دَال", "Dāl", "dubb", "دُبّ", "bear"], ["dhal", "ذ", "ذَال", "Dhāl", "dhura", "ذُرَة", "corn"], ["ra", "ر", "رَاء", "Rāʾ", "rumman", "رُمَّان", "pomegranate"], ["zay", "ز", "زَاي", "Zāy", "zarafa", "زَرَافَة", "giraffe"], ["sin", "س", "سِين", "Sīn", "samaka", "سَمَكَة", "fish"], ["shin", "ش", "شِين", "Shīn", "shams", "شَمْس", "sun"], ["sad", "ص", "صَاد", "Ṣād", "sunduq", "صُنْدُوق", "box"], ["dad", "ض", "ضَاد", "Ḍād", "difda", "ضِفْدَع", "frog"], ["taa", "ط", "طَاء", "Ṭāʾ", "taira", "طَائِرَة", "plane"], ["zaa", "ظ", "ظَاء", "Ẓāʾ", "zarf", "ظَرْف", "envelope"], ["ayn", "ع", "عَيْن", "ʿAyn", "inab", "عِنَب", "grapes"], ["ghayn", "غ", "غَيْن", "Ghayn", "ghazal", "غَزَال", "gazelle"], ["fa", "ف", "فَاء", "Fāʾ", "fil", "فِيل", "elephant"], ["qaf", "ق", "قَاف", "Qāf", "qamar", "قَمَر", "moon"], ["kaf", "ك", "كَاف", "Kāf", "kitab", "كِتَاب", "book"], ["lam", "ل", "لَام", "Lām", "laymun", "لَيْمُون", "lemon"], ["mim", "م", "مِيم", "Mīm", "mawz", "مَوْز", "bananas"], ["nun", "ن", "نُون", "Nūn", "nahla", "نَحْلَة", "bee"], ["hha", "ه", "هَاء", "Hāʾ", "hadiyya", "هَدِيَّة", "gift"], ["waw", "و", "وَاو", "Wāw", "warda", "وَرْدَة", "rose"], ["ya", "ي", "يَاء", "Yāʾ", "yad", "يَد", "hand"]], V='../assets/voice/ar/zero1/', PIC=k=>'../assets/img/abc/'+k+'.webp';
 const by=k=>L.find(x=>x[4]===k), H={a:['َ','الفَتْحَة','fatha','«a»'],i:['ِ','الكَسْرَة','kasra','«i»'],u:['ُ','الضَّمَّة','ḍamma','«u»']}, SY={b:'ب',t:'ت',d:'د',s:'س',m:'م',l:'ل',n:'ن',k:'ك'};
@@ -87,7 +87,8 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 /* sound: recorded clips only */
 let au=null,AC=null;const say=(k,d)=>{if(au)au.pause();au=new Audio((d||V)+k+'.mp3');return au.play().catch(()=>{})};
 const tone=(f,at,d)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(at||0);o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,s);g.gain.exponentialRampToValueAtTime(.001,s+(d||.3));o.connect(g).connect(AC.destination);o.start(s);o.stop(s+(d||.3))}catch(_){}};
-const good=()=>{tone(784);tone(1047,.1)},bad=()=>tone(210,0,.25),win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.4));
+const good=()=>TQR.hit(),bad=()=>TQR.miss(),win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.4));
+TQR.set({lang:()=>lang==='ar'?'ar':'en'});
 function conf(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}vw;background:${['#F2A900','#1C8F56','#2F8FD0','#E0628A','#8A5CD0'][i%5]};animation-duration:${1.5+Math.random()*1.4}s;animation-delay:${Math.random()*.3}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}}
 
 /* ---------- map ---------- */

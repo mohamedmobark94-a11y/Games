@@ -5,7 +5,7 @@ window.NOORSCENES2 = function(A){
   const word = w => !isL(w) && !isF(w) && units(w).length > 1, has = (L, n, f) => A.nW(L, f, n), small = w => units(w).length < by(5, 6, 7);
   /* one round after another; ok = first try */
   const round = (s, g, k, n, rn) => { let r = 0; const nx = () => { r++; if(r >= n) return A.fin(g, k); s.lock = 0; rn(r); }; rn(0); return nx; };
-  const good = (s, b, w, first) => { const [x, y] = at(s, b); sparkle(s, x, y); if(first) rec(w, true); else A.good(); s.dot(!!first); s.cheer(); };
+  const good = (s, b, w, first) => { const [x, y] = at(s, b); sparkle(s, x, y); if(first) rec(w, true); else A.good(false); s.dot(!!first); s.cheer(); };
 
   /* ---- bowling: read a longer row each time, without stopping ---- */
   function bowling(g, L){ const ws = deck(L, 40), thr = [1, 2, 3, 4], s = scene(g, {bg: P + 'bg-bowling.jpg', n: 4}); let r = 0, a = 0, down = 0;

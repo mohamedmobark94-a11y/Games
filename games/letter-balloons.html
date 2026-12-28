@@ -197,7 +197,7 @@ body.ink-laser .ink-cv{cursor:none!important}
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script>
+<script src="../assets/tq-react.js?v=1"></script><script>
 /* =====================================================================
    المحتوى — عدّل هنا فقط  |  EDIT CONTENT HERE
    كل درس (set) فيه عناصر items:  t = ما يظهر على البالون،
@@ -264,8 +264,8 @@ function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext
 function tone(f,t0,dur,type='sine',vol=.18,f2){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+t0+dur);g.gain.setValueAtTime(0,c.currentTime+t0);g.gain.linearRampToValueAtTime(vol,c.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t0+dur);o.connect(g).connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.02)}
 function popSnd(){const c=ac();if(!c)return;const n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*.08,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);n.buffer=b;const g=c.createGain();g.gain.value=.35;n.connect(g).connect(c.destination);n.start();tone(660,0,.12,'triangle',.15,1320)}
 const SND={
-  good(){popSnd();tone(880,.06,.18,'sine',.12)},
-  bad(){tone(220,0,.25,'square',.06,150)},
+  good(){popSnd();TQR.hit()},
+  bad(){TQR.miss()},
   level(){[523,659,784].forEach((f,i)=>tone(f,i*.11,.22,'triangle',.15))},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.28,'triangle',.16))},
   tick(){tone(1200,0,.05,'sine',.05)}
