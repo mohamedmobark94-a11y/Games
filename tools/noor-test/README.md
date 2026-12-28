@@ -10,3 +10,5 @@
 - `older.py <lessons> [games]`: plays the games for older learners (`scenes4.js`) to the end.
 - `group.py <lessons> [games]`: plays the group games (`scenes5.js`) with 2, 3 and 6 students; `-s WxH lang` saves pictures.
 - `tajweed.py [rule]`: all 30 rules (about 10 minutes; pass rule names to test some), every step in the five looks, the stories, the big examples, version, language and game of `tajweed/`, a whole lesson and the mistakes notebook; `-s WxH lang version rule` saves pictures.
+
+`islam.py [looks] [langs] [lessons] [WxH]`: the Islamic Studies book, every screen and every game played to its end (about 7 minutes for one look and one language). It must print `notes 0`.
