@@ -4,7 +4,7 @@ import sys
 from playwright.sync_api import sync_playwright as P
 A=sys.argv[1:]+['']*4; LK=(A[0] or 'kid,teen,old').split(','); LG=(A[1] or 'both,en,ar').split(','); ONLY=[x for x in A[2].split(',') if x]; W,H=map(int,(A[3] or '1440x810').split('x'))
 CUT="""()=>{const o=[],s=document.querySelector('#st'),R=s.getBoundingClientRect(),in_=e=>{for(let p=e;p&&p!==s;p=p.parentElement){const c=getComputedStyle(p);if(c.visibility==='hidden'||c.display==='none'||c.opacity==='0')return 0;}return 1};
- s.querySelectorAll('.bub,.crd button,.hko button,.crdS,.tk .fr>span,.wp,.wgn,.stq button,.lnk button,.mem .fr,.say,.cd,.awd,.fin,.wls span,.ch span').forEach(e=>{if(!in_(e))return;const r=e.getBoundingClientRect();if(!r.width||e.closest('.sky,.fsh,.trn2'))return;
+ s.querySelectorAll('.bub,.crd button,.hko button,.crdS,.dtx,.dq,.idr>div,.cls button,.rsn,.cue,.shs button,.ppl button,.prs button,.why>div,.tk .fr>span,.wp,.wgn,.stq button,.lnk button,.mem .fr,.say,.cd,.awd,.fin,.wls span,.ch span').forEach(e=>{if(!in_(e))return;const r=e.getBoundingClientRect();if(!r.width||e.closest('.sky,.fsh,.trn2'))return;
   if(r.left<R.left-3||r.right>R.right+3||(r.bottom>R.bottom+3&&s.scrollHeight<=s.clientHeight+3&&!e.closest('.st'))||r.top<R.top-3)o.push('out '+e.className+' '+e.textContent.slice(0,30));
   if(e.scrollWidth>e.clientWidth+4||(e.scrollHeight>e.clientHeight+6&&!e.matches('.wp,.cd')))o.push('cut '+(e.className||e.tagName)+' '+e.textContent.slice(0,30)+' '+e.scrollHeight+'/'+e.clientHeight)});
  if(s.scrollHeight>s.clientHeight+8&&!s.matches('.gr,.hm,.alb'))o.push('scroll '+s.className+' '+s.scrollHeight+'/'+s.clientHeight);
@@ -40,7 +40,9 @@ with P() as pw:
                 for st in p.evaluate("ISM.steps()"):
                     for i in range(p.evaluate("s=>ISM.screens(s).length",st)):
                         p.evaluate("([s,i])=>ISM.go(s,i)",[st,i]); p.wait_for_timeout(60); n+=1
-                        if st=='hook': p.evaluate("()=>{const t=document.createElement('div');t.innerHTML=ISM.X.S(ISL[ISM.X.ID].h[1]);[...document.querySelectorAll('.hko button')].find(b=>b.textContent===t.textContent).click()}")
+                        fn=p.evaluate('i=>ISM.screens()[i].f',i)
+                        if fn in('rev','sit','tale','kase','hands'): p.evaluate("""async()=>{const w=t=>new Promise(r=>setTimeout(r,t));for(const q of ['.rvk button','.hko button','.chs button','.chs button','.chs button','.chs button'])for(const b of document.querySelectorAll('#st '+q)){if(!b.disabled&&!(b.closest('.hko')&&document.querySelector('.hko .y')))b.click();await w(5)}if(document.querySelector('.bld')){await w(1000);document.querySelectorAll('.acs button').forEach(b=>b.click())}await w(560)}""")
+                        if fn=='hook': p.evaluate("()=>{const t=document.createElement('div');t.innerHTML=ISM.X.S(ISL[ISM.X.ID].h[1]);[...document.querySelectorAll('.hko button')].find(b=>b.textContent===t.textContent).click()}")
                         if st=='learn': p.evaluate("()=>document.querySelectorAll('.crd button').forEach(b=>b.click())"); p.evaluate("()=>{const b=document.querySelectorAll('#st [data-y]');b.forEach(x=>x.click())}")
                         if st=='do': p.evaluate("()=>document.querySelectorAll('.tk').forEach(b=>b.click())")
                         p.wait_for_timeout(40); rep(f'{id} {st} {i+1}',p.evaluate(CUT))
