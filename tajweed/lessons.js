@@ -1,8 +1,8 @@
-/* The tajweed course: one rule a lesson, a book of seven steps in three versions. Order follows «Jannat Al Quran» (Dina Essam), pictures and quoted definitions from «التجويد المصوّر» (Dr Ayman Suwaid, by permission, always named with the plate number).
+/* The tajweed course: one rule a lesson, a book of eight steps in three versions. Order and the «جنات القرآن» step from Dina Essam's books (by permission, always named), pictures and quoted definitions from «التجويد المصوّر» (Dr Ayman Suwaid, by permission, always named with the plate number).
    Explanations are our own words. Ayat come only from quran.js. en = easy English. */
 window.TJL = {izhar: {
   ar: 'الإظهار الحلقي', en: 'Izhar: read the noon clearly', letters: ['ء', 'ه', 'ع', 'ح', 'غ', 'خ'], rule: 'izhar',
-  /* the book: seven steps, three versions of each (beg = beginner, old = older, acad = academic; a string means «same as»). A step is a list of spreads: [first page, facing page] made of blocks (see BL in tajweed.js), or {f: a ready spread}. */
+  /* the book: the steps we write (the Jannat step comes from L.jn), three versions of each (beg = beginner, old = older, acad = academic; a string means «same as»). A step is a list of spreads: [first page, facing page] made of blocks (see BL in tajweed.js), or {f: a ready spread}. */
   how: {
     'ء': ['نقطع الصوت من آخر الحلق ثم نفتحه.', 'Stop the sound low in your throat, then open. It is the catch in “uh-oh”.'],
     'ه': ['نَفَس خفيف من آخر الحلق.', 'A light breath from low in your throat, like h in “hat”.'],

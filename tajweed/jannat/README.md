@@ -1,0 +1,1 @@
+These pages are from the «جنات القرآن» (Jannat Al Quran) tajweed books by Dina Essam. They are shown here with her permission (as told by the site owner, 2026-12-28), with her name beside them. They are not covered by any licence for reuse; ask the author.
