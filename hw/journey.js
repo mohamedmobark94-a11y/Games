@@ -117,6 +117,7 @@
     try{ const f = new FontFace('qcf2p' + pg, 'url(https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p' + pg + '.woff2)', {display: 'block'}); document.fonts.add(f);
       FL[pg] = f.load().then(() => { FOK[pg] = 1; }).catch(() => null); }catch(_){ FL[pg] = Promise.resolve(); } return FL[pg]; };
   try{ if(!window.__qhf){ window.__qhf = 1; const f = new FontFace('QHafs', 'url(https://static.qurancdn.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2)'); document.fonts.add(f); f.load().catch(() => {}); } }catch(_){}
+  const mus = t => window.TQFix ? TQFix.mus(t) : t;   /* Qur'an text spelled as the QHafs font expects (assets/tq-fix.js) */
   const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 
   /* how many questions: what the teacher asked for, but never fewer than the games he picked ('all' = every game and every ayah) */
@@ -429,7 +430,8 @@
       return Promise.all(A.map(v => fetch(API + 'quran/verses/uthmani_tajweed?verse_key=' + o.s + ':' + v.n).then(r => r.json()).then(j => { const h = ((j.verses || [])[0] || {}).text_uthmani_tajweed || ''; let n = 0;
         h.replace(/<tajweed class=([a-z_]+)>/g, (m, c) => { if(RU[c]) TJ.push({a: v.n, h, c, n}); n++; return m; }); }).catch(() => null))); }).then(() => {
       return Promise.race([Promise.all([...new Set(X.flatMap(v => v.words.map(w => w.p).concat(v.end ? [v.end.p] : [])))].map(qcf)), new Promise(r => setTimeout(r, 4000))]); })
-      .then(() => { Q = plan(); if(!Q.length) throw 0; show(); })
+      .then(() => window.TQFix && Promise.race([TQFix.ready(), new Promise(r => setTimeout(r, 2500))]))
+      .then(() => { X.forEach(v => v.words.forEach(w => { w.t = mus(w.t); })); TJ.forEach(x => { x.h = mus(x.h); }); Q = plan(); if(!Q.length) throw 0; show(); })
       .catch(() => { wrap.innerHTML = '<div class="jcard"><div class="jq" style="text-align:center;margin-top:100px">⚠️ ' + L('لم تُحمَّل الآيات. تأكد من الإنترنت وحاول مرة أخرى.', 'The ayat did not load. Check the internet and try again.') + '</div><div class="jbtns"><button type="button" class="jbig alt" data-back>↩</button></div></div>'; wrap.querySelector('[data-back]').onclick = () => o.onExit && o.onExit(); });
     return {stop(){ gen++; clearInterval(timer); stopAu(); document.removeEventListener('keydown', key); removeEventListener('resize', fit); cv.remove(); bd.remove(); bar.remove(); }, redraw(){ if(Q[qi]) show(); }};
   }

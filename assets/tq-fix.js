@@ -30,7 +30,8 @@
   /* our Qur'an text uses the general Unicode spelling; the QHafs font has its own for joined tanwīn, iqlāb and the ring over a silent alif (else: a stray small mīm, or a black dot).
      Checked 2026-12-27 against quran.com's text for this font (text_qpc_hafs): 345 of 345 ayat. Used only once the font is really there; the stored text never changes. */
   const QF = {'\u064B\u06ED': '\u0657', '\u064C\u06ED': '\u065E', '\u064D\u06E2': '\u0656', '\u064B\u06E2': '\u064E\u06E2', '\u064C\u06E2': '\u064F\u06E2', '\u064D\u06ED': '\u0650\u06ED', '\u06DF': '\u0652'}; let qf = 0;
-  try{ document.fonts.load('400 20px QHafs', 'ا').then(l => { qf = l.length; }).catch(() => {}); }catch(_){}
+  const seek = () => qf ? Promise.resolve(qf) : document.fonts.load('400 20px QHafs', 'ا').then(l => qf = l.length).catch(() => 0);
+  try{ seek(); document.fonts.addEventListener('loadingdone', seek); }catch(_){}   /* the homework pages add the font later, from script */
   const mus = t => qf ? String(t).replace(/[\u064B-\u064D][\u06ED\u06E2]|\u06DF/g, m => QF[m] || m) : String(t);
   const css = () => { if(document.getElementById('tqfCss')) return; const s = document.createElement('style'); s.id = 'tqfCss'; s.textContent = CSS; document.head.appendChild(s); };
   const two = (lg, p) => lg === 'en' ? esc(p[1]) : esc(p[0]) + (lg === 'both' ? '<small>' + esc(p[1]) + '</small>' : ''), one = (lg, p) => lg === 'en' ? p[1] : p[0];
@@ -53,5 +54,5 @@
       bar.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { t = pad.t = +b.dataset.t; bd(); }); bar.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { S = b.dataset.a === 'undo' ? S.slice(0, -1) : []; keepInk[o.key] = S; draw(); }); };
     bd(); requestAnimationFrame(size); if(window.ResizeObserver) new ResizeObserver(size).observe(box); return bar; }
   const sum = (l, lg) => { const c = {}; (l || []).forEach(x => c[x.k] = (c[x.k] || 0) + 1); return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => one(lg, K[k]) + ' ' + (lg === 'en' ? c[k] : String(c[k]).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]))).join(lg === 'en' ? ', ' : '، '); };
-  css(); window.TQFix = {mus, row, paint, pad, sum, kinds: (w, i) => kinds(split(w), i), split};
+  css(); window.TQFix = {mus, ready: seek, row, paint, pad, sum, kinds: (w, i) => kinds(split(w), i), split};
 })();

@@ -171,6 +171,7 @@ html[lang=en] .qlz{direction:ltr}html[lang=en] .qlz .ans b{display:inline-block;
     });
     return cache[k];
   }
+  const mus = t => window.TQFix ? TQFix.mus(t) : t;   /* for text shown in the QHafs font only (.qhf, .qlz b): assets/tq-fix.js */
   const range = (s, from, to) => { const out = []; for(let a = from; a <= to; a++) out.push(ayah(s, a)); return Promise.all(out); };
   const tafs = {};
   const meaning = (s, a) => tafs[s + ':' + a] = tafs[s + ':' + a] || fetch(API + 'tafsirs/16/by_ayah/' + s + ':' + a).then(r => r.json()).then(j => String((j.tafsir || {}).text || '').replace(/<[^>]+>/g, ''));
@@ -819,7 +820,7 @@ html[lang=en] .qlz{direction:ltr}html[lang=en] .qlz .ans b{display:inline-block;
       /* 🔤 letters inside the ayah (Quran.com Uthmani Hafs text font, so one letter can be coloured) */
       function base(ch2){ if(/[أإآٱا]/.test(ch2)) return 'ا'; if(ch2 === 'ؤ') return 'و'; if(ch2 === 'ئ') return 'ي'; if(ch2 === 'ى') return 'ى'; return /[ء-ي]/.test(ch2) && !/[ـ]/.test(ch2) ? ch2 : ''; }
       function letterTxt(v){ let n = 0; const hidden = LQ;
-        return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw qlw" data-wi="' + v.n + ':' + wi + '">' + [...w.t].map(c => base(c) === LT ? '<span class="qlx' + (hidden && !found.has(v.n + ':' + wi) ? ' hide' : '') + '">' + c + '</span>' : c).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
+        return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw qlw" data-wi="' + v.n + ':' + wi + '">' + [...mus(w.t)].map(c => base(c) === LT ? '<span class="qlx' + (hidden && !found.has(v.n + ':' + wi) ? ' hide' : '') + '">' + c + '</span>' : c).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
       const found = new Set();
       /* 🎯 «اسأل عن حرف»: the teacher taps any letter of the ayah (or 🎲); it glows, nothing is written.
          The student says the letter's name and its ḥaraka; the teacher presses ✅ (praise + the answer appears) or 🔁. */
@@ -842,13 +843,13 @@ html[lang=en] .qlz{direction:ltr}html[lang=en] .qlz .ans b{display:inline-block;
       function clusters(t){ const out = []; [...t].forEach(c => { if(MARK.test(c) || c === '\u0640') { if(out.length) out[out.length - 1].m += c; } else out.push({c, m: ''}); }); return out; }
       function quizTxt(v){
         return '<span class="qhf">' + v.words.map((w, wi) => '<span class="qw">' + clusters(w.t).map((k, ki) => { const id = v.n + ':' + wi + ':' + ki;
-          return LNAME[k.c] ? '<span class="qlq' + (ZS === id ? ' sel' : '') + '" data-q="' + id + '">' + k.c + k.m + '</span>' : k.c + k.m; }).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
+          return LNAME[k.c] ? '<span class="qlq' + (ZS === id ? ' sel' : '') + '" data-q="' + id + '">' + mus(k.c + k.m) + '</span>' : mus(k.c + k.m); }).join('') + '</span>').join(' ') + ' <span class="qam">﴿' + arNum(v.n) + '﴾</span></span>'; }
       function zInfo(id){ const [n, wi, ki] = id.split(':').map(Number), v = A.find(y => y.n === n); if(!v) return null; const k = clusters(v.words[wi].t)[ki]; return k ? {k, name: LNAME[k.c], h: hName(k.m)} : null; }
       function quizPanel(){
         if(!ZS) return '<div class="qlz"><div class="q">👆 ' + L('اضغط على أي حرف في الآية، أو', 'Tap any letter in the ayah, or') + ' <button type="button" data-zr style="font:inherit;font-weight:800;border:2px solid #F2C14E;border-radius:12px;background:#fff;cursor:pointer;padding:2px 12px">🎲 ' + L('حرف عشوائي', 'Random letter') + '</button></div>' + (ZN ? '<div class="sc">⭐ ' + ZN + '</div>' : '') + '</div>';
         const z = zInfo(ZS); if(!z) return '';
         return '<div class="qlz"><div class="q">❓ ' + L('ما اسم هذا الحرف؟ وما حركته؟', 'What is this letter? And its ḥaraka?') + '</div>' +
-          (ZR ? '<div class="ans"><b>' + z.k.c + z.k.m + '</b> ' + L(z.name[0], z.name[1]) + ' · ' + z.h.map(x => L(x[0], x[1])).join(' + ') + '</div>' : '') +
+          (ZR ? '<div class="ans"><b>' + mus(z.k.c + z.k.m) + '</b> ' + L(z.name[0], z.name[1]) + ' · ' + z.h.map(x => L(x[0], x[1])).join(' + ') + '</div>' : '') +
           '<div class="row"><button type="button" class="ok" data-zok>✅ ' + L('صح — أحسنت', 'Right — well done') + '</button><button type="button" class="no" data-zno>🔁 ' + L('حاول مرة أخرى', 'Try again') + '</button>' +
           '<button type="button" data-zsh>👁️ ' + L('أظهر الإجابة', 'Show answer') + '</button><button type="button" data-zr>🎲 ' + L('حرف آخر', 'Another letter') + '</button></div>' + (ZN ? '<div class="sc">⭐ ' + ZN + '</div>' : '') + '</div>';
       }
