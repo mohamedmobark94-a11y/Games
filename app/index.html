@@ -343,7 +343,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       const to = $g('micTo').value;
       let field = null;
       if(to === 'encourage'){ const e = $g('encourage'); if(e){ e.value = (e.value.trim() ? e.value.trim() + ' ' : '') + text; field = e; try{ if(window.setToggle) window.setToggle('encourage', true); }catch(_){} e.dispatchEvent(new Event('input', {bubbles: true})); } }
-      else { try{ if(window.__tqHand) window.__tqHand(to); window.addItem(to, text); if(window.setToggle) window.setToggle(to, true); const l = document.querySelectorAll('#list-' + to + ' textarea'); field = l[l.length - 1] || null; }catch(e){ console.warn(e); } }
+      else { try{ if(window.__tqHand) window.__tqHand(to); window.addItem(to, text); if(window.setToggle) window.setToggle(to, true); if(window.__tqSwap){ const w = document.querySelectorAll('#list-' + to + ' .item-row'); window.__tqSwap(to, [w[w.length - 1]]); } const l = document.querySelectorAll('#list-' + to + ' textarea'); field = l[l.length - 1] || null; }catch(e){ console.warn(e); } }
       try{ window.render(); }catch(e){} try{ window.saveDraft(); }catch(e){}
       /* show the teacher that it was written, and where: the words stay in the voice box, and the field opens and flashes */
       got++;
@@ -693,14 +693,14 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     window.addEventListener('message', async e => {
       const m = e.data && e.data.tqBook; if(!m) return;
       let en = false; try{ en = window.effectiveLang() === 'en'; }catch(_){}
-      /* what was read, in the report's own words: no book name, no page number. A long jump (moving to a new place) counts as its last two pages */
-      const a = m.to - m.from > 5 ? m.to - 1 : m.from, n = (m.re || []).length; let read = []; try{ read = await window.__tqRead(a, m.to, en ? 'en' : 'ar'); }catch(_){}
-      const more = en ? (n ? n + ' word(s) to review next time.' : '') + (m.errEn ? ' To practise: ' + m.errEn + '.' : '') : (n ? 'كلمات نراجعها في الحصة القادمة: ' + n + '.' : '') + (m.errAr ? ' نتدرّب على: ' + m.errAr + '.' : '');
-      const txt = (read.length ? read.join(' ') : (en ? 'We continued reading practice.' : 'أكملنا تدريبات القراءة.')) + (more.trim() ? ' ' + more.trim() : '');
+      /* what was read, in the report's own words: no book name, no page number. The book sends the pages it really went through */
+      const n = (m.re || []).length; let read = []; try{ read = await window.__tqRead(m.pages && m.pages.length ? m.pages : m.to - m.from > 12 ? m.to - 1 : m.from, m.to, en ? 'en' : 'ar'); }catch(_){}
+      if(!read.length) read = [en ? 'We continued reading practice.' : 'أكملنا تدريبات القراءة.'];
+      if(n || m.errAr) read.push((en ? (n ? 'Words to review next time: ' + n + '.' : '') + (m.errEn ? ' To practise: ' + m.errEn + '.' : '') : (n ? 'كلمات نراجعها في الحصة القادمة: ' + n + '.' : '') + (m.errAr ? ' نتدرّب على: ' + m.errAr + '.' : '')).trim());
       try{
-        const have = [...document.querySelectorAll('#list-arabic textarea')].find(x => /المنهاج|Al-Menhaj/.test(x.value) || x.value === window.__tqBookLine); window.__tqBookLine = txt;
-        if(have){ have.value = txt; have.dispatchEvent(new Event('input', {bubbles: true})); }
-        else { window.addItem('arabic', txt); if(window.setToggle) window.setToggle('arabic', true); }
+        /* pressing «وقفنا هنا» again replaces what it wrote before; last session's reading lines go too */
+        const mine = window.__tqBookLines || []; document.querySelectorAll('#list-arabic .item-row').forEach(r => { const v = r.querySelector('textarea').value.trim(); if(mine.includes(v) || /المنهاج|Al-Menhaj/.test(v)) r.remove(); });
+        window.__tqBookLines = read; if(window.__tqAdd) window.__tqAdd('arabic', read); else { read.forEach(x => window.addItem('arabic', x)); if(window.setToggle) window.setToggle('arabic', true); }
         if(typeof window.render === 'function') window.render();
       }catch(err){ console.warn('book→report', err); }
     });

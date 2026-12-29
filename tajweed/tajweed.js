@@ -28,7 +28,7 @@ let RB = !HW && TJJN[qs.get('b')] ? {b: +qs.get('b'), i: +qs.get('p') || 1} : nu
 
 /* ---------- students and saving ---------- */
 try{ if(!HW && window.supabase && window.TQ) db = supabase.createClient(TQ.url, TQ.key); }catch(_){}
-function save(p){ if(HW) return; const d = prog(p); d.upd = new Date().toISOString(); d.log = d.log.slice(-120); ls.set('tq-taj:' + p.id, d); if(cloud && p.db){ clearTimeout(ct[p.id]); ct[p.id] = setTimeout(() => db.from('docs').upsert({collection: 'bookprog', id: p.id + ':tajweed', data: d}).then(r => r.error && console.warn(r.error)), 1200); } }
+function save(p){ if(HW) return; const d = prog(p); d.upd = new Date().toISOString(); d.log = d.log.slice(-120); if(!home && TJL[ID]) d.last = [ID, d.upd]; ls.set('tq-taj:' + p.id, d); if(cloud && p.db){ clearTimeout(ct[p.id]); ct[p.id] = setTimeout(() => db.from('docs').upsert({collection: 'bookprog', id: p.id + ':tajweed', data: d}).then(r => r.error && console.warn(r.error)), 1200); } }
 const ofStu = s => ({id: s.slug, n: s.name_ar || s.name_en, g: s.gender || '', age: s.age || 0, lg: s.lang || '', db: true});
 const autoL = () => { if(!U.lset && U.pl.length) U.lang = U.pl.every(p => p.lg === 'en') ? 'en' : U.pl.every(p => p.lg === 'ar') ? 'ar' : 'both'; };
 async function pull(){ const ps = U.pl.filter(p => p.db); if(!cloud || !ps.length) return; const r = await db.from('docs').select('id,data').eq('collection', 'bookprog').in('id', ps.map(p => p.id + ':tajweed')); (r.data || []).forEach(x => { const p = ps.find(z => z.id + ':tajweed' === x.id); if(p && (!prog(p).upd || (x.data.upd || '') > prog(p).upd)){ D[p.id] = Object.assign({at: {}, done: {}, best: {}, box: {}, log: []}, x.data); ls.set('tq-taj:' + p.id, D[p.id]); } }); }
