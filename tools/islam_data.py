@@ -3,7 +3,7 @@
 import json,re,glob,html,urllib.request
 get=lambda u:json.load(urllib.request.urlopen(urllib.request.Request('https://api.quran.com/api/v4/'+u,headers={'User-Agent':'Mozilla/5.0'})))
 S=set()
-for f in glob.glob('islam/book*.js'): S|=set(re.findall(r"'(\d{1,3}:\d{1,3})(?:@\d+-\d+)?'",open(f).read()))
+for f in glob.glob('islam/book*.js')+glob.glob('islam/deep*.js'): S|=set(re.findall(r"'(\d{1,3}:\d{1,3})(?:@\d+-\d+)?'",open(f).read()))
 O={}
 cl=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub(r'<sup.*?</sup>|<[^>]+>','',s))).strip()
 for k in sorted(S,key=lambda x:[int(y) for y in x.split(':')]):
