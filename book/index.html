@@ -23,7 +23,7 @@ body.kid.girl{--bg:#FFF5FA;--p:#D9579B;--p2:#FDEAF4;--acc:#8E6BE8}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer}
 .top{position:absolute;inset:0 0 auto 0;height:52px;z-index:70;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(31,42,55,.1);padding:0 10px;display:flex;gap:7px;align-items:center;white-space:nowrap}
-.top .sp{flex:1}
+.top .sp{flex:1}.top{border-bottom:3px solid #E2B85C}.top .tq1 b{display:none}.top .tq1r{margin-block:0;min-width:88px}
 .top #pt{font-weight:800;color:var(--p);font-size:1rem;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .ib{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:12px;background:#F1F5F9;color:#33475B;display:grid;place-items:center;padding:0}
 .ib:hover{background:var(--p2)}.ib.on{background:var(--p);color:#fff}.ib:disabled{opacity:.3}
@@ -218,10 +218,10 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 @media(max-width:1180px){.lb{display:none}.st{display:none}}
 @media(max-width:760px){.top #pt{display:none}.top{gap:4px;padding:0 4px}.ib{width:36px;height:38px}.seg button{padding:0 7px}.top input{width:64px}#zoom .z0{display:none}#src small{display:none}}
 </style>
-</head>
+<link rel="stylesheet" href="../assets/tq-one.css?v=1"><script src="../assets/tq-one.js?v=1"></script></head>
 <body>
 <div id="stage">
-  <div class="top">
+  <div class="top"><span id="tqb1" style="display:contents"></span>
     <button class="ib" id="bToc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
     <button class="ib" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><input id="pj" list="pjl" inputmode="search"><datalist id="pjl"></datalist><button class="ib" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <span id="pt"></span><span class="sp"></span><span class="st" id="st"></span>
@@ -321,6 +321,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 
   /* ---------- page ---------- */
   function labels(){
+    $('#tqb1').innerHTML = TQOne.brand('noor', lang, '../');
     document.documentElement.lang = lang === 'en' ? 'en' : 'ar';
     const lb = (sel, ar, en) => { const b = $(sel); b.title = Tt(ar, en); b.setAttribute('aria-label', Tt(ar, en)); const l = b.querySelector('.lb'); if(l) l.textContent = Tt(ar, en); };
     lb('#bToc', 'الفهرس', 'Contents'); lb('#prev', 'الصفحة السابقة', 'Previous page'); lb('#next', 'الصفحة التالية', 'Next page'); lb('#bSide', BK === 'menhaj' ? 'الطالب' : 'الأنشطة', BK === 'menhaj' ? 'Student' : 'Activities'); lb('#bMark', 'علّم: ضغطة ✅ وضغطتان 🔁', 'Mark: one tap ✅, two taps 🔁');
