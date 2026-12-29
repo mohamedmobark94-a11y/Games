@@ -200,7 +200,7 @@
     function contentOf(L){
       const ar = (call('effectiveLang') || 'en') === 'ar';
       return (ar ? [L.headlines_ar, L.summary, L.headlines] : [L.headlines_en, L.headlines, L.summary])
-        .map(lines).find(a => a.length && isAr(a) === ar) || [];
+        .map(lines).map(a => window.__tqPlain ? window.__tqPlain(a) : a).find(a => a.length && isAr(a) === ar) || [];
     }
     const pageOf = st => st && st.portal_token ? new URL('app/student.html', TQ.site).href + '?k=' + st.portal_token : '';
 
@@ -325,5 +325,79 @@
     /* no lesson yet: look again by itself every minute */
     setInterval(() => { if(!current && lastKey && !busy && !document.hidden) again(); }, 60000);
   }
+  /* ---------- what a parent reads: the content itself, never the name of a book or a page number (Mohamed 2026-12-29) ----------
+     Planning words («بلا قاعدة جديدة», "no new rule") and lines that only list games go too, as long as real content is left. */
+  window.__tqPlain = list => {
+    const BK = '(?:كتاب\\s+)?(?:المنهاج|نور البيان|جنات القرآن|جنات|التجويد المصوّ?ر|Al[- ]?Menhaj|Noor\\s+Al[- ]?Bayan|Jannat(?:\\s+al[- ]?Qur\\S*)?|Kidssunnah|Illustrated Tajweed)', PG = '(?:\\s*(?:ص|صفحة|صفحات|pp?\\.?|pages?)\\s*[\\d٠-٩]+(?:\\s*(?:[-–—و]|to|إلى)\\s*[\\d٠-٩]+)?)';
+    const clean = x => { let v = String(x == null ? '' : x);
+      v = v.replace(new RegExp('\\s*[(（]\\s*' + BK + PG + '?\\s*[)）]', 'gi'), '').replace(new RegExp('^\\s*' + BK + PG + '?\\s*[:：،—–-]*\\s*', 'i'), '').replace(new RegExp('\\s*[(（]\\s*' + PG + '\\s*[)）]', 'g'), '').replace(new RegExp('\\s+(?:من|في|from|in)\\s+' + BK + PG + '?', 'gi'), '');
+      v = v.replace(/\s*[(（]\s*(?:بلا جديد|بلا قاعدة جديدة|بلا معلومة جديدة|nothing new|no new rule|practice only)\s*[)）]/gi, '').replace(/\s*بلا (?:قاعدة جديدة|معلومة جديدة|جديد)(?=\s|[:،.]|$)/g, '').replace(/,?\s*(?:with\s+)?(?:practice only|no new (?:rule|fact|ones?)|nothing new)(?=\s*[:,.]|\s|$)/gi, '').replace(/^معلومة جديدة واحدة\s*[:：]\s*/, '').replace(/^One new fact\s*[:：]\s*/i, '').replace(/^فقه الشباب\s*[:：]\s*/, '');
+      v = v.replace(/^معلومة إسلامية\s*[:：]\s*/, 'إسلاميات: ').replace(/^Islamic (?:fact|info)\s*[:：]\s*/i, 'Islamic Studies: ').replace(/^(تزكية|أخلاق|أدب|أدب وأخلاق)\s*[:：]/, 'إسلاميات: $1:').replace(/^((?:good )?(?:character|manners)|adab)\s*[:：]/i, 'Islamic Studies: $1:');
+      v = v.replace(/\s+([:،,.])/g, '$1').replace(/\s{2,}/g, ' ').trim(); return /^[a-z]/.test(v) ? v[0].toUpperCase() + v.slice(1) : v; };
+    const out = [].concat(list || []).map(clean).filter(x => x.length > 2), body = out.filter(x => !/^\s*(?:ألعاب|لعبة|أنشطة|games?|new games?|activities|activity)(?=\s|[:：])/i.test(x));
+    return body.length > 1 ? body : out; };
+
+  /* ---------- the first session of a new month is session 1 ----------
+     The generator always proposes «last session + 1». When the student's last report is from another month, it is 1.
+     A number the teacher types himself is kept. */
+  function monthSession(){
+    const $g = id => document.getElementById(id), S = $g('session'), D = $g('date'), N = $g('student'); if(window.__tqMonth || !S || !D || !N) return; window.__tqMonth = true;
+    const dmy = v => { const m = String(v || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +m[3] * 12 + +m[2] : 0; };
+    const last = who => { let L = null; try{ L = lastReports; }catch(_){} if(!L) return null; if(L[who]) return L[who]; const k = Object.keys(L).find(n => { try{ return window.sameStudent ? window.sameStudent(n, who) : false; }catch(_){ return false; } }); return k ? L[k] : null; };
+    const note = document.createElement('small'); note.style.cssText = 'display:none;color:#177a5b;font-weight:700;font-size:11.5px;line-height:1.3'; note.textContent = 'شهر جديد: بدأنا من ١'; S.insertAdjacentElement('afterend', note);
+    let hand = ''; const key = () => N.value.trim() + '|' + D.value.trim(); S.addEventListener('input', e => { if(e.isTrusted) hand = key(); });
+    setInterval(() => { const who = N.value.trim(), now = dmy(D.value); if(!who || !now || document.activeElement === D || document.activeElement === S) return; const r = last(who), was = dmy(r ? r.date : ($g('oldReport') || {}).value), fresh = !!was && now > was;
+      note.style.display = fresh && S.value === '1' ? 'block' : 'none';
+      if(fresh && hand !== key() && S.value !== '1'){ S.value = '1'; try{ window.render(); window.saveDraft(); }catch(_){} } }, 500);
+  }
+
+  /* ---------- «ماذا شرحت؟»: the pages or the lesson taught, turned into short report lines ----------
+     For a session with no prepared lesson, or a page taught live. The text comes from app/cover.json (made from the three
+     books by tools/cover_map.js), so it needs no AI and always says the same thing. It opens on the page where this student stopped. */
+  let CV = null; const cover = async () => CV || (CV = await (await fetch(new URL('app/cover.json', TQ.site).href + '?v=' + new Date().toISOString().slice(0, 10))).json());
+  const isArabic = () => { try{ return window.effectiveLang() === 'ar'; }catch(_){ return true; } };
+  /* pages from–to → the lessons they belong to (a review lesson only when nothing else teaches the page) */
+  window.__tqRead = async (from, to, lang) => { const C = await cover(), ar = (lang || (isArabic() ? 'ar' : 'en')) === 'ar', hit = [];
+    for(let p = from; p <= to; p++){ const c = C.noor.filter(l => l.pg.includes(p)); const l = c.find(x => x.new) || c.find(x => x.all) || c.sort((a, b) => a.pg.length - b.pg.length)[0]; if(!l) continue; let h = hit.find(z => z.l === l); if(!h) hit.push(h = {l, p: []}); h.p.push(p); }
+    if(!hit.length){ const l = C.noor.filter(x => x.new && x.pg[0] >= from).sort((a, b) => a.pg[0] - b.pg[0])[0]; if(l && l.pg[0] - to < 8) hit.push({l, p: []}); }
+    return hit.slice(0, 4).map(({l, p}) => { const w = [...new Set(p.flatMap(x => l.x[x] || []))], long = w.some(x => x.includes(' ')), few = w.filter((_, i) => p.length < 2 || i % p.length === 0).slice(0, long ? 2 : 4), ex = few.length ? (ar ? '، مثل: ' : ', such as: ') + few.map(x => '«' + x + '»').join(ar ? ' ' : ' ') : '', t = ar ? l.ar : l.en;
+      if(l.new) return (ar ? 'قاعدة جديدة: ' : 'New: ') + t + (l.d ? (ar ? ' (' + l.d[0] + ')' : ' (' + l.d[1] + ')') : '') + (few.length ? (ar ? '، وقرأنا: ' : '. We read: ') + few.map(x => '«' + x + '»').join(' ') : '') + '.';
+      return (ar ? (l.kind === 'let' || l.kind === 'forms' || l.all ? '' : l.kind === 'read' ? 'قراءة: ' : 'تدرّبنا على القراءة: ') : (l.kind === 'let' || l.kind === 'forms' || l.all ? '' : l.kind === 'read' ? 'Reading: ' : 'Reading practice: ')) + t + ex + '.'; }); };
+  const lineIslam = (o, ar) => { const i = ar ? 0 : 1; return [(ar ? o.ar : o.en) + (o.b && o.b.length ? (/[؟?]$/.test(ar ? o.ar : o.en) ? ' ' : ': ') + o.b.map(x => x[i]).join(ar ? '، و' : '; ') : '') + '.'].concat(o.v ? [(ar ? 'الدليل: ' : 'Evidence: ') + o.v[i] + '.'] : []); };
+  const lineTaj = (o, ar) => [(ar ? o.ar : o.en) + (o.b ? ': ' + o.b[ar ? 0 : 1] : '') + (o.l && o.l.length ? (ar ? '، وحروفه: ' : '. Letters: ') + o.l.join(' ') : '') + '.'];
+  window.__tqCover = {islam: lineIslam, taj: lineTaj, data: cover};
+  function whatTaught(){
+    const $g = id => document.getElementById(id), host = $g('list-lesson') && ($g('list-lesson').closest('.section-body') || $g('list-lesson').parentNode); if(window.__tqTaught || !host) return; window.__tqTaught = true;
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const box = document.createElement('div'); box.id = 'tqTaughtBox'; box.dir = 'rtl'; box.style.cssText = 'margin:0 0 10px;padding:10px;border:1.5px solid #127F7C;border-radius:10px;background:#f3fbfa;font-size:13px;line-height:1.6;text-align:right';
+    const IN = 'padding:8px 9px;border:1.5px solid #bfe0dd;border-radius:8px;font:inherit;background:#fff;min-width:0';
+    const after = $g('tqFromLesson'); after ? after.insertAdjacentElement('afterend', box) : host.prepend(box);
+    let tab = 'noor', st = null, seen = '', out = [], C = null, from = 24, to = 24, isl = 'muslim', tj = 'izhar', added = {};
+    const lines = async () => { const ar = isArabic(); if(tab === 'noor') return window.__tqRead(Math.min(from, to), Math.max(from, to)); if(tab === 'islam') return lineIslam(C.islam.find(x => x.id === isl), ar); return lineTaj(C.taj.find(x => x.id === tj), ar); };
+    const tb = (k, t) => '<button type="button" data-tb="' + k + '" style="flex:1;min-height:40px;border:1.5px solid #127F7C;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;' + (tab === k ? 'background:#127F7C;color:#fff' : 'background:#fff;color:#0b5856') + '">' + t + '</button>';
+    const opt = (l, v) => l.map(o => '<option value="' + o.id + '"' + (o.id === v ? ' selected' : '') + '>' + esc(o.ar) + '</option>').join('');
+    async function draw(){ if(!C) return; out = await lines(); const num = (id, v, lab) => '<label style="display:flex;align-items:center;gap:6px;font-weight:700">' + lab + '<input type="number" min="22" max="371" data-n="' + id + '" value="' + v + '" style="' + IN + ';width:84px"></label>';
+      box.innerHTML = '<div style="font-weight:800;color:#0b5856;margin-bottom:6px">ماذا شرحت؟ <span style="font-weight:500;color:#5a7a78;font-size:12px">اختار الجزء ويتلخّص لوحده، من غير اسم كتاب ولا رقم صفحة</span></div><div style="display:flex;gap:6px;margin-bottom:8px">' + tb('noor', 'القراءة') + tb('islam', 'الإسلاميات') + tb('taj', 'التجويد') + '</div>' +
+        '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + (tab === 'noor' ? num('from', from, 'من صفحة') + num('to', to, 'إلى') : '<select data-s style="' + IN + ';flex:1">' + (tab === 'islam' ? opt(C.islam, isl) : opt(C.taj, tj)) + '</select>') + '</div>' +
+        '<div data-pv style="margin:8px 0;padding:8px 10px;background:#fff;border-radius:8px;direction:' + (isArabic() ? 'rtl' : 'ltr') + ';text-align:start">' + (out.length ? out.map(x => '☘️ ' + esc(x)).join('<br>') : '<span style="color:#8a978f">الصفحة دي مفيهاش درس. اختار صفحة تانية.</span>') + '</div>' +
+        '<button type="button" data-go' + (out.length ? '' : ' disabled') + ' style="width:100%;min-height:44px;border:0;border-radius:9px;background:#127F7C;color:#fff;font:inherit;font-weight:800;cursor:pointer;opacity:' + (out.length ? 1 : .5) + '">أضف الملخص للتقرير</button>'; }
+    box.addEventListener('click', e => { const b = e.target.closest('[data-tb]'); if(b){ tab = b.dataset.tb; draw(); return; } const g = e.target.closest('[data-go]'); if(!g || !out.length) return;
+      /* its own part of the report; pressing again for the same part replaces what this box put there before */
+      const k = tab === 'noor' ? 'arabic' : tab === 'islam' ? 'islamic' : 'tajwid', have = [...document.querySelectorAll('#list-' + k + ' textarea')].map(t => t.value.trim()).filter(x => x && !(added[k] || []).includes(x));
+      window.clearList(k); have.concat(out.filter(x => !have.includes(x))).forEach(x => window.addItem(k, x)); window.setToggle(k, true); added[k] = out.slice(); const sec = $g('list-' + k).closest('.section'); if(sec) sec.classList.remove('collapsed'); try{ window.render(); window.saveDraft(); }catch(_){}
+      g.textContent = '✓ اتضاف. تقدر تعدّل السطر من مكانه'; g.style.background = '#177a5b'; setTimeout(draw, 2200); });
+    box.addEventListener('change', e => { const t = e.target; if(t.dataset.n){ const v = Math.max(22, Math.min(371, +t.value || 24)); if(t.dataset.n === 'from'){ from = v; if(to < v || to - v > 12) to = v; } else to = v; } else if('s' in t.dataset){ if(tab === 'islam') isl = t.value; else tj = t.value; } draw(); });
+    const fold = v => String(v || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+    /* a new student: open on the pages and lessons where he stopped */
+    async function follow(){ const v = fold(($g('student') || {}).value), k = v + (isArabic() ? 'ar' : 'en'); if(k === seen || !C) return; const same = seen.slice(0, -2) === v; seen = k; if(same) return draw(); added = {};
+      try{ await ready; if(!st) st = (await sb.from('students').select('slug,keys,name_ar,name_en')).data || []; const s = st.find(x => fold(x.name_ar) === v || fold(x.name_en) === v || (x.keys || []).some(z => fold(z) === v)) || st.find(x => v && [x.name_ar, x.name_en].some(n => fold(n).split(' ')[0] === v.split(' ')[0]));
+        if(s){ const r = (await sb.from('docs').select('id,data').eq('collection', 'bookprog').like('id', s.slug + ':%')).data || [], g = b => ((r.find(x => x.id === s.slug + ':' + b) || {}).data) || {}; const p = +g('menhaj').page; if(p >= 22) from = to = p;
+          const i = Object.keys(g('islam').at || {}).pop(), t = Object.keys(g('tajweed').at || {}).pop(); if(C.islam.some(x => x.id === i)) isl = i; if(C.taj.some(x => x.id === t)) tj = t; } }catch(e){ console.warn('taught', e); }
+      draw(); }
+    cover().then(c => { C = c; follow(); setInterval(follow, 900); }, e => { box.remove(); console.warn('cover', e); });
+  }
+  /* under the message only «نسخ» and «واتساب» stay (Mohamed 2026-12-29, for now): the sheet row and the corrector's paste box are hidden, not deleted */
+  const lean = document.createElement('style'); lean.textContent = '#copyRowBtn,#corrDrop,#corrInfo,.preview-card>.hint{display:none!important}'; document.head.appendChild(lean);
+  window.addEventListener('load', () => { setTimeout(monthSession, 700); setTimeout(whatTaught, 1500); });
   window.addEventListener('load', () => setTimeout(lessonFill, 900));
 })();

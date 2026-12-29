@@ -297,6 +297,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
               let lines = pick.slice();
               /* one-word headlines ("Motive", "Ability") say nothing to a parent: join them under the lesson title */
               const words = lines.join(' ').trim().split(/\s+/).length / Math.max(1, lines.length);
+              if(window.__tqPlain) lines = window.__tqPlain(lines);
               if(words < 2.5){
                 const t = String(L.title || '').replace(/^.*?·\s*/, '').replace(/^[^:]*:\s*/, '').trim();
                 const and = lang === 'ar' ? ' و' : ' and ', sep = lang === 'ar' ? '، ' : ', ';
@@ -683,19 +684,21 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column';
       const src = SITE + 'book/index.html?b=menhaj' + (cur ? '&k=' + encodeURIComponent(cur.k) + '&n=' + encodeURIComponent(cur.n) + (cur.p ? '&p=' + cur.p : '') : '');
       ov.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#0b5856;color:#fff;font-weight:800">📖 الكتاب التفاعلي' + (cur ? ' · ' + cur.n : '') +
-        '<span style="flex:1"></span><span style="font-weight:600;font-size:13px;opacity:.9">«📌 وقفنا هنا» في الكتاب بيكتب الصفحات في التقرير</span>' +
+        '<span style="flex:1"></span><span style="font-weight:600;font-size:13px;opacity:.9">«📌 وقفنا هنا» في الكتاب بيكتب ملخص اللي قرأتوه في التقرير</span>' +
         '<button type="button" data-x style="border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer">✕ رجوع للتقرير</button></div>' +
         '<iframe src="' + src + '" style="flex:1;border:0;width:100%" allow="microphone; fullscreen"></iframe>';
       document.body.appendChild(ov);
       ov.querySelector('[data-x]').onclick = () => { ov.remove(); refresh(); };
     };
-    window.addEventListener('message', e => {
+    window.addEventListener('message', async e => {
       const m = e.data && e.data.tqBook; if(!m) return;
       let en = false; try{ en = window.effectiveLang() === 'en'; }catch(_){}
-      const n = (m.re || []).length, rng = m.from === m.to ? (en ? 'p. ' + m.to : 'ص ' + m.to) : (en ? 'p. ' + m.from + ' to p. ' + m.to : 'ص ' + m.from + ' إلى ص ' + m.to);
-      const txt = en ? 'We read Al-Menhaj, ' + rng + '.' + (n ? ' ' + n + ' word(s) to review next time.' : '') + (m.errEn ? ' To practise: ' + m.errEn + '.' : '') : 'قرأنا من كتاب المنهاج: ' + rng + '.' + (n ? ' ' + n + ' كلمات نراجعها في الحصة القادمة.' : '') + (m.errAr ? ' نتدرّب على: ' + m.errAr + '.' : '');
+      /* what was read, in the report's own words: no book name, no page number. A long jump (moving to a new place) counts as its last two pages */
+      const a = m.to - m.from > 5 ? m.to - 1 : m.from, n = (m.re || []).length; let read = []; try{ read = await window.__tqRead(a, m.to, en ? 'en' : 'ar'); }catch(_){}
+      const more = en ? (n ? n + ' word(s) to review next time.' : '') + (m.errEn ? ' To practise: ' + m.errEn + '.' : '') : (n ? 'كلمات نراجعها في الحصة القادمة: ' + n + '.' : '') + (m.errAr ? ' نتدرّب على: ' + m.errAr + '.' : '');
+      const txt = (read.length ? read.join(' ') : (en ? 'We continued reading practice.' : 'أكملنا تدريبات القراءة.')) + (more.trim() ? ' ' + more.trim() : '');
       try{
-        const have = [...document.querySelectorAll('#list-arabic textarea')].find(x => /المنهاج|Al-Menhaj/.test(x.value));
+        const have = [...document.querySelectorAll('#list-arabic textarea')].find(x => /المنهاج|Al-Menhaj/.test(x.value) || x.value === window.__tqBookLine); window.__tqBookLine = txt;
         if(have){ have.value = txt; have.dispatchEvent(new Event('input', {bubbles: true})); }
         else { window.addItem('arabic', txt); if(window.setToggle) window.setToggle('arabic', true); }
         if(typeof window.render === 'function') window.render();

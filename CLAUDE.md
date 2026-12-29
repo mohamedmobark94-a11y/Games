@@ -27,7 +27,7 @@
 - `tq-nav.js` الشريط العلوي + زر عائم في ملء الشاشة + اللغة (`localStorage tq-lang`، حدث `tq-lang`).
 - `tq-i18n.js/.css` الترجمة: `TQI.dict`، القيم التي تبدأ بـ «§» تُبقي العربي وتضيف سطر ترجمة.
 - `app/` منصة المعلم (Supabase): `index.html` المعلم، `hw.html` واجب الطالب، `student.html` البوابة الثابتة لكل طالب، `quran-data.js` السور والقرّاء، `config.js`.
-- تقرير الحصة (المولّد): Artifact على claude.ai، ونسخة في Storage `private/generator.html`؛ `app/index.html` يحقن `genFixes()` لتصحيح المدة والتوقيع.
+- تقرير الحصة (المولّد): Artifact على claude.ai، ونسخة في Storage `private/generator.html`؛ `app/index.html` يحقن `genFixes()` لتصحيح المدة والتوقيع. و`app/gen-shim.js` فيه: أول حصة في الشهر = ١ (`monthSession`)، صندوق «ماذا شرحت؟» (`whatTaught`، من `app/cover.json` الذي يولّده `tools/cover_map.js` من بيانات الكتب الثلاثة؛ أعد توليده عند تغيّرها)، و`__tqPlain` يحذف أسماء الكتب وأرقام الصفحات من سطور التقرير (طلب محمد 2026-12-29). تحت الرسالة زر النسخ وواتساب فقط، والباقي مخفي مؤقتًا.
 
 ## طريقة بناء درس
 - **التحضير بيتعمل من الاستخدام الأسبوعي** (محادثة Claude عادية/Cowork/مهمة مجدولة) كـ«بيانات» حسب `docs claude/lesson-protocol`: الدرس صف في `docs decks` ويتعرض على `lessons/deck.html?d=<id>`، والواجب صف في `docs hwpages` ويتعرض على `hw/play.html?h=<id>`. شات Claude Code ده لتطوير الموقع بس (رصيد محدود).
