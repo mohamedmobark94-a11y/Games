@@ -107,7 +107,7 @@
   /* the public games (games/) answer with the strong reactions of assets/tq-react.js: streaks, words, drums. Lessons and homework keep the soft ones here.
      Games with ayat on the screen: no drums, no claps. */
   const R = () => /\/games\//.test(location.pathname) && window.TQR;
-  if(/\/games\//.test(location.pathname) && !window.TQR){ const s = document.createElement('script'); s.src = ROOT + 'assets/tq-react.js?v=1'; s.onload = () => TQR.set({mute: () => muted || typeof soundOn !== 'undefined' && !soundOn, calm: () => /quran|hifz|page-map|waqf/.test(location.pathname), lang: () => { let l = null; try{ l = localStorage.getItem('tq-lang'); }catch(_){} return l || 'both'; }}); document.head.appendChild(s); }
+  if(/\/games\//.test(location.pathname) && !window.TQR){ const s = document.createElement('script'); s.src = ROOT + 'assets/tq-react.js?v=2'; s.onload = () => TQR.set({mute: () => muted || typeof soundOn !== 'undefined' && !soundOn, calm: () => /quran|hifz|page-map|waqf/.test(location.pathname), lang: () => { let l = null; try{ l = localStorage.getItem('tq-lang'); }catch(_){} return l || 'both'; }}); document.head.appendChild(s); }
 
   const K = {
     get muted(){ return muted; },

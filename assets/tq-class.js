@@ -87,6 +87,19 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
 `;
   /* light, cheerful backgrounds only (Mohamed: never dark) — drawn with CSS, no pictures to load */
   const BGS = {
+    /* the places of the lessons (tq-world.js): things at the edges, an empty middle for the page */
+    ks: {ar: 'بوابة الحديقة', en: 'Garden gate', img: '../place/k-s', x: '.webp'},
+    kl: {ar: 'بيت الشجرة', en: 'Tree house', img: '../place/k-l', x: '.webp'},
+    kp: {ar: 'الورشة', en: 'Workshop', img: '../place/k-p', x: '.webp'},
+    km: {ar: 'التلّ', en: 'Hilltop', img: '../place/k-m', x: '.webp'},
+    ts: {ar: 'المخيّم', en: 'Camp', img: '../place/t-s', x: '.webp'},
+    tl: {ar: 'المرصد', en: 'Observatory', img: '../place/t-l', x: '.webp'},
+    tp: {ar: 'السفينة', en: 'Ship', img: '../place/t-p', x: '.webp'},
+    tm: {ar: 'القمّة', en: 'Summit', img: '../place/t-m', x: '.webp'},
+    os: {ar: 'الفناء الأندلسي', en: 'Courtyard', img: '../place/o-s', x: '.webp'},
+    ol: {ar: 'المكتبة', en: 'Library', img: '../place/o-l', x: '.webp'},
+    op: {ar: 'المكتب', en: 'Study', img: '../place/o-p', x: '.webp'},
+    om: {ar: 'الشرفة', en: 'Terrace', img: '../place/o-m', x: '.webp'},
     none: {ar: 'بدون', en: 'None', v: ''},
     /* 3D pictures (Canva), each with its own gentle motion */
     p_room: {ar: 'ركن القراءة', en: 'Reading corner', img: 'room'},
@@ -288,13 +301,13 @@ body.tqc-pic #t,body.tqc-pic #hi,body.tqc-pic h1,body.tqc-pic h2{text-shadow:0 0
   function applyBg(k){
     const b = BGS[k] || BGS.none, B = document.body.style;
     document.body.classList.toggle('tqc-pic', !!b.img);
-    if(b.img){ B.background = 'linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.28)),url(' + BASE + 'img/bg/' + b.img + '.jpg) center/cover no-repeat fixed'; particles(b.fx); }
+    if(b.img){ B.background = (b.x ? '' : 'linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.28)),') + 'url(' + BASE + 'img/bg/' + b.img + (b.x || '.jpg') + ') center/cover no-repeat fixed'; particles(b.fx); }
     else { B.background = b.v; B.backgroundAttachment = b.v ? 'fixed' : ''; particles(''); }
   }
   function backgrounds(){
     const key = 'tqc-bg-' + who(), cur = ls.get(key, null);
     const b = div('<div class="tqc-bgs">' + Object.keys(BGS).map(k => '<button type="button" data-k="' + k + '" title="' + L(BGS[k].ar, BGS[k].en) + '"' +
-        (BGS[k].img ? ' class="pic" style="background:url(' + BASE + 'img/bg/' + BGS[k].img + '.jpg)"' : ' style="background:' + (BGS[k].v || '#F4F7FB') + ';background-size:cover"') + '></button>').join('') + '</div>' +
+        (BGS[k].img ? ' class="pic" style="background:url(' + BASE + 'img/bg/' + BGS[k].img + (BGS[k].x ? '-s.webp' : '.jpg') + ')"' : ' style="background:' + (BGS[k].v || '#F4F7FB') + ';background-size:cover"') + '></button>').join('') + '</div>' +
       '<label style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" data-mo' + (ls.get('tqc-motion', true) !== false ? ' checked' : '') + '> ✨ ' + L('حركة خفيفة في الخلفية', 'Gentle motion') + '</label>');
     card('bg', '🎨 ' + L('الخلفية', 'Background'), b, 300);
     const mark = k => b.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === k));
