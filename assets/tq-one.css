@@ -15,3 +15,5 @@
 @media(min-width:721px){#play:not(.pl) .pt{min-height:44px;padding-block:3px}#play .pt .sq{min-height:38px;height:38px}#play .pips{padding-top:5px}#play .pips .tq1g>div{gap:1px}#play .pips button{min-height:30px}#play .bt{min-height:62px;padding-block:6px}}
 @media(min-width:721px){#play .st:not(.sc){padding-block:6px!important}#play .pips .tq1g>div>b{line-height:1.15;padding-top:1px;border-top-width:3px}}
 @media(min-width:721px) and (max-height:760px){#play .st:not(.sc){gap:1vh!important}}
+#play .pips button{padding-inline:5px;font-size:.86rem}
+@media(min-width:721px) and (max-height:760px){#play:not(.pl) .st:not(.sc)>.ask{padding-block:1px;line-height:1.3}#play:not(.pl) .st:not(.sc)>.wbig{padding-block:0}}

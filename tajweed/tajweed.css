@@ -126,3 +126,7 @@ body.hw #nav,body.hw #ft{display:none}body.hw main{padding:0!important}
 .rm.sg .q{font-size:4.6em;line-height:.8;padding:.28em 0 .02em}.rm.sg>div{padding-bottom:0}.cd.one.q{line-height:1.5;font-size:min(20cqh,14cqw);padding-bottom:0}
 #nav .btn{display:grid;place-items:center}.cts em{width:1.9em;height:1.35em;margin:auto;background:#0b3f3ca0;border-radius:99px;font-size:1em;text-shadow:none}
 .dts:has(i:nth-child(16)){flex-wrap:wrap;justify-content:center;max-width:min(92%,440px);gap:4px}.dts:has(i:nth-child(16)) i{width:9px;height:9px}
+
+/* the review that opens a lesson */
+.rvq{display:grid!important;grid-template-columns:1fr;gap:10px;width:min(100%,560px);margin:auto}.rvq button{font-family:var(--f)!important;font-weight:800;font-size:1.15em;line-height:1.45;padding:10px 16px;min-height:58px}.rvl{background:#FFF6E0;border-radius:16px;padding:10px 20px;text-align:center}.rvl b{display:block;font-weight:800}
+.rvn,.rvn p{font-size:1.18em;font-weight:800;line-height:1.55}.rvn .en2{font-weight:600}

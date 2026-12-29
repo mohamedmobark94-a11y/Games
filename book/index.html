@@ -253,7 +253,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../assets/tq-class.js?v=1225"></script>
 <script src="../assets/tq-fix.js?v=3"></script>
 <script src="../noor/data.js?v=5"></script>
-<script src="lesson.js?v=3"></script>
+<script src="lesson.js?v=4"></script>
 <script>
 (function(){
   const qs = new URLSearchParams(location.search), BK = qs.get('b') || 'menhaj', B = TQBOOKS[BK];
@@ -481,7 +481,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       row(Tt('لون الورقة (راحة للعين)', 'Paper colour (easy on the eyes)'), TONES.map(t => '<button class="tn' + ((S.tone || '') === t[0] ? ' on' : '') + '" data-tone="' + t[0] + '" style="background:' + t[3] + '" title="' + Tt(t[1], t[2]) + '" aria-label="' + Tt(t[1], t[2]) + '"></button>').join('')) +
       row(Tt('السبورة', 'The board'), seg('sheet', S.sheet || '', [['', Tt('بيضاء', 'Plain')], ['grid', Tt('مربعات', 'Grid')], ['lines', Tt('سطور', 'Lines')], ['green', Tt('خضراء', 'Green')]])) +
       row(Tt('الخلفية', 'Background'), '<button class="pill" data-bg>🎨 ' + Tt('اختر خلفية', 'Choose a background') + '</button>') +
-      row(Tt('الطالب', 'The student'), seg('age', age, [['kid', Tt('صغير', 'Child')], ['adult', Tt('كبير', 'Older')]]) + seg('mode', mode, [['learn', Tt('يتعلّم', 'Learning')], ['read', Tt('يقرأ', 'Reads')]])) +
+      row(Tt('الطالب', 'The student'), seg('age', age, [['kid', Tt('أطفال', 'Kids')], ['teen', Tt('شباب', 'Youth')], ['adult', Tt('كبار', 'Adults')]]) + seg('mode', mode, [['learn', Tt('يتعلّم', 'Learning')], ['read', Tt('يقرأ', 'Reads')]])) +
       row(Tt('اللغة', 'Language'), seg('lang', lang, [['ar', 'ع'], ['both', 'ع+EN'], ['en', 'EN']])) +
       (window.TQGkeys && TQGkeys.g5 ? row(Tt('العدسة', 'Magnifier'), '<button class="pill" data-mag>🔍 G5</button>') : '');
     $('#tone').style.background = (TONES.find(t => t[0] === (S.tone || '')) || TONES[0])[3]; $('#board').className = 'sheet' + (S.sheet ? ' b-' + S.sheet : '');
@@ -700,11 +700,11 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   const store = {save(k, data){ idb('readwrite', s => s.put(data, ik(k))); up(k, data); },
     async load(k, late){ const L = await idb('readonly', s => s.get(ik(k))); if(cloudOn) db.from('docs').select('data').eq('collection', 'bookink').eq('id', SK + ':' + BK + ':' + k).maybeSingle().then(r => { const C = (r.data || {}).data; if(C && (!L || C.at > L.at)){ idb('readwrite', s => s.put(C, ik(k))); late(C); } }); return L; }};
   /* 🧰 classroom tools (+ reading ruler and curtain for the book) */
-  try{ TQClass.mount({lang: () => lang === 'en' ? 'en' : 'ar', name: () => S.name || '', theme: qs.get('g') === 'f' ? 'girl' : age === 'adult' ? 'teen' : 'boy', reading: true, mini: true, room: true}); }catch(_){}
+  try{ TQClass.mount({lang: () => lang === 'en' ? 'en' : 'ar', name: () => S.name || '', theme: qs.get('g') === 'f' ? 'girl' : age !== 'kid' ? 'teen' : 'boy', reading: true, mini: true, room: true}); }catch(_){}
   ink = window.__brd = TQInk.mount({stage, lang: () => lang, views: () => V, store}); layout();
   addEventListener('resize', () => { const w = document.querySelector('.fw'); if(w) w.put(); layout(); }); document.addEventListener('fullscreenchange', later);
   if(BK === 'menhaj' && window.TQLesson){
-    window.TQBOOK_WHO = () => ({look: age === 'kid' ? 'kid' : 'teen', pl: S.players.length > 1 && S.gm !== 'one' ? S.players.map(p => ({id: p.id || 'n-' + p.n, db: p.db, n: p.n, g: p.g || '', age: age === 'kid' ? 9 : 16})) : !qs.get('k') && S.name ? [{id: 'n-' + S.name, n: S.name, g: qs.get('g') || '', age: age === 'kid' ? 9 : 16}] : []});
+    window.TQBOOK_WHO = () => ({look: age === 'kid' ? 'kid' : age === 'teen' ? 'mid' : 'teen', pl: S.players.length > 1 && S.gm !== 'one' ? S.players.map(p => ({id: p.id || 'n-' + p.n, db: p.db, n: p.n, g: p.g || '', age: age === 'kid' ? 9 : 16})) : !qs.get('k') && S.name ? [{id: 'n-' + S.name, n: S.name, g: qs.get('g') || '', age: age === 'kid' ? 9 : 16}] : []});
     LES = TQLesson({S, save, win, toast, later, toc, T, Tt, esc, page: () => P, lang: () => lang, age: () => age, setAge: v => { age = v; render(); }, ageOnly: v => { age = v; save(); document.body.className = document.body.className; }, tabs: () => { const r = !!(LES && LES.inRoom()); $('#sMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'play') === r)); if(!r) render(); }, go: n => { if(!B.pages[n]) return; document.querySelectorAll('.fw').forEach(x => x.remove()); P = n; cur = -1; src = 'page'; zoom = 1; panX = panY = 0; render(); }, game, games: () => items().length ? GAMES : [], err: logErr, errs: () => S.elog || [], kids: () => S.stars, group: () => /,/.test(qs.get('k') || '') || S.players.length > 1, render});
     $('#sMode').hidden = false; $('#sMode').onclick = e => { const b = e.target.closest('[data-m]'); if(b) LES.room2(b.dataset.m === 'play'); };
     if(LES.start && !qs.get('p')) P = LES.start; $('#hGames').parentNode.classList.add('moved');

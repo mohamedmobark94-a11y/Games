@@ -47,8 +47,8 @@ button:disabled{cursor:default;opacity:.5}
 html[dir=ltr] .rv{transform:scaleX(-1)}
 
 /* chrome (top bar + nav, glass over the slide) */
-#bar{position:absolute;top:0;inset-inline:0;height:72px;display:flex;align-items:center;gap:14px;padding:0 22px;z-index:20;background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-#bar .logo{width:46px;height:46px}
+#bar{position:absolute;top:0;inset-inline:0;height:72px;display:flex;align-items:center;gap:14px;padding:0 22px;z-index:20;background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:3px solid #E2B85C}
+#bar .logo{width:46px;height:46px}#bar .me{font:800 17px/1.15 Cairo,system-ui,sans-serif;white-space:nowrap;flex:none}#bar .me small{display:block;font-size:12px;opacity:.75;direction:ltr}
 #ttl{font:var(--hw) 26px/1.2 var(--fh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:640px}
 #ttl .tr{display:inline;margin-inline-start:10px;font-size:.7em}
 .grow{flex:1}
@@ -325,7 +325,7 @@ body[data-theme="adult"] .kick,body[data-theme="teen"] .kick{background:transpar
 <div id="app"><div id="stage">
  <div id="slides"></div>
  <header id="bar">
-  <img class="logo" id="logo" alt="">
+  <img class="logo" id="logo" alt=""><b class="me">محمد مبارك<small>Mohamed Mobark</small></b>
   <div id="ttl"></div><div class="grow"></div>
   <div class="seg" id="thseg" hidden></div>
   <div id="stars">★ 0</div>
