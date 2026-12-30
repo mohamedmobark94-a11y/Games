@@ -1,9 +1,9 @@
 /* TQOne: what every book of Mohamed's shares, so a student knows the place and the way of the lesson at once (Mohamed 2026-12-29).
-   TQOne.brand(book, lang, base) → his emblem and name, and the subject's ribbon · book: 'noor' | 'taj' | 'isl'
+   TQOne.brand(book, lang, base) → his emblem and name, and the subject's ribbon · book: 'noor' | 'taj' | 'isl' | 'quran'
    TQOne.steps(list, now, lang) → the steps of the lesson under the same five headings. list: [[heading, html, the step's own name], …] in order.
    Headings: s start · l learn · p practise · g games · m my mission. No step is added, removed or renamed here. */
 window.TQOne = (() => {
-  const B = {noor: ['نور البيان', 'Reading', '#1769A6'], taj: ['التجويد', 'Tajweed', '#6E45A3'], isl: ['الإسلاميات', 'Islamic Studies', '#12804A']},
+  const B = {noor: ['نور البيان', 'Reading', '#1769A6'], taj: ['التجويد', 'Tajweed', '#6E45A3'], isl: ['الإسلاميات', 'Islamic Studies', '#12804A'], quran: ['القرآن', 'Qur’an', '#A56A12']},
     H = {s: ['نبدأ', 'Start'], l: ['نتعلّم', 'Learn'], p: ['نتدرّب', 'Practise'], g: ['ألعاب', 'Games'], m: ['مهمّتي', 'My mission']};
   const two = (a, lang) => lang === 'en' ? a[1] : a[0] + (lang === 'both' ? '<small>' + a[1] + '</small>' : '');
   return {

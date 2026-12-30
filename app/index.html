@@ -91,6 +91,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   <button class="tab d" data-v="lessons" data-ic="lessons">الدروس</button>
   <button class="tab d" data-v="list" data-ic="list">الواجبات</button>
   <a class="tab d" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">نور البيان</a>
+  <a class="tab d" data-ic="book" href="../ayah/index.html" target="_blank" rel="noopener">لوح الآية</a>
   <a class="tab d" data-ic="book" href="../tajweed/index.html" target="_blank" rel="noopener">التجويد</a>
   <a class="tab d" data-ic="book" href="../islam/index.html" target="_blank" rel="noopener">الدراسات الإسلامية</a>
   <span class="sp"></span>
@@ -104,6 +105,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   <button class="tab m" data-v="lessons" data-ic="lessons">الدروس</button>
   <button class="tab m" data-v="list" data-ic="list">الواجبات</button>
   <a class="tab m" data-ic="book" href="../book/index.html?b=menhaj" target="_blank" rel="noopener">نور البيان</a>
+  <a class="tab m" data-ic="book" href="../ayah/index.html" target="_blank" rel="noopener">لوح الآية</a>
   <a class="tab m" data-ic="book" href="../tajweed/index.html" target="_blank" rel="noopener">التجويد</a>
   <a class="tab m" data-ic="book" href="../islam/index.html" target="_blank" rel="noopener">الدراسات الإسلامية</a>
   <button class="tab" data-v="games" data-ic="games">الألعاب</button>
@@ -121,7 +123,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 <script src="config.js"></script>
 <script src="quran-data.js"></script>
 <script src="days.js?v=1220"></script>
-<script src="desk.js?v=1228"></script>
+<script src="desk.js?v=1231"></script>
 <script>
 (function(){
   const esc = TQ.esc, $ = id => document.getElementById(id), app = $('app');
@@ -591,6 +593,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">🧩 أنشطة الحلقة · Class activities</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">📝 آيات الواجب</button>' +
       '<button type="button" data-a="pick" style="' + b + ';background:#1E78E0;color:#fff">🕌 الآيات المختارة فوق</button>' +
+      '<button type="button" data-a="ayah" style="' + b + ';background:#A56A12;color:#fff">🪧 لوح الآية (اسمع، ردّد، احفظ، سمّع)</button>' +
       '<span data-book style="flex:1;min-width:140px;display:flex"></span></div>' +
       '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div>';
     const host = anchor.id === 'qpOpenNote' ? anchor : anchor.closest('button');
@@ -649,6 +652,12 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
       open(SITE + 'hw/halaqa.html?' + q.toString(), 'أنشطة الحلقة · ' + (nm || r.s) + ' ' + r.from + '–' + r.to + (w.name ? ' · ' + w.name : ''));
     }
     box.querySelector('[data-a=hw]').onclick = () => { const r = fromHw(); if(!r) return msg('مفيش آيات في الواجب أو محتوى الدرس — اكتبها أو استخدم «الآيات المختارة فوق».'); msg(''); go(r); };
+    /* «لوح الآية» (ayah/): one ayah at a time with the student; its «أضف إلى التقرير» writes the lines in the Qur'an part. The verses picked above first, then the homework's */
+    box.querySelector('[data-a=ayah]').onclick = async () => { const r = fromPick() || fromHw(), v = fold((document.getElementById('student') || {}).value); await student(); const st = (L || []).find(x => v && (fold(x.name_ar) === v || fold(x.name_en) === v || (x.keys || []).some(k => fold(k) === v)));
+      const q = new URLSearchParams({embed: '1'}); if(r){ q.set('s', r.s); q.set('from', r.from); q.set('to', r.to); } if(st) q.set('k', st.slug); msg(''); open(SITE + 'ayah/?' + q, 'لوح الآية'); };
+    window.addEventListener('message', e => { const m = e.data && e.data.tqAyah; if(!m) return; let en = false; try{ en = window.effectiveLang() === 'en'; }catch(_){}
+      const l = (en ? m.en : m.ar || []).map(String), mine = window.__tqAyahLines || []; document.querySelectorAll('#list-lesson .item-row').forEach(x => { if(mine.includes(x.querySelector('textarea').value.trim())) x.remove(); }); window.__tqAyahLines = l;
+      if(window.__tqAdd) window.__tqAdd('lesson', l); else { l.forEach(x => window.addItem('lesson', x)); if(window.setToggle) window.setToggle('lesson', true); } try{ window.render(); window.saveDraft(); }catch(_){} });
     box.querySelector('[data-a=pick]').onclick = () => { const r = fromPick(); if(!r) return msg('اختار السورة فوق الأول.'); msg(''); go(r); };
   }
   function genBook(){

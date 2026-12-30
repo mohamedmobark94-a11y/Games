@@ -35,7 +35,7 @@
   const mus = t => qf ? String(t).replace(/[\u064B-\u064D][\u06ED\u06E2]|\u06DF/g, m => QF[m] || m) : String(t);
   const css = () => { if(document.getElementById('tqfCss')) return; const s = document.createElement('style'); s.id = 'tqfCss'; s.textContent = CSS; document.head.appendChild(s); };
   const two = (lg, p) => lg === 'en' ? esc(p[1]) : esc(p[0]) + (lg === 'both' ? '<small>' + esc(p[1]) + '</small>' : ''), one = (lg, p) => lg === 'en' ? p[1] : p[0];
-  function row(w, o){ css(); const e = document.createElement('div'), us = split(w), lg = o.lang || 'ar'; e.className = 'tqf'; let at = -1; const E = Object.assign({}, o.errs || {});
+  function row(w, o){ css(); const e = document.createElement('div'), us = o.us || split(w), lg = o.lang || 'ar'; e.className = 'tqf'; let at = -1; const E = Object.assign({}, o.errs || {});
     const draw = () => { const kk = at >= 0 ? kinds(us, at) : []; e.innerHTML = '<div class="tqf-l">' + us.map((u, i) => /^\s+$/.test(u) ? '' : '<button type="button" data-u="' + i + '" class="' + (o.q ? 'qf ' : '') + (i === at ? 'on ' : '') + (E[i] ? 'er' : '') + '">' + esc(o.q ? mus(u) : u) + '</button>').join('') + '</div>' +
         (at < 0 ? (Object.keys(E).length ? '' : '<div class="tqf-h">' + one(lg, ['خطأ في حرف؟ اضغط عليه', 'A mistake in a letter? Tap it']) + '</div>') : '<div class="tqf-k">' + kk.map(k => '<button type="button" data-k="' + k + '" class="' + (E[at] === k ? 'on' : '') + '">' + one(lg, K[k]) + '</button>').join('') + '</div>') +
         (at >= 0 && E[at] ? '<div class="tqf-t">' + two(lg, tip(us, at, E[at], o.snd)) + '</div>' : '');
