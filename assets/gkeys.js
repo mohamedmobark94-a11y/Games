@@ -51,6 +51,7 @@
   let ov = null;
   function g4(){
     if(/\/hw\/halaqa\.html/.test(location.pathname)){ const b = $('#back'); if(b && !b.hidden) b.click(); return; }
+    if(/\/ayah\//.test(location.pathname) && window.AYAH){ AYAH.games(); return; }
     if(ov){ ov.remove(); ov = null; return; }
     let c = {}; try{ c = (window.TQG && TQG.ctx && TQG.ctx()) || {}; }catch(_){}
     const q = new URLSearchParams(); ['s', 'from', 'to', 'name', 'theme'].forEach(k => { if(c[k]) q.set(k, c[k]); });

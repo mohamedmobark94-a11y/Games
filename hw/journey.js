@@ -405,9 +405,10 @@
         '<div style="color:var(--jmut);font-size:.95rem">🟩 ' + L('صحيحة', 'right') + ' · 🟥 ' + L('تحتاج إلى مراجعة', 'needs review') + (A.some(v => !ayRes[v.n]) ? ' · ⬜ ' + L('لم تُسأل بعد، والرحلة الجديدة تبدأ بها', 'not asked yet: a new journey starts with them') : '') +
         (skipped.length ? '<br>' + L('ألعاب لا تناسب هذه الآيات: ', 'Games that do not fit these ayat: ') + skipped.map(t => NAME[t][0] + ' ' + L(NAME[t][1], NAME[t][2])).join(L('، ', ', ')) : '') + '</div>' +
         '<div class="jbtns">' + (missed.length ? '<button type="button" class="jbig" data-fixm style="background:var(--jbad)">🎯 ' + L('راجع الأخطاء', 'Practise the mistakes') + ' (' + missed.length + ')</button>' : '') + '<button type="button" class="jbig" data-again>🔁 ' + L('رحلة جديدة', 'New journey') + '</button>' + (o.xo ? '<button type="button" class="jbig" data-xo style="background:#E8590C">🎁 ' + L('هدية: XO', 'Gift: XO') + '</button>' : '') +
-        '<button type="button" class="jbig alt" data-back>↩ ' + L('الإعدادات', 'Settings') + '</button></div></div>');
+        '<button type="button" class="jbig alt" data-back>↩ ' + (o.onEnd && document.documentElement.classList.contains('emb') ? L('الألعاب', 'Games') : L('الإعدادات', 'Settings')) + '</button></div></div>');
       const top = wrap.querySelector('.jtop'); if(top) top.querySelector('.jbar i').style.width = '100%';
       if(!quit){ FX.win(); confetti(60); }
+      if(o.onEnd && Object.keys(ayRes).length) o.onEnd(Object.assign({}, ayRes));
       wrap.querySelector('[data-again]').onclick = () => restart(plan());
       const fx = wrap.querySelector('[data-fixm]'); if(fx) fx.onclick = () => { const again = shuffle(missed).map(make).filter(Boolean); RN = 1; again.forEach(q => { q.round = 0; q.miss = 0; q.cards = null; }); restart(again); };
       wrap.querySelector('[data-back]').onclick = () => o.onExit && o.onExit();

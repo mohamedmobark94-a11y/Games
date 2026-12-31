@@ -11,6 +11,7 @@
      for the live class. The teacher picks a surah, a range and the activities, and plays them with the student on the shared screen.
      Opened by: the Quran.com corrector add-on (G4 / زر «🧩 أنشطة»), the site's corrector (app/mushaf), or directly.
      URL: ?s=<surah>&from=&to=&t=qfill,qorder&name=<student>&theme=boy|girl|teen&go=1   (go=1 starts at once).
+     embed=1: inside «لوح الآية» (ayah/), which chooses the ayat and the game: only the game is shown; it posts {tqGame: 'end', ay} and {tqGame: 'exit'} to the board. jm=read|learn, jn=, jr= set the journey.
      Nothing is saved: no homework link around it (results only show on screen).
      «ابدأ الرحلة» = hw/journey.js: the picked games mixed in short rounds (every picked game and ayah gets its turn before any repeats), auto-advance after a short celebration,
      one progress bar + stars, modes «يقرأ» (timer) / «ما زال يتعلّم» (hears first, big word, no timer), teacher ⏸ / ⏭ (Space / →).
@@ -76,6 +77,7 @@ h2{margin:0;color:var(--gold);font-size:1.25rem;flex:1}
 html body.th-boy{--bg:#F4F7FB;--card:#FFFFFF;--card2:#F7FAFD;--line:#DCE6F0;--gold:#C98A12;--acc:#1E78E0;--ink:#1F2A37;--muted:#5B6B7C;--sky1:#DCEBFF;--sky2:#F4F7FB}
 html body.th-girl{--bg:#FFF5FA;--card:#FFFFFF;--card2:#FFF8FC;--line:#F2D7E6;--gold:#C2457F;--acc:#D9579B;--ink:#3B2442;--muted:#7A6383;--sky1:#FCE3F0;--sky2:#FFF5FA}
 html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--gold:#B07A12;--acc:#0F7B5F;--ink:#173A2F;--muted:#5E7268;--sky1:#E7F4EE;--sky2:#FAF7F0}
+.emb body{background:none;padding:6px 10px}.emb .top,.emb #hi,.emb .tqc-dock{display:none!important}.emb .jr{max-width:none;--jz:1.3}.emb .jtop{background:#fff;border-radius:16px;padding:4px 14px;margin:0 0 8px;box-shadow:0 4px 12px rgba(25,35,55,.14)}.emb .jcard{min-height:0}
 .help{background:#F3F8FF!important}.line{background:#F7FAFD!important}
 </style>
 </head>
@@ -94,7 +96,7 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
 <script src="../app/quran-data.js?v=1214"></script>
 <script src="../assets/tq-fix.js?v=3"></script>
 <script src="quran.js?v=1228"></script>
-<script src="journey.js?v=1228"></script>
+<script src="journey.js?v=1231"></script>
 <script src="../assets/tq-board.js?v=1228"></script>
 <script src="../assets/tq-class.js?v=1229"></script>
 <script>
@@ -127,14 +129,15 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
     t: (qs.get('t') || (S.t || ['qfill', 'qorder']).join(',')).split(',').filter(x => ACTS.some(a => a.t === x)),
     theme: qs.get('theme') || S.theme || 'boy', mode: S.mode || 'trace', name: qs.get('name') || '',
     q: Array.isArray(S.q) && S.q.length ? S.q : ['next', 'miss', 'order', 'hear'], qn: S.qn || 5, mix: !!S.mix, xo: !!S.xo,
-    jm: qs.get('mode') || S.jm || 'read', jn: S.jn || 6, jr: S.jr || 2};
+    jm: qs.get('jm') || qs.get('mode') || S.jm || 'read', jn: qs.get('jn') === 'all' ? 'all' : n(qs.get('jn'), S.jn || 6), jr: n(qs.get('jr'), S.jr || 2)};
+  const EMB = qs.get('embed') === '1' && parent !== window, tell = m => { try{ parent.postMessage(m, '*'); }catch(_){} }; if(EMB) document.documentElement.classList.add('emb');
   const total = s => (TQQ.ayat || [])[s - 1] || 7;
   if(!st.from) st.from = qs.get('s') ? 1 : (S.from || 1);
   if(!st.to) st.to = qs.get('s') ? Math.min(total(st.s), st.from + 4) : (S.to || Math.min(total(st.s), st.from + 4));
   if(st.name) TQHW.name = st.name;
   window.TQ_KID = st.theme;
   const g = document.getElementById('game');
-  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn, mix: st.mix, xo: st.xo, jm: st.jm, jn: st.jn, jr: st.jr})); }catch(_){} };
+  const save = () => { if(EMB) return; try{ localStorage.setItem(KEY, JSON.stringify({s: st.s, from: st.from, to: st.to, t: st.t, theme: st.theme, mode: st.mode, q: st.q, qn: st.qn, mix: st.mix, xo: st.xo, jm: st.jm, jn: st.jn, jr: st.jr})); }catch(_){} };
   const sname = s => { const x = TQQ.surahs[s - 1] || ['', '']; return E() ? x[1] : x[0]; };
 
   function frame(){
@@ -209,7 +212,7 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
     document.getElementById('hi').textContent = st.name ? L('هيا يا ', "Let's go, ") + st.name + '!' : '';
     document.getElementById('back').hidden = false;
     J = TQJ.run({host: g, s: st.s, from: st.from, to: st.to, types, n: st.jn, rounds: st.jr, mode: st.jm, wmode: st.mode, theme: st.theme, name: st.name, xo: st.xo,
-      onExit: () => { if(J) J.stop(); J = null; document.getElementById('back').hidden = true; frame(); picker(); }});
+      onEnd: ay => { if(EMB) tell({tqGame: 'end', ay}); }, onExit: () => { if(J) J.stop(); J = null; if(EMB) return tell({tqGame: 'exit'}); document.getElementById('back').hidden = true; frame(); picker(); }});
   }
   function run(){
     const order = ACTS.map(a => a.t).filter(t => st.t.includes(t));
@@ -252,11 +255,11 @@ html body.th-teen{--bg:#FAF7F0;--card:#FFFFFF;--card2:#FCFAF5;--line:#E6DFCF;--g
     if(m.name){ st.name = m.name; TQHW.name = m.name; }
     if(m.img) picture(m.img); });
   /* 🧰 classroom tools (timer, repeat counter, signs, stickers, stopwatch, dice, wheel, background) on every screen */
-  try{ TQClass.mount({lang: () => TQHW.lang, name: () => st.name || '', theme: st.theme}); }catch(_){}
+  if(!EMB) try{ TQClass.mount({lang: () => TQHW.lang, name: () => st.name || '', theme: st.theme}); }catch(_){}
   frame();
   TQHW.on('lang', () => { if(document.getElementById('back').hidden){ frame(); picker(); } else if(J){ frame(); J.redraw(); } });
   if(qs.get('img') === '1'){ g.innerHTML = '<div class="card">⏳ ' + L('بيستنى الصورة من المولّد…', 'Waiting for the picture…') + '</div>'; try{ parent.postMessage({tqHalaqaReady: 1}, '*'); }catch(_){} }
-  else if(qs.get('go') === '1' && st.t.some(t => JMAP[t] && !DEEP.includes(t))) journey(); else if(qs.get('go') === '1' && st.t.length) run(); else picker();
+  else if(qs.get('go') === '1' && st.t.some(t => JMAP[t] && (EMB || !DEEP.includes(t)))) journey(); else if(qs.get('go') === '1' && st.t.length) run(); else picker();
 })();
 </script>
 <script src="../assets/gkeys.js?v=1214"></script>
