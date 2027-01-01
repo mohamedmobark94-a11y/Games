@@ -130,3 +130,8 @@ body.teen .ls{background-image:none!important;background-color:#fff;padding-top:
 @media(min-width:601px) and (max-width:720px){.tqb-bar{bottom:auto!important}}
 @media(min-width:601px) and (max-width:900px){.op:has(img),.op:has([data-c]){flex-wrap:nowrap}.op:has(img) button,.op:has([data-c]) button{min-width:0;flex:1 1 0;padding:0 10px}.op:has([data-c]) button{font-size:min(9vh,15vw)!important}.mp:has(svg){flex-wrap:nowrap}.mp svg{height:36vh}.zb{width:min(300px,42vw)}}
 @media(min-width:601px) and (max-width:900px) and (max-height:740px){.st:not(.sc)>img[src*="/a-"]{height:22vh!important}}
+/* the teacher's strip in the bottom bar: the tools give their names up when the marks need the room */
+.bt{padding-block:6px}.bt .tqtl+.m{flex:0 0 auto}.bt .tqtl+.m:empty{display:none}.bt:has(.m:not(:empty)) .tqtl button{min-width:44px;flex-basis:52px}.bt:has(.m:not(:empty)) .tqtl span{display:none}.gst{min-height:0;padding:5px 14px;justify-content:center}
+#play.pl:has(.gst) #mk{bottom:86px}
+@media(max-width:720px){.bt:has(.m:not(:empty)) .tqtl{display:none}.bt .tqtl+.m{flex:1}.gst{padding:4px 6px}.gst .tqtl button{min-height:50px}}
+@media(max-height:480px){.gst{display:none}#play.pl:has(.gst) #mk{bottom:14px}}
