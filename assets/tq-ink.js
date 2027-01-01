@@ -4,7 +4,8 @@
      on its word when the page is zoomed, moved or opened on another screen. 'p' = the book page, 'b' = the blank board beside it.
    Tools: hand · select · pen (pressure) · highlighter · laser · eraser (part / whole) · shapes · text · note · sticker / ḥarakāt · picture (file, paste, drop) · cover.
    A digital pen: its own eraser end or its side button erases, whatever the tool; once a pen is used, fingers move the page (palm rejection).
-   API: setKey(k) · repaint() · tool · set(tool) · clear() · undo() · redo() · addImage(src) · penSeen · busy */
+   API: setKey(k) · repaint() · tool · set(tool) · clear() · undo() · redo() · addImage(src) · penSeen · busy · close()
+   More than one board: the keys (D P H E …), paste and the XP-Pen buttons (TQG) go to the newest open one; close() gives them back (the word window of the book over the page). */
 (function(){
   if(window.TQInk) return;
   const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
@@ -61,6 +62,8 @@
   const uid = () => Math.random().toString(36).slice(2, 9), isAr = t => /[\u0600-\u06FF]/.test(t);
   const segD = (px, py, a, b, c, d) => { const vx = c - a, vy = d - b, l = vx * vx + vy * vy, t = l ? Math.max(0, Math.min(1, ((px - a) * vx + (py - b) * vy) / l)) : 0; return Math.hypot(px - a - t * vx, py - b - t * vy); };
 
+  const LIVE = [], topB = () => LIVE[LIVE.length - 1];
+  window.TQG = Object.assign(window.TQG || {}, {g1(){ const t = topB(); return t ? t.g1() : false; }, g2(){ const t = topB(); if(t) t.g2(); }});
   function mount(o){
     const st = o.stage, T = (ar, en) => { const l = o.lang ? o.lang() : 'ar'; return l === 'en' ? en : l === 'both' ? ar + ' · ' + en : ar; };
     if(!document.getElementById('tqiCss')){ const s = document.createElement('style'); s.id = 'tqiCss'; s.textContent = CSS; document.head.appendChild(s); }
@@ -230,8 +233,8 @@
         const ob = {id: uid(), v: v.id, t: 'im', src: s, x: ce.x - w / 2, y: ce.y - h / 2, w, h}; add(ob); set('select'); sel = [ob.id]; repaint(); if(src.startsWith('blob:')) URL.revokeObjectURL(src); }; i.onerror = () => {}; i.src = src; }
     const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.multiple = true; file.hidden = true; st.appendChild(file); file.onchange = () => { [...file.files].forEach(f => addImage(URL.createObjectURL(f))); file.value = ''; };
     const typing = e => /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName);
-    addEventListener('paste', e => { if(typing(e)) return; const it = [...((e.clipboardData || {}).items || [])], f = it.find(q => q.type.startsWith('image/')); if(f){ e.preventDefault(); addImage(URL.createObjectURL(f.getAsFile())); return; }
-      const t = e.clipboardData && e.clipboardData.getData('text/plain'); if(t && t.trim() && t.length < 600){ const v = V()[0], ob = {id: uid(), v: v.id, t: 'tx', x: 0, y: 0, fs: 34, c: '#1F2A37', text: t.trim(), wrap: t.length > 40 ? 520 : 0}; layoutText(ob); const c = uni(v, {x: st.clientWidth / 2, y: st.clientHeight / 2}); ob.x = c.x - ob.w / 2; ob.y = c.y - ob.h / 2; add(ob); set('select'); sel = [ob.id]; repaint(); } });
+    const onPaste = e => { if(typing(e) || topB() !== api) return; const it = [...((e.clipboardData || {}).items || [])], f = it.find(q => q.type.startsWith('image/')); if(f){ e.preventDefault(); addImage(URL.createObjectURL(f.getAsFile())); return; }
+      const t = e.clipboardData && e.clipboardData.getData('text/plain'); if(t && t.trim() && t.length < 600){ const v = V()[0], ob = {id: uid(), v: v.id, t: 'tx', x: 0, y: 0, fs: 34, c: '#1F2A37', text: t.trim(), wrap: t.length > 40 ? 520 : 0}; layoutText(ob); const c = uni(v, {x: st.clientWidth / 2, y: st.clientHeight / 2}); ob.x = c.x - ob.w / 2; ob.y = c.y - ob.h / 2; add(ob); set('select'); sel = [ob.id]; repaint(); } }; addEventListener('paste', onPaste);
     st.addEventListener('dragover', e => { e.preventDefault(); st.classList.add('tqi-drop'); }); st.addEventListener('dragleave', () => st.classList.remove('tqi-drop'));
     st.addEventListener('drop', e => { e.preventDefault(); st.classList.remove('tqi-drop'); [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')).forEach(f => addImage(URL.createObjectURL(f), at(e))); });
 
@@ -261,15 +264,16 @@
       if(k === 'stamp') h += '<div class="tqi-row">' + STK.map(q => '<button type="button" class="st' + (pref.stamp === 's:' + q ? ' on' : '') + '" data-f="stamp" data-v="s:' + q + '"><img src="' + url('st:' + q) + '" alt="' + q + '"></button>').join('') + '</div><h5>' + T('الحركات', 'Ḥarakāt') + '</h5><div class="tqi-row">' + HAR.map(q => '<button type="button" class="hr' + (pref.stamp === 'h:' + q ? ' on' : '') + '" data-f="stamp" data-v="h:' + q + '">' + q + '</button>').join('') + '</div><h5>' + T('كلمات', 'Words') + '</h5>' + ch('stamp', WRD.map(q => ['w:' + q, q])) + co(COLS, 'pen') + S3;
       pop.innerHTML = h; pop.onclick = e => { if(e.target.closest('[data-clear]')){ clear(); return closePop(); } const b = e.target.closest('[data-f]'); if(!b) return; const f = b.dataset.f; pref[f] = /size/.test(f) ? +b.dataset.v : b.dataset.v; keep(); rails(); const y = pop.scrollTop; fillPop(k); pop.scrollTop = y; }; }
     function set(t){ if(t !== 'select') sel = []; endText(); tool = t; live.classList.toggle('on', t !== 'hand'); live.style.cursor = {erase: 'none', laser: 'none', select: 'default', text: 'text'}[t] || 'crosshair'; if(pop) closePop(); rails(); later(); if(o.onTool) o.onTool(t); }
-    addEventListener('keydown', e => { if(typing(e)) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+    const onKey = e => { if(typing(e) || topB() !== api) return; const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
       if(c && !e.shiftKey && (k === 'z' || k === 'ظ' || k === 'ئ')){ e.preventDefault(); return undo(); } if(c && (k === 'y' || (e.shiftKey && k === 'z'))){ e.preventDefault(); return redo(); } if(c && k === 'd' && sel.length){ e.preventDefault(); return act('copy'); }
       if((k === 'delete' || k === 'backspace') && sel.length){ e.preventDefault(); return act('clear'); } if(c || e.altKey || !e.isTrusted && k !== 'd') return;
-      const m = {KeyD: tool === 'hand' ? 'pen' : 'hand', KeyV: 'select', KeyP: 'pen', KeyH: 'hl', KeyE: 'erase', KeyL: 'laser', KeyT: 'text', KeyS: 'shape'}[e.code]; if(m) set(m); else if(k === 'escape' && tool !== 'hand') set('hand'); });
-    addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
+      const m = {KeyD: tool === 'hand' ? 'pen' : 'hand', KeyV: 'select', KeyP: 'pen', KeyH: 'hl', KeyE: 'erase', KeyL: 'laser', KeyT: 'text', KeyS: 'shape'}[e.code]; if(m) set(m); else if(k === 'escape' && tool !== 'hand') set('hand'); }; addEventListener('keydown', onKey);
+    const onVis = () => { if(document.hidden) flush(); }; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', onVis);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { objs.forEach(q => { delete q._l; }); repaint(); });
-    window.TQG = Object.assign(window.TQG || {}, {g1(){ set(tool === 'hand' ? 'pen' : 'hand'); return tool !== 'hand'; }, g2(){ const A = ['pen', 'hl', 'erase']; set(A[(A.indexOf(tool) + 1) % 3]); }});
-    set('hand'); repaint();
-    return {setKey, repaint, set, clear, undo, redo, addImage, flush, redraw: rails, get tool(){ return tool; }, get penSeen(){ return penSeen; }, get busy(){ return !!cur; }, get objects(){ return objs; }};
+    const api = {g1(){ set(tool === 'hand' ? 'pen' : 'hand'); return tool !== 'hand'; }, g2(){ const A = ['pen', 'hl', 'erase']; set(A[(A.indexOf(tool) + 1) % 3]); },
+      close(){ flush(); closePop(); endText(); removeEventListener('paste', onPaste); removeEventListener('keydown', onKey); removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onVis); [base, live, rail, selBar, ta].forEach(e => e && e.remove()); const i = LIVE.indexOf(api); if(i >= 0) LIVE.splice(i, 1); },
+      setKey, repaint, set, clear, undo, redo, addImage, flush, redraw: rails, get tool(){ return tool; }, get penSeen(){ return penSeen; }, get busy(){ return !!cur; }, get objects(){ return objs; }};
+    LIVE.push(api); set('hand'); repaint(); return api;
   }
   window.TQInk = {mount};
 })();

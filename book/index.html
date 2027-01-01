@@ -163,6 +163,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .reveal .tiles i{background:linear-gradient(135deg,#CBD5E1,#E2E8F0);border:1px solid #fff;transition:opacity .6s}
 .reveal .tiles i.off{opacity:0}
 /* focus (zoom a card) */
+.focus.inked{padding-left:62px!important}
 .focus{position:relative;min-height:100cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(16px,2.4cqh);padding:12px 12px}
 .focus .w{font:700 min(32cqw,30cqh,220px)/1.85 var(--ar);color:var(--ink);direction:rtl;animation:zin .3s ease-out}
 .focus .sy{display:flex;gap:14px;direction:rtl;flex-wrap:wrap;justify-content:center}
@@ -249,7 +250,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../app/config.js"></script>
 <script src="../assets/gkeys.js"></script>
-<script src="../assets/tq-ink.js?v=1225"></script>
+<script src="../assets/tq-ink.js?v=101"></script>
 <script src="../assets/tq-class.js?v=1229"></script>
 <script src="../assets/tq-fix.js?v=3"></script>
 <script src="../noor/data.js?v=5"></script>
@@ -403,7 +404,8 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       '<div class="row"><button class="big ok" data-v="ok">' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
     /* a mistake: tap the letter, choose what was wrong; the word goes to review and the mistake to the student's record */
     d.querySelector('.sy').appendChild(TQFix.row(w, {q: src === 'quran', lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E, src === 'quran') : show(x); render(); }}));
-    TQFix.pad(d.querySelector('.w'), {lang, key: MK() + ':' + i});
+    /* the word window is a board of its own, with the same pen rail as the page (Mohamed 2027-01-01): write anywhere round the word, erase with the pen's end */
+    wordInk(d, W0, MK() + ':' + i);
     if(mode === 'learn'){ const live = () => [...d.querySelectorAll('.tqf-l button')], lit = k => live().forEach((z, j) => z.classList.toggle('lt', k === true || j === k)); sy.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; lit(k);
         const h = harakaOf(sy[k]), n = HN[h]; if(S.quiz) return; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
       setTimeout(() => { if(!d.isConnected || S.quiz) return; lit(true); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
@@ -432,6 +434,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
     w.el.onclosed = () => render(); return w.el; }
   /* one floating window for every activity: beside the page (the page moves over, nothing is hidden), in the middle over it, or large; drag, resize, fold */
   const IC = {side: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 5v14"/>', center: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="9" width="8" height="6" rx="1"/>', big: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', fold: '<path d="M5 18h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'}, ic = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>';
+  const WINK = {}; let wInk = null;
+  function wordInk(d, W0, k){ if(wInk){ wInk.close(); wInk = null; } const fb = W0.el.querySelector('.fb'); d.classList.add('inked'); const keep = wInk = TQInk.mount({stage: fb, lang: () => lang, views: () => [{id: 'w', x: 0, y: 0, s: fb.clientWidth / 1000}], store: {load: q => WINK[q], save: (q, v) => { WINK[q] = v; }}}); wInk.setKey(k); if(ink && ink.tool !== 'hand'){ const t = ink.tool; ink.set('hand'); wInk.set(t); }
+    const rm = W0.el.remove; W0.el.remove = () => { if(wInk === keep){ keep.close(); wInk = null; } rm(); }; if(window.ResizeObserver) new ResizeObserver(() => keep.repaint()).observe(fb); }
   function win(title){
     document.querySelectorAll('.fw').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'fw';
     el.innerHTML = '<div class="fh"><b></b><span class="gsx" id="gs" hidden>⭐ 0</span>' + [['side', 'بجانب الصفحة', 'Beside the page'], ['center', 'في الوسط', 'In the middle'], ['big', 'كبيرة', 'Large'], ['fold', 'صغّر', 'Fold'], ['x', 'إغلاق', 'Close']].map(b => '<button type="button" data-w2="' + b[0] + '" title="' + Tt(b[1], b[2]) + '" aria-label="' + Tt(b[1], b[2]) + '">' + ic(b[0]) + '</button>').join('') + '</div><div class="fb"><div></div></div><div class="rz"></div>';

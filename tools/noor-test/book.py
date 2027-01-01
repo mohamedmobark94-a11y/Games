@@ -12,8 +12,8 @@ with P() as w:
     p.goto(U+'&k=stu0&p=71'); p.wait_for_timeout(3500); shot(p)
     p.click('.hot >> nth=2'); p.wait_for_timeout(4500); shot(p)
     p.click('.tqf-l button >> nth=1'); p.wait_for_timeout(200); p.click('.tqf-k button >> nth=0'); p.wait_for_timeout(300)
-    bx=p.query_selector('.tqp canvas').bounding_box(); x,y=bx['x']+bx['width']*.35,bx['y']+bx['height']*.75
-    p.mouse.move(x,y); p.mouse.down(); [p.mouse.move(x+i*8,y+(i%3)*2) for i in range(14)]; p.mouse.up(); p.wait_for_timeout(300); shot(p)
+    p.click('.fw .tqi-rail [data-k=pen]'); bx=p.query_selector('.fw .fb').bounding_box(); x,y=bx['x']+bx['width']*.3,bx['y']+bx['height']*.2   # the word window has the page's pen rail; write far from the word
+    p.mouse.move(x,y); p.mouse.down(); [p.mouse.move(x+i*8,y+(i%3)*2) for i in range(14)]; p.mouse.up(); p.wait_for_timeout(300); shot(p); print('ink in the word window:',p.evaluate("document.querySelectorAll('.fw .tqi-rail').length"),'page pen left as it was:',p.evaluate('window.__brd.tool'))
     p.click('.fw [data-w2=x]'); p.wait_for_timeout(300); p.fill('#pj','80'); p.press('#pj','Enter'); p.wait_for_timeout(500); p.click('#les [data-a=play]'); p.wait_for_timeout(2500); shot(p)
     p.click('#next'); p.wait_for_timeout(700); print('window kept after turning the page:',p.query_selector('.fw') is not None, 'page',p.input_value('#pj'))
     f=[x for x in p.frames if 'embed=play' in x.url][0]; f.click('#qx'); p.wait_for_timeout(400); print('closed:',p.query_selector('.fw') is None)
