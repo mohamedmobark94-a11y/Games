@@ -89,7 +89,11 @@ const GM = [
   {k: 'ktf', nm: ['صحيح أم خطأ؟', 'True or false?'], sk: ['يحكم على الجملة ويعرف السبب', 'Judges a sentence and knows why'], bg: () => bg(), im: () => K + who() + '-think.webp', can: many(), run: tfG},
   {k: 'ktime', nm: ['دقيقة واحدة', 'One minute'], sk: ['يجيب بسرعة وثقة', 'Answers fast and sure'], bg: 'bg-sky', im: PL + 'watch.webp', can: many(), run: timeG},
   {k: 'kear', nm: ['الأذن الذكية', 'Sharp ears'], sk: ['يسمع الحكم من الحصري', 'Hears the rule from al-Husary'], bg: () => kid() ? NB + 'library.jpg' : K + 'w6.webp', im: () => K + who() + '-ear.webp', can: () => X.L.set !== 'e', run: earG}];
-const GAMES = GM.map(g => { const o = {k: g.k, a: g.a, can: g.can, run: g.run, nm: () => g.nm, sk: g.sk, fun: 1}; ['bg', 'im'].forEach(f => Object.defineProperty(o, f, {get: () => typeof g[f] === 'function' ? g[f]() : g[f]})); return o; });
+/* the deep game (garden.js) comes first, in every look */
+if(window.TJGARDEN) GM.unshift(window.TJGARDEN(X, {bank, pool, others, goals, KN, disp, key, rz, w0}));
+/* live activities for the lesson with the teacher (class.js) come last */
+if(window.TJCLASS) GM.push(...window.TJCLASS(X, {bank, pool, goals, KN, disp, key, rz, w0, others, nar, src: p => K + who() + '-' + p + '.webp'}));
+const GAMES = GM.map(g => { const o = {k: g.k, a: g.a, t: g.t, can: g.can, run: g.run, nm: () => g.nm, sk: g.sk, fun: g.deep ? 0 : 1}; ['bg', 'im'].forEach(f => Object.defineProperty(o, f, {get: () => typeof g[f] === 'function' ? g[f]() : g[f]})); return o; });
 /* the games of this lesson for this look; a homework link names its games itself */
 const list = all => GAMES.filter(g => (all || !g.a || g.a === X.mode()) && g.can());
 

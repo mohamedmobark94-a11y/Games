@@ -160,7 +160,7 @@ const F = {
 
 /* what kids.js uses; functions defined later are reached when they are called */
 const FUN = window.TJFUN({$, $$, T, Tt, num, esc, U, Q, RL, SET, show, tone, later, clear, ref, hb, stop, PL, STY: window.TJSTORY, STOPT, BL, foot, move, tbs, prs, rks, csl, cs, LTR, mine, st, wc, wd, mode, fun, prog, P0,
-  rounds: (...a) => rounds(...a), mark: (...a) => mark(...a), dots: n => dots(n), wy: (h, g) => wy(h, g), turn: () => turn(), shuf: a => shuf(a), rnd: n => rnd(n), by: (a, b, c) => by(a, b, c), rsn: c => rsn(c), why: c => why(c), inF: (l, y) => inF(l, y), sc: q => sc(q), fin: () => fin(), boxUp: (...a) => boxUp(...a), pk: t => pk(t), ruleQ: (...a) => ruleQ(...a),
+  rounds: (...a) => rounds(...a), mark: (...a) => mark(...a), dots: n => dots(n), wy: (h, g) => wy(h, g), turn: () => turn(), shuf: a => shuf(a), rnd: n => rnd(n), by: (a, b, c) => by(a, b, c), rsn: c => rsn(c), why: c => why(c), inF: (l, y) => inF(l, y), sc: q => sc(q), fin: () => fin(), boxUp: (...a) => boxUp(...a), pk: t => pk(t), ruleQ: (...a) => ruleQ(...a), huntT: k => huntT(k), HW,
   get L(){ return L; }, get ID(){ return ID; }, get ST(){ return ST; }, get game(){ return game; }, get ALLR(){ return ALLR; }});
 
 /* the contents page */
@@ -219,7 +219,7 @@ GAMES.push(...FUN.GAMES);
 GAMES.forEach(g => { Object.defineProperty(g, 'ar', {get: () => g.nm()[0]}); Object.defineProperty(g, 'en', {get: () => g.nm()[1]}); });
 const gbg = g => /\//.test(g.bg) ? g.bg : PL + g.bg + '.jpg';
 /* the scene games come first for children and young people; the older looks add only the calm ones */
-const gms = () => (fun() || HW ? FUN.list(HW) : FUN.list(1).filter(g => g.k === 'kodd' || g.k === 'ktime')).concat(L.games.map(k => GAMES.find(g => g.k === k))).filter(g => !g.t || !HW).sort((a, b) => fun() ? 0 : !!a.fun - !!b.fun);
+const gms = () => (fun() || HW ? FUN.list(HW) : FUN.list(1).filter(g => g.k === 'garden' || g.t || g.k === 'kodd' || g.k === 'ktime')).concat(L.games.map(k => GAMES.find(g => g.k === k))).filter(g => !g.t || !HW).sort((a, b) => fun() ? 0 : !!a.fun - !!b.fun);
 function play(k){ stop(); clear(); wipe(); const g = GAMES.find(x => x.k === k); game = {k, g, ok: 0, tot: 0, bad: [], seen: 0, turn: 0, pt: U.pl.map(() => 0)}; RB = null; if(!HW){ if(g.x) home = true; else { home = false; step = 'try'; sub = 0; } chrome(); }  ST.className = ''; TQWorld.hide(ST, {pl: 'g', key: ID, ord: 600, lang: U.lang, name: g.nm || [g.ar, g.en]}); TQR.begin(ST, 'taj:' + P0().id + ':' + ID + ':' + k); g.run(); }
 function sc(q){ ST.innerHTML = '<div class="sc" style="background-image:url(' + gbg(game.g) + ')">' + (grp() ? '<div class="pls"></div>' : '') + '<div class="say">' + q + '</div><div class="dts"></div><div class="mid"></div><div class="why"></div></div>'; turn(); return $('.mid', ST); }
 const turn = () => { const e = $('.pls', ST); if(e) e.innerHTML = U.pl.map((p, i) => '<span class="' + (i === game.turn % U.pl.length ? 'on' : '') + '">' + esc(p.n) + ' ' + num(game.pt[i]) + '</span>').join(''); }, dots = n => $('.dts', ST).innerHTML = '<i></i>'.repeat(n), wy = (h, g) => { $('.why', ST).innerHTML = h ? '<div class="' + (g ? 'g' : '') + '">' + h + '</div>' : ''; };

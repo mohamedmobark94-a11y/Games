@@ -12,3 +12,4 @@
 - `tajweed.py [rule]`: all 30 rules (about 10 minutes; pass rule names to test some), every step in the five looks, the stories, the big examples, version, language and game of `tajweed/`, a whole lesson and the mistakes notebook; `-s WxH lang version rule` saves pictures.
 
 `islam.py [looks] [langs] [lessons] [WxH]`: the Islamic Studies book, every screen and every game played to its end (about 7 minutes for one look and one language). It must print `notes 0`.
+- `garden.py <rule> <look> <lang> <WxH> [good|bad]`: tajweed's deep game «بستان التلاوة», played to its end with drags; `bad` also makes mistakes. Pictures of every stage in /tmp/nr/g; no line may say over, wide or undef.
