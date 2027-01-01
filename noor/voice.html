@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>مراجعة صوت التهجئة</title><link rel="icon" type="image/svg+xml" href="../assets/brand/emblem.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;800&display=swap">
-<!-- For the teacher's ear only: the new spelling voice (assets/voice/ar/sulafat) beside the one in use (assets/voice/ar/noor), before it replaces it. Marks stay on this device. -->
+<!-- For the teacher's ear only: the new spelling voice (assets/voice/ar/sulafat) beside the one in use (assets/voice/ar/noor), approved by Mohamed 2027-01-01 and used in the lessons and games. Four lists: letters, tanween, parts, names. Marks stay on this device. -->
 <style>
 *{box-sizing:border-box}body{margin:0;background:#E8F0F8;color:#1D2B3A;font:600 17px/1.5 Cairo,sans-serif}
 header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:3px solid #D9A441;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
@@ -14,16 +14,21 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:
 .c{display:grid;gap:4px}.l{font:700 2.1rem/1.5 Amiri,serif;min-height:74px;border-radius:14px;background:#F3F7FB}.l.pl{background:#CFE4FB;box-shadow:inset 0 0 0 3px #1C6FD0}.l.hd{background:#E4F5EA}
 .x{font-size:.85rem;min-height:44px;border-radius:12px;background:#F6F1E6}.x.on{background:#C73E36;color:#fff}
 </style></head><body>
-<header><h1>صوت المعلّمة الجديد للتهجئة</h1><button class="b on" data-v="sulafat">الجديد</button><button class="b" data-v="noor">الحالي</button><button class="b go" id="cp">انسخ ملاحظاتي</button></header>
+<header><h1>صوت المعلّمة للتهجئة</h1><span id="tb"></span><button class="b on" data-v="sulafat">الجديد</button><button class="b" data-v="noor">القديم</button><button class="b go" id="cp">انسخ ملاحظاتي</button></header>
 <p>المس الحرف لتسمعه. إن كان النطق خطأ فالمس «أعِده» تحته، ثم انسخ الملاحظات وأرسلها في المحادثة. الأخضر سمعته.</p>
 <main></main>
+<script src="voices.js?v=1"></script>
 <script>
-const L = [...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'], V = [['\u064E', '4e'], ['\u0650', '50'], ['\u064F', '4f']], K = 'tq-voice-review', M = document.querySelector('main'); let v = 'sulafat', au = null, bad = [];
+const L = [...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'], K = 'tq-voice-review', M = document.querySelector('main'); let v = 'sulafat', au = null, bad = [];
 try{ bad = JSON.parse(localStorage.getItem(K)) || []; }catch(_){}
-const ch = (c, h) => c === 'أ' && h === '50' ? 'إ' : c;
-M.innerHTML = L.map(c => '<div class="r">' + V.map(([m, h]) => { const k = ch(c, h), t = k + m; return '<div class="c"><button class="l" data-f="h' + (k.charCodeAt(0) - 0x600).toString(16) + '-' + h + '">' + t + '</button><button class="x' + (bad.includes(t) ? ' on' : '') + '" data-t="' + t + '" aria-pressed="' + bad.includes(t) + '">أعِده</button></div>'; }).join('') + '</div>').join('');
+const code = t => [...t].map(c => (c.charCodeAt(0) - 0x600).toString(16)).join('-'), NM = 'alif ba ta tha jim hha kha dal dhal ra zay sin shin sad dad taa zaa ayn ghayn fa qaf kaf lam mim nun ha waw ya'.split(' ');
+const cell = (t, f) => '<div class="c"><button class="l" data-f="' + f + '">' + t + '</button><button class="x' + (bad.includes(t) ? ' on' : '') + '" data-t="' + t + '" aria-pressed="' + bad.includes(t) + '">أعِده</button></div>', row = l => { let h = ''; for(let i = 0; i < l.length; i += 3) h += '<div class="r">' + l.slice(i, i + 3).join('') + '</div>'; return h; };
+const vow = V => row(L.flatMap(c => V.map(m => { const t = (c === 'أ' && 'ٍِ'.includes(m) ? 'إ' : c) + m; return cell(t, 'h' + code(t)); })));
+const TAB = {'المقاطع': () => row(Object.keys(window.NOORSV).filter(k => k[0] === 'w').map(k => cell(k.slice(1).split('-').map(x => String.fromCharCode(0x600 + parseInt(x, 16))).join(''), k))), 'التنوين': () => vow(['\u064B', '\u064D', '\u064C']), 'الحركات': () => vow(['\u064E', '\u0650', '\u064F']), 'أسماء الحروف': () => row(L.map((c, i) => cell(c === 'أ' ? 'ا' : c, 'n_' + NM[i])))};
+const tab = k => { M.innerHTML = TAB[k](); document.querySelector('#tb').innerHTML = Object.keys(TAB).map(x => '<button class="b' + (x === k ? ' on' : '') + '" data-k="' + x + '">' + x + '</button>').join(' '); }; tab('المقاطع');
 document.onclick = e => { const b = e.target.closest('button'); if(!b) return;
-  if(b.dataset.f){ if(au) au.pause(); document.querySelectorAll('.pl').forEach(z => z.classList.remove('pl')); au = new Audio('../assets/voice/ar/' + v + '/' + b.dataset.f + '.mp3'); b.classList.add('pl'); au.onended = () => { b.classList.remove('pl'); if(v === 'sulafat') b.classList.add('hd'); }; au.play().catch(() => b.classList.remove('pl')); }
+  if(b.dataset.f){ if(au) au.pause(); document.querySelectorAll('.pl').forEach(z => z.classList.remove('pl')); au = new Audio('../assets/voice/ar/' + (v === 'noor' && b.dataset.f[0] === 'n' ? 'zero1' : v) + '/' + b.dataset.f + '.mp3'); b.classList.add('pl'); au.onended = () => { b.classList.remove('pl'); if(v === 'sulafat') b.classList.add('hd'); }; au.play().catch(() => b.classList.remove('pl')); }
+  else if(b.dataset.k) tab(b.dataset.k);
   else if(b.dataset.t){ const t = b.dataset.t, on = !bad.includes(t); bad = on ? bad.concat(t) : bad.filter(z => z !== t); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); try{ localStorage.setItem(K, JSON.stringify(bad)); }catch(_){} }
   else if(b.dataset.v){ v = b.dataset.v; document.querySelectorAll('[data-v]').forEach(z => z.classList.toggle('on', z === b)); }
   else if(b.id === 'cp'){ const s = bad.length ? 'صوت التهجئة: أعِد ' + bad.join(' ، ') : 'صوت التهجئة: كله سليم'; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => b.textContent = 'نُسخت', () => prompt('انسخ:', s)); } };
