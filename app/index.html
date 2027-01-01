@@ -579,8 +579,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
   /* Runs inside the report generator page too: 📖 the interactive book (Al-Menhaj). A button under the student's name opens the
      book where this student stopped (docs «bookprog», saved by the book itself); «📌 وقفنا هنا» in the book writes
      «قرأنا من ص… إلى ص…» into the Arabic part of the report. */
-  /* 🧩 «أنشطة الحلقة» from the generator: under «Open in the Mushaf corrector» — the corrector's ayat, today's homework ayat,
-     or a picture on the board. Opens hw/halaqa.html over the generator with the student's name and look (age / boy / girl). */
+  /* «لوح الآية» from the generator, under «Open in the Mushaf corrector»: the verses picked above, or today's homework verses. (The old «أنشطة الحلقة» are inside the board.) */
   function genActs(){
     if(window.__tqActs) return; window.__tqActs = true;
     const anchor = document.getElementById('qpOpenNote') || document.getElementById('qpOpenLabel'); if(!anchor) return;
@@ -590,9 +589,9 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     const box = document.createElement('div');
     box.style.cssText = 'margin-top:8px;border:2px solid #F2C14E;border-radius:12px;padding:8px;background:#FFFBEA';
     const b = 'flex:1;min-width:140px;padding:10px;border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer';
-    box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">🧩 أنشطة الحلقة · Class activities</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-      '<button type="button" data-a="ayah" style="' + b + ';background:#A56A12;color:#fff">🪧 لوح الآية: حفظ وألعاب<small style="display:block;font-weight:600">الآيات المختارة فوق</small></button>' +
-      '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">📝 لوح الآية<small style="display:block;font-weight:600">آيات الواجب</small></button>' +
+    box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">لوح الآية: حفظ وألعاب · The ayah board</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<button type="button" data-a="ayah" style="' + b + ';background:#A56A12;color:#fff">افتح اللوح<small style="display:block;font-weight:600">الآيات المختارة فوق</small></button>' +
+      '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">افتح اللوح<small style="display:block;font-weight:600">آيات الواجب</small></button>' +
       '<span data-book style="flex:1;min-width:140px;display:flex"></span></div>' +
       '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div>';
     const host = anchor.id === 'qpOpenNote' ? anchor : anchor.closest('button');
@@ -637,7 +636,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     function open(src, title, after){
       const ov = document.createElement('div');
       ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column';
-      ov.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#7a4b00;color:#fff;font-weight:800">🧩 ' + title +
+      ov.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#7a4b00;color:#fff;font-weight:800">' + title +
         '<span style="flex:1"></span><button type="button" data-x style="border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer">✕ رجوع للتقرير</button></div>' +
         '<iframe src="' + src + '" style="flex:1;border:0;width:100%" allow="microphone; fullscreen; autoplay"></iframe>';
       document.body.appendChild(ov);

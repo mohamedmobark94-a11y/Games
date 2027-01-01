@@ -3,7 +3,7 @@
      G1 = F13  pen on / off
      G2 = F14  next pen tool (pen → highlighter → laser/eraser)
      G3 = F15  the class-tools panel «إدارة الحصة» (traffic light, timer, stars, encouragement): show / fold
-     G4 = F16  «🧩 أنشطة الحلقة»: open / close the Qur'an class activities (hw/halaqa.html)
+     G4 = F16  «لوح الآية»: open / close the ayah board at its games (ayah/; the old hw/halaqa.html goes there)
      G5 = F17   🔍 the detective's magnifying glass over the word under the mouse (F5 stays the browser's reload)
    Also Ctrl+Shift+1…5, or Insert then 1…5 (for a keyboard that records G keys without Ctrl/Shift, e.g. Meetion K9420) (for a keyboard without G keys). Test page: app/keys.html.
    A page may give its own handlers: window.TQG = {g1(){}, g2(){}, g3(){}, g4(){}, ctx(){ return {s, from, to, name} }, wrap(url){ return frameUrl }}. */
@@ -50,7 +50,6 @@
   /* G4 — class activities (an overlay over any page; the activities page itself goes back to its picker) */
   let ov = null;
   function g4(){
-    if(/\/hw\/halaqa\.html/.test(location.pathname)){ const b = $('#back'); if(b && !b.hidden) b.click(); return; }
     if(/\/ayah\//.test(location.pathname) && window.AYAH){ AYAH.games(); return; }
     if(ov){ ov.remove(); ov = null; return; }
     let c = {}; try{ c = (window.TQG && TQG.ctx && TQG.ctx()) || {}; }catch(_){}
@@ -58,7 +57,7 @@
     ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:3vh 3vw;z-index:2147483600;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#0B1E2D;border:3px solid #E2B85C';
     ov.innerHTML = '<iframe allow="autoplay; microphone" style="width:100%;height:100%;border:0;display:block"></iframe><button type="button" title="إغلاق (G4)" style="position:absolute;top:6px;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;border:2px solid #E2B85C;background:#fff;color:#0e4d3c;font:900 20px system-ui;cursor:pointer">✕</button>';
-    q.set('v', '1214'); const url = SITE + 'hw/halaqa.html?' + q;
+    if(c.theme){ q.delete('theme'); q.set('look', c.theme === 'teen' ? 't' : 'k'); } if(c.s) q.set('m', 'games'); const url = SITE + 'ayah/?' + q;
     ov.querySelector('iframe').src = window.TQG && TQG.wrap ? TQG.wrap(url) : url;   // the add-on wraps it in its own page (Quran.com blocks outside frames)
     ov.querySelector('button').onclick = g4;
     document.body.appendChild(ov);
