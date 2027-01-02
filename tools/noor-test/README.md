@@ -17,3 +17,4 @@
 - `today.py` «مراجعة اليوم»: mistakes from every source, good and bad answers, five sizes/ages, an empty student, and a mistake that is learned for good (about 6 minutes).
 - `node mine.js`: the cases that `tajweed/mine.js` finds in any ayat against those of tools/tajweed_data*.py. `garden.py 105:1-5 kid both 1440x810 good` plays «أحكام آياتي».
 - `fly7.py [lessons] [WxH] [lang]`: «رحلة المنطاد» to its end, with drags, presses and mistakes.
+- `case.py [lessons] [WxH] [lang] [look]`: «المحقق الصغير», the seven cases to their end.

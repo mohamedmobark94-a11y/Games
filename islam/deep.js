@@ -115,6 +115,6 @@ const short = t => t.split('|').map(s => (s.match(/^.*?[.!؟?](?=\s|$)/) || [s])
 
 const G = [
   {k: 'street', deep: 1, nm: ['شارع القرارات', 'Street of Choices'], sk: ['يقرّر، ويعرف السبب، ويقولها بصوته', 'Decides, knows why, says it aloud'], bg: () => src('bg-street'), im: () => src('grandpa'), can: () => D() && D().street, run: street},
-  {k: 'theatre', deep: 1, nm: ['مسرح القصة', 'Story Theatre'], sk: ['يرتّب القصة ثم يحكيها بصوته', 'Orders the story, then tells it'], bg: () => src('bg-stage'), im: () => src('s:trophy'), can: () => D() && D().tale, run: theatre}].concat(window.ISBUILD ? ISBUILD(X) : []);
+  {k: 'theatre', deep: 1, nm: ['مسرح القصة', 'Story Theatre'], sk: ['يرتّب القصة ثم يحكيها بصوته', 'Orders the story, then tells it'], bg: () => src('bg-stage'), im: () => src('s:trophy'), can: () => D() && D().tale, run: theatre}].concat(window.ISCASE ? ISCASE(X) : [], window.ISBUILD ? ISBUILD(X) : []);
 return {F, G};
 };

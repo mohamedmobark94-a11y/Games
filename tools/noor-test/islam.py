@@ -49,7 +49,7 @@ with P() as pw:
                         p.wait_for_timeout(40); rep(f'{id} {st} {i+1}',p.evaluate(CUT)+(['HANDS NOT FINISHED'] if p.evaluate("()=>{const b=window.__bad;window.__bad=0;return !!b}") else []))
                 p.evaluate("()=>ISM.award()"); p.wait_for_timeout(1700); rep(id+' award',p.evaluate(CUT))
                 p.evaluate("()=>{window.__st=window.__st||window.setTimeout;window.setTimeout=(f,t,...a)=>__st(f,(t||0)/40,...a)}")
-                for g in p.evaluate("ISM.games()"):
+                for g in [x for x in p.evaluate("ISM.games()") if x!='case']:   # case.py plays the detective
                     gm+=1; rep(f'{id} game {g}',p.evaluate(PLAY,g))
                 p.evaluate("()=>{window.setTimeout=window.__st}")
             p.evaluate("ISM.play('exam')"); p.wait_for_timeout(50); rep('exam',p.evaluate(CUT)); c.close()

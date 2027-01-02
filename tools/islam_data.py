@@ -1,9 +1,9 @@
 # builds islam/ayat.js: the ayat used in the Islamic Studies book. Text, Saheeh International and Tafsir al-Muyassar from quran.com, never typed.
-# run: node -e "…" is not needed: the refs are read from islam/book*.js ('3:19' or '3:19@0-5' = words 0 to 5 are shown)
+# run: node -e "…" is not needed: the refs are read from islam/book*.js, deep*.js and case.js ('3:19' or '3:19@0-5' = words 0 to 5 are shown)
 import json,re,glob,html,urllib.request
 get=lambda u:json.load(urllib.request.urlopen(urllib.request.Request('https://api.quran.com/api/v4/'+u,headers={'User-Agent':'Mozilla/5.0'})))
 S=set()
-for f in glob.glob('islam/book*.js')+glob.glob('islam/deep*.js'): S|=set(re.findall(r"'(\d{1,3}:\d{1,3})(?:@\d+-\d+)?'",open(f).read()))
+for f in glob.glob('islam/book*.js')+glob.glob('islam/deep*.js')+['islam/case.js']: S|=set(re.findall(r"'(\d{1,3}:\d{1,3})(?:@\d+-\d+)?'",open(f).read()))
 O={}
 cl=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub(r'<sup.*?</sup>|<[^>]+>','',s))).strip()
 for k in sorted(S,key=lambda x:[int(y) for y in x.split(':')]):
