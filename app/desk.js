@@ -53,6 +53,7 @@ window.TQDesk = function(X){
           (it.note ? '<details><summary>آخر تقرير</summary><div class="small" dir="auto" style="white-space:pre-wrap">' + esc(it.note) + '</div></details>' : '') +
           '<div class="ac">' + (it.link ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(it.link) + '">افتح الدرس</a>' : '') +
           (l && x.dk ? '<button class="btn sm ' + (taught ? 'ghost' : 'line') + '" data-taught="' + esc(x.dk) + '" data-on="' + (taught ? 1 : 0) + '" title="' + esc(who.join('، ')) + '">' + (taught ? 'رجّعه «ما اتشرحش»' : 'شرحت الدرس' + (who.length > 1 ? ' (' + esc(who.join('، ')) + ')' : '')) + '</button>' : '') +
+          (s ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="../today/index.html?k=' + encodeURIComponent(s.slug) + '">مراجعة اليوم</a>' : '') +
           (s ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="../ayah/index.html?k=' + encodeURIComponent(s.slug) + '">لوح الآية</a>' : '') +
           (s ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="../book/index.html?b=menhaj&k=' + encodeURIComponent(s.slug) + '">نور البيان' + (noor[s.slug] ? '' : pg ? ' (ص ' + pg + ')' : '') + '</a>' + (X.pageOf(s) ? '<button class="btn ghost sm" data-copy="' + esc(X.pageOf(s) + X.nq(s)) + '">انسخ لينك صفحته</button>' : '') : '') + '</div></div>'; };
       let mid = false;

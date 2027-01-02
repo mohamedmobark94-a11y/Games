@@ -14,3 +14,4 @@
 `islam.py [looks] [langs] [lessons] [WxH]`: the Islamic Studies book, every screen and every game played to its end (about 7 minutes for one look and one language). It must print `notes 0`.
 - `garden.py <rule> <look> <lang> <WxH> [good|bad]`: tajweed's deep game «بستان التلاوة», played to its end with drags; `bad` also makes mistakes. Pictures of every stage in /tmp/nr/g; no line may say over, wide or undef.
 - `lamps.py` the ayah board after the merge with the class activities: «فوانيس الآيات» to its end (five sizes and ages), the twelve short games, «المزيد», old links (about 12 minutes; run it in the background).
+- `today.py` «مراجعة اليوم»: mistakes from every source, good and bad answers, five sizes/ages, an empty student, and a mistake that is learned for good (about 6 minutes).

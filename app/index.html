@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 <script src="config.js"></script>
 <script src="quran-data.js"></script>
 <script src="days.js?v=1220"></script>
-<script src="desk.js?v=1231"></script>
+<script src="desk.js?v=1232"></script>
 <script>
 (function(){
   const esc = TQ.esc, $ = id => document.getElementById(id), app = $('app');
@@ -592,6 +592,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
     box.innerHTML = '<div style="font-weight:800;color:#7a4b00;margin-bottom:6px">لوح الآية: حفظ وألعاب · The ayah board</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<button type="button" data-a="ayah" style="' + b + ';background:#A56A12;color:#fff">افتح اللوح<small style="display:block;font-weight:600">الآيات المختارة فوق</small></button>' +
       '<button type="button" data-a="hw" style="' + b + ';background:#1FA463;color:#fff">افتح اللوح<small style="display:block;font-weight:600">آيات الواجب</small></button>' +
+      '<button type="button" data-a="today" style="' + b + ';background:#1769A6;color:#fff">مراجعة اليوم<small style="display:block;font-weight:600">٣ دقايق من أخطائه</small></button>' +
       '<span data-book style="flex:1;min-width:140px;display:flex"></span></div>' +
       '<div data-msg style="font-size:12.5px;color:#7a4b00;margin-top:4px"></div>';
     const host = anchor.id === 'qpOpenNote' ? anchor : anchor.closest('button');
@@ -647,6 +648,8 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
        Its «أضف إلى التقرير» writes the lines in the Qur'an part. Two ways in: the verses picked above, or the homework's */
     const board = async (r, none) => { if(!r) return msg(none); const v = fold((document.getElementById('student') || {}).value); await student(); const st = (L || []).find(x => v && (fold(x.name_ar) === v || fold(x.name_en) === v || (x.keys || []).some(k => fold(k) === v)));
       const q = new URLSearchParams({embed: '1', s: r.s, from: r.from, to: r.to}); if(st) q.set('k', st.slug); msg(''); open(SITE + 'ayah/?' + q, 'لوح الآية'); };
+    /* «مراجعة اليوم» (today/): made from this student's own mistakes */
+    box.querySelector('[data-a=today]').onclick = async () => { const v = fold((document.getElementById('student') || {}).value); await student(); const st = (L || []).find(x => v && (fold(x.name_ar) === v || fold(x.name_en) === v || (x.keys || []).some(k => fold(k) === v))); if(!st) return msg('اختار الطالب الأول.'); msg(''); open(SITE + 'today/?k=' + encodeURIComponent(st.slug), 'مراجعة اليوم'); };
     box.querySelector('[data-a=ayah]').onclick = () => board(fromPick(), 'اختار السورة فوق الأول.');
     box.querySelector('[data-a=hw]').onclick = () => board(fromHw(), 'مفيش آيات في الواجب أو محتوى الدرس. اكتبها، أو اختار السورة فوق وافتح اللوح.');
     window.addEventListener('message', e => { const m = e.data && e.data.tqAyah; if(!m) return; let en = false; try{ en = window.effectiveLang() === 'en'; }catch(_){}
