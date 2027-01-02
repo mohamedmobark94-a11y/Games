@@ -171,6 +171,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 .focus .sy span{font:700 min(12cqw,9cqh,70px)/1.9 var(--ar);background:#fff;border:3px solid var(--line);border-radius:22px;padding:0 .3em;opacity:.25;transition:opacity .3s,transform .3s,border-color .3s}
 .focus .sy span.on{opacity:1;transform:scale(1.08);border-color:var(--acc)}
 .focus .hk{font-weight:800;color:var(--mut);font-size:1.1rem;text-align:center}
+.focus .hrw{border:0;background:var(--acc,#F2A100);color:#3D2A00;border-radius:99px;min-height:52px;padding:0 24px 0 20px;display:inline-flex;align-items:center;gap:8px;font:800 1.1rem var(--f);cursor:pointer;position:relative;z-index:6;box-shadow:0 4px 12px rgba(60,40,0,.2)}.focus .hrw svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.focus .hrw.on{animation:hrw .6s ease-in-out infinite alternate}
+.focus .sayr{display:flex;gap:10px;align-items:center;justify-content:center;flex:none}.focus .sayr:empty{display:none}.focus .hrw.rd{padding:0;width:54px;height:54px;justify-content:center}.focus .hk:empty{display:none}.focus.qr{gap:6px}.focus.qr .w{line-height:1.3}.focus.qr .hrw{min-height:44px}
+@keyframes hrw{to{box-shadow:0 0 0 8px rgba(242,161,0,.3)}}
 .focus .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .focus .row button.big{width:auto;flex:1 1 130px;padding:0 12px;font-size:1rem}
 .big.ok{background:var(--ok)}.big.re{background:var(--re)}
@@ -252,8 +255,9 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
 <script src="../assets/gkeys.js"></script>
 <script src="../assets/tq-ink.js?v=101"></script>
 <script src="../assets/tq-class.js?v=1229"></script>
-<script src="../assets/tq-fix.js?v=3"></script>
+<script src="../assets/tq-fix.js?v=4"></script>
 <script src="../noor/data.js?v=5"></script>
+<script src="../noor/voices.js?v=1"></script><script src="../noor/wbw.js"></script><script src="../noor/say.js?v=1"></script>
 <script src="lesson.js?v=4"></script>
 <script>
 (function(){
@@ -396,19 +400,24 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
   /* ---------- focus: the card big; in «يتعلّم» it builds letter by letter ---------- */
   const logErr = y => { const e = Object.assign({d: new Date().toLocaleDateString('en-CA'), p: P}, y); sErr.push(e); (S.elog = S.elog || []).push(e); S.elog = S.elog.slice(-300); };
   function focus(i){
-    const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, sy = split(w).filter(s => stripH(s)), W0 = win(Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus'; d.remove = () => W0.el.remove();
-    d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0, src === 'quran') : show(x)) + '</div>' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') +
+    const er0 = ((S.errs || {})[MK()] || {})[i] || {}, x = items()[i], w = x.t, qq = src === 'quran' ? x : null, sy = split(w).filter(s => stripH(s)), W0 = win(Tt('الكلمة', 'The word') + ' ' + (i + 1) + ' / ' + items().length), d = W0.body; d.className = 'focus' + (qq ? ' qr' : ''); d.remove = () => W0.el.remove();
+    d.innerHTML = '<div class="sy' + (mode === 'learn' ? '' : ' r') + '"></div><div class="w">' + (Object.keys(er0).length ? TQFix.paint(w, er0, src === 'quran') : show(x)) + '</div>' + '<div class="sayr">' + (lname(x) ? '<div class="lnp"><span>' + lname(x)[1] + '</span> - <b dir="rtl">' + lname(x)[0] + '</b></div>' : '') + (TQSay.has(w, qq) ? '<button type="button" class="hrw' + (lname(x) ? ' rd' : '') + '" data-say aria-label="' + Tt('اسمع', 'Listen') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="currentColor"/><path d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/></svg>' + (lname(x) ? '' : '<span>' + Tt('اسمع', 'Listen') + '</span>') + '</button>' : '') + '</div>' +
       (src === 'quran' ? '<div class="hk" dir="rtl" style="font-family:QHafs,var(--ar);font-size:1.6rem;font-weight:400">' + TQFix.mus(x.ayah.replace(w, '<b style="color:var(--p)">' + w + '</b>')) + ' <small>(' + sname(x.s) + ' ' + x.a + ')</small></div>' : '') +
-      '<div class="hk" id="fh">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
+      '<div class="hk" id="fh" dir="' + (lang === 'en' ? 'ltr' : 'rtl') + '">' + (mode === 'learn' ? Tt('حرفًا حرفًا… ثم الكلمة كلها', 'Letter by letter… then the whole word') : Tt('اقرأ الكلمة', 'Read the word')) + '</div>' +
       '<div class="row" style="align-items:center"><button class="nv pv" data-n="-1"></button><button type="button" class="qz' + (S.quiz ? ' on' : '') + '" data-qz>' + (S.quiz ? Tt('اختبار: الإجابة مخفية', 'Quiz: answer hidden') : Tt('اختبرني (أخفِ الاسم)', 'Quiz me (hide the name)')) + '</button><button class="nv nx" data-n="1"></button></div>' +
       '<div class="row"><button class="big ok" data-v="ok">' + Tt(S.quiz ? 'صح — أحسنت' : 'قرأها صحيحة', S.quiz ? 'Right — well done' : 'Read it right') + '</button><button class="big re" data-v="re">' + Tt('يحتاج إلى مراجعة', 'Needs review') + '</button></div>';
     /* a mistake: tap the letter, choose what was wrong; the word goes to review and the mistake to the student's record */
-    d.querySelector('.sy').appendChild(TQFix.row(w, {q: src === 'quran', lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E, src === 'quran') : show(x); render(); }}));
+    d.querySelector('.sy').appendChild(TQFix.row(w, {q: src === 'quran', lang, snd: (window.NOOR || {}).snd, errs: er0, onChange: (E, y) => { const k = MK(); S.errs = S.errs || {}; (S.errs[k] = S.errs[k] || {})[i] = E; if(!Object.keys(E).length) delete S.errs[k][i]; if(y){ if(!qq) say(y.u); logErr(Object.assign({w}, y)); (S.marks[k] = S.marks[k] || {})[i] = 're'; } save(); d.querySelector('.w').innerHTML = Object.keys(E).length ? TQFix.paint(w, E, src === 'quran') : show(x); render(); }}));
     /* the word window is a board of its own, with the same pen rail as the page (Mohamed 2027-01-01): write anywhere round the word, erase with the pen's end */
     wordInk(d, W0, MK() + ':' + i);
-    if(mode === 'learn'){ const live = () => [...d.querySelectorAll('.tqf-l button')], lit = k => live().forEach((z, j) => z.classList.toggle('lt', k === true || j === k)); sy.forEach((s, k) => setTimeout(() => { if(!d.isConnected) return; lit(k);
-        const h = harakaOf(sy[k]), n = HN[h]; if(S.quiz) return; d.querySelector('#fh').textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, 700 + k * 1100));
-      setTimeout(() => { if(!d.isConnected || S.quiz) return; lit(true); d.querySelector('#fh').textContent = Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; }, 700 + sy.length * 1100); }
+    /* the voice: in «يتعلّم» the letter (or the word, piece by piece) is said when the card opens and its letters light up with the voice; the button, or a touch on the word, says it again. In «يقرأ» and in the quiz only the button, because the student says it first. Qur'an words: the reciter only */
+    const fh = () => d.querySelector('#fh'), hb = d.querySelector('[data-say]'), live = () => [...d.querySelectorAll('.tqf-l button')], lit = k => live().forEach((z, j) => z.classList.toggle('lt', k === true || (k || []).includes(j)));
+    const help = k => { const h = harakaOf(sy[k]), n = HN[h]; fh().textContent = stripH(sy[k]) + (n ? ' + ' + (lang === 'en' ? n[1] : lang === 'both' ? n[0] + ' / ' + n[1] : n[0]) + ' (' + n[2] + ')' : ''); }, whole = () => { lit(true); fh().textContent = lname(x) && sy.length === 1 && stripH(w) === w ? '' : Tt('الآن الكلمة كلها: ', 'Now the whole word: ') + w; };
+    const say = (t, o) => { if(hb) hb.classList.add('on'); return TQSay.play(t, Object.assign({el: d}, o, {end: () => { if(hb) hb.classList.remove('on'); if(o && o.end) o.end(); }})); };
+    const again = () => { const L = mode === 'learn' && !S.quiz; say(w, {q: qq, piece: z => { if(L) lit(z || true); }, end: () => { if(L && d.isConnected) lit(true); }}); };
+    if(hb){ hb.onclick = again; d.querySelector('.w').onclick = again; }
+    if(mode === 'learn' && !S.quiz){ if(hb && !qq) setTimeout(() => { if(d.isConnected) say(w, {piece: z => { if(z){ lit(z); help(z[z.length - 1]); } else lit(true); }, end: () => { if(d.isConnected) whole(); }}); }, 500);
+      else { sy.forEach((s, k) => setTimeout(() => { if(d.isConnected){ lit([k]); help(k); } }, 700 + k * 1100)); setTimeout(() => { if(d.isConnected){ whole(); if(hb) again(); } }, 700 + sy.length * 1100); } }
     /* 🎯 quiz: the name (and the letter-by-letter help) stay hidden; the student says it; ✅ shows it with praise */
     if(S.quiz){ d.querySelectorAll('.lnp,.sy').forEach(z => z.classList.add('hid')); const fh = d.querySelector('#fh'); if(fh){ fh.textContent = Tt('❓ ما هذا؟ قله بصوت عالٍ', '❓ What is it? Say it aloud'); fh.dataset.lock = 1; } }
     d.querySelector('[data-qz]').onclick = () => { S.quiz = !S.quiz; save(); d.remove(); focus(i); };
@@ -417,7 +426,7 @@ body.kid .wc{border-radius:24px;border-width:3px;box-shadow:0 5px 0 var(--line)}
       if(S.quiz && b.dataset.v === 'ok' && !d.dataset.shown){ d.dataset.shown = 1; d.querySelectorAll('.hid').forEach(z => z.classList.remove('hid'));
         const p = PR[Math.random() * PR.length | 0], pr = document.createElement('div'); pr.className = 'praise'; pr.textContent = p[0] + ' ' + Tt(p[1], p[2]); document.body.appendChild(pr);
         try{ window.TQFX && TQFX.ok ? TQFX.ok(d.querySelector('.w')) : 0; }catch(_){}
-        setTimeout(() => pr.remove(), 1500); setTimeout(() => { d.remove(); mark(i, 'ok'); }, 1700); return; }
+        setTimeout(() => pr.remove(), 1500); const fin = () => { d.remove(); mark(i, 'ok'); }; if(hb && sy.length < 3) setTimeout(() => say(w, {q: qq, end: () => setTimeout(fin, 350)}), 600); else setTimeout(fin, 1700); return; }
       d.remove(); if(b.dataset.v !== 'x') mark(i, b.dataset.v); });
     const n = items().length, rtl = getComputedStyle(d).direction === 'rtl';
     d.querySelectorAll('.nv').forEach(b => { const j = i + +b.dataset.n; b.innerHTML = '<span dir="ltr">' + ((+b.dataset.n > 0) === rtl ? '❮' : '❯') + '</span>'; b.disabled = j < 0 || j >= n; b.onclick = () => { if(j < 0 || j >= n) return; d.remove(); cur = j; render(); focus(j); }; });

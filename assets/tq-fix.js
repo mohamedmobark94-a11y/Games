@@ -38,7 +38,7 @@
   function row(w, o){ css(); const e = document.createElement('div'), us = o.us || split(w), lg = o.lang || 'ar'; e.className = 'tqf'; let at = -1; const E = Object.assign({}, o.errs || {});
     const draw = () => { const kk = at >= 0 ? kinds(us, at) : []; e.innerHTML = '<div class="tqf-l">' + us.map((u, i) => /^\s+$/.test(u) ? '' : '<button type="button" data-u="' + i + '" class="' + (o.q ? 'qf ' : '') + (i === at ? 'on ' : '') + (E[i] ? 'er' : '') + '">' + esc(o.q ? mus(u) : u) + '</button>').join('') + '</div>' +
         (at < 0 ? (Object.keys(E).length ? '' : '<div class="tqf-h">' + one(lg, ['خطأ في حرف؟ اضغط عليه', 'A mistake in a letter? Tap it']) + '</div>') : '<div class="tqf-k">' + kk.map(k => '<button type="button" data-k="' + k + '" class="' + (E[at] === k ? 'on' : '') + '">' + one(lg, K[k]) + '</button>').join('') + '</div>') +
-        (at >= 0 && E[at] ? '<div class="tqf-t">' + two(lg, tip(us, at, E[at], o.snd)) + '</div>' : '');
+        (at >= 0 && E[at] ? '<div class="tqf-t"' + (lg === 'en' ? ' dir="ltr"' : '') + '>' + two(lg, tip(us, at, E[at], o.snd)) + '</div>' : '');
       e.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const i = +b.dataset.u; at = at === i ? -1 : i; draw(); }); e.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, off = E[at] === k; if(off) delete E[at]; else E[at] = k; o.onChange && o.onChange(Object.assign({}, E), off ? null : {u: us[at], k}); draw(); }); };
     draw(); return e; }
   const paint = (w, E, q) => '<span class="word' + (q ? ' qf' : '') + '" dir="rtl">' + split(w).map((u, i) => { const v = q ? mus(u) : u; return E && E[i] ? '<span style="color:#D92D20">' + v + '</span>' : v; }).join('') + '</span>';
