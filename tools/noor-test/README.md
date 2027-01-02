@@ -16,3 +16,4 @@
 - `lamps.py` the ayah board after the merge with the class activities: «فوانيس الآيات» to its end (five sizes and ages), the twelve short games, «المزيد», old links (about 12 minutes; run it in the background).
 - `today.py` «مراجعة اليوم»: mistakes from every source, good and bad answers, five sizes/ages, an empty student, and a mistake that is learned for good (about 6 minutes).
 - `node mine.js`: the cases that `tajweed/mine.js` finds in any ayat against those of tools/tajweed_data*.py. `garden.py 105:1-5 kid both 1440x810 good` plays «أحكام آياتي».
+- `fly7.py [lessons] [WxH] [lang]`: «رحلة المنطاد» to its end, with drags, presses and mistakes.

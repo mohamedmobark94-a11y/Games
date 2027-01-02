@@ -11,7 +11,7 @@ with P() as pw:
     b=pw.chromium.launch(); c=b.new_context(viewport={'width':1280,'height':640}); c.route('**/supabase.min.js',lambda r:r.fulfill(body=open('tools/noor-test/mock.js').read(),content_type='text/javascript')); c.add_init_script("const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>20?t/60:t,...a);")
     p=c.new_page(); err=[]; p.on('pageerror',lambda e:err.append((str(e)+' '+(e.stack or ''))[:420])); p.goto('http://localhost:8765/noor/?solo=1'); p.wait_for_timeout(900); bad=0; done={}
     for l in (sys.argv[1] if len(sys.argv)>1 else 'harakat7,letters3,madd2,join4,shadda5,final3').split(','):
-        for k in p.evaluate("NOORAPP.SC.map(x=>x.k)") if len(sys.argv)<3 else sys.argv[2].split(','):
+        for k in p.evaluate("NOORAPP.SC.map(x=>x.k).filter(k=>k!=='fly7')") if len(sys.argv)<3 else sys.argv[2].split(','):
             for n,lv in((1,1),(1,3),(3,2)):
                 r=p.evaluate(BOT,[l,k,n,lv]); done[r]=done.get(r,0)+1
                 if r=='STUCK': print(l,k,n,lv,r,flush=True)

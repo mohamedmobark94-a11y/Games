@@ -125,7 +125,7 @@ window.NOORSCENES = function(A){
   A.solved = w => (isL(w) ? '<b>' + w + '</b> ' + Tt(...nm(w)) : isF(w) || units(w).length < 2 ? '<b>' + w + '</b>' : '<b>' + groups(w).join(' + ') + ' = ' + w + '</b>');
   A.K = {V, LOOK, isL, isF, nm, bare, sign, groups, sound, parts, chip, plus, quest, solved, askable, like, near, why, hint, rule, fs, tag, im, scene, no, sparkle, at, bigw, deck, one, lv, by, HUE, $, $$, P, B, NB, spk, clips, hear, hush, split1, w2, catches, spkS};
   const deep = window.NOORDEEP ? NOORDEEP(A) : {};
-  const all = [
+  const all = (window.NOORSCENES7 && A.DEEP ? NOORSCENES7(A) : []).concat([
     {k: 'balloon', sk: ['يدمج الحروف في كلمة', 'Joins letters into a word'], ar: 'البالونات', en: 'Balloons', m: 'solo', bg: B + 'hills.jpg', im: 'balloon', can: w2, run: balloon},
     {k: 'pop', sk: ['يطبّق قاعدة الدرس', 'Uses the lesson’s rule'], ar: 'صيد السمك', en: 'Fishing', m: 'solo', bg: B + 'sea.jpg', im: 'fish', can: L => !!rule(L) || A.nW(L, w => units(w).length > 1, 8) && catches(L).length > 0, run: fish},
     {k: 'fly', sk: ['يحوّل الصوت إلى كتابة', 'Turns sound into writing'], ar: 'الفراشات', en: 'Butterflies', m: 'solo', bg: B + 'garden.jpg', im: 'butterfly', can: w2, run: fly},
@@ -139,6 +139,6 @@ window.NOORSCENES = function(A){
     {k: 'hid', sk: ['يراجع كلماته الصعبة', 'Goes over his hard words'], ar: 'قطف التفاح', en: 'Apple picking', m: 'read', bg: NB + 'orchard.jpg', im: 'apple', can: w2, run: apple},
     {k: 'track', sk: ['يقرأ بثقة وسرعة', 'Reads with confidence'], ar: 'سباق الجمال', en: 'Camel race', m: 'read', bg: B + 'oasis.jpg', im: 'camel', can: w2, run: camels},
     {k: 'race', sk: ['طلاقة: كلمات في دقيقة', 'Fluency: words in a minute'], ar: 'قارب الدقيقة', en: 'One-minute boat', m: 'read', bg: NB + 'river.jpg', im: 'boat', can: L => A.nW(L, null, 8), run: boat}
-  ].concat(window.NOORSCENES2 ? NOORSCENES2(A) : [], window.NOORSCENES3 ? NOORSCENES3(A) : [], window.NOORSCENES4 ? NOORSCENES4(A) : [], window.NOORSCENES5 ? NOORSCENES5(A) : []);
+  ], window.NOORSCENES2 ? NOORSCENES2(A) : [], window.NOORSCENES3 ? NOORSCENES3(A) : [], window.NOORSCENES4 ? NOORSCENES4(A) : [], window.NOORSCENES5 ? NOORSCENES5(A) : []);
   all.forEach(x => { const d = deep[x.k], f = x.run; if(d) x.run = (g, L) => d(g, L) === false ? f(g, L) : undefined; }); return all;
 };

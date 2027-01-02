@@ -91,5 +91,6 @@ window.NOORDEEP = function(A){
         const turn = () => { lock = 0; first = 1; const o = G3.map((_, j) => j).filter(j => j !== k); k = o[rnd(o.length)]; if(!live(k).length) tie(q.add({w: draw(G3[k])})); s.ask(so ? 'تغيّرت القاعدة! ' + so.q[0] : 'انتبه! الآن اصطد', so ? 'The rule changed! ' + so.q[1] : 'Watch out! Now catch', lab(G3[k])); const e = $('.say', s.g); if(e.animate && !RM.matches) e.animate([{scale: 1}, {scale: 1.14, rotate: '-1deg'}, {scale: 1}], {duration: 420}); sfx('flip'); };
         const tie = c => { const f = c.tap = () => { if(lock || c.gone) return; A.again(c.w); if(G3[k].ws.includes(c.w)){ lock = 1; s.met.push(c.w); win1(s, c, c.w, first); into(c); i++; if(i < n3) later(() => { const j = G3.findIndex((_, z) => z !== k && !live(z).length); tie(q.add({w: draw(G3[j < 0 ? rnd(G3.length) : j])})); turn(); }, 1000); else A.after(() => { clear(s); next(); }, 1400); } else { first = 0; wrong(s, c, G3); } }; c.e.onclick = e => { if(!e.target.closest('[data-hear]')) f(); }; }; q.C.forEach(tie); turn(); }});
     s = start(g, st.reduce((a, x) => a + x.n, 0), B + 'sea.jpg'); run(s, st, 'pop', {nm: ['صيدك اليوم', 'Your catch today'], im: ['fish', 'fish2'], bg: B + 'sea.jpg'}); }
+  A.DEEP = {start, run, stage, harvest, clear};   /* the stages and the end, for the other deep games (scenes7.js) */
   return {fly, pop: fish};
 };
