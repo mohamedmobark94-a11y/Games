@@ -13,3 +13,4 @@
 @media(prefers-reduced-motion:reduce){.tqtl-fig,.tqtl-pop,.tqtl-calm{animation:none!important}}
 /* on a game the light lies in the top corner, out of the way of the pieces */
 .tqtl-side.g .tqtl-lt{top:8px;translate:none;display:flex;width:auto;padding:5px;gap:4px;border-radius:99px}.tqtl-side.g .tqtl-lt[hidden]{display:none}.tqtl-side.g .tqtl-lt button{width:36px;height:36px}.tqtl-side.g .tqtl-lt svg{width:21px}@media(max-width:900px){.tqtl-side.g .tqtl-lt{display:none}}
+.tqtl-pop .id{margin:4px 2px;max-width:420px;font:800 1.15rem/1.8 Cairo,system-ui,sans-serif}.tqtl [data-t=voice]:not(.on) img{filter:grayscale(1);opacity:.5}
