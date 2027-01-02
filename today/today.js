@@ -31,6 +31,7 @@ function collect(){ const R = [], Q = [], Tj = [], I = [], F = [], {menhaj: M = 
   Object.keys(N.box || {}).filter(w => N.box[w] < 0 && word1(w) && due('r:' + w)).forEach(w => add(R, {t: 'r', k: 'r:' + w, w}));
   Object.keys(A.err || {}).forEach(a => Object.keys(A.err[a]).forEach(i => { const k = 'q:' + a + ':' + i; if(due(k)) add(Q, {t: 'q', k, a, i: +i, e: A.err[a][i]}); }));
   Object.keys(J.box || {}).filter(k => due('t:' + k)).sort((a, b) => (J.box[b].n || 0) - (J.box[a].n || 0)).forEach(k => add(Tj, {t: 't', k: 't:' + k, v: k}));
+  Object.keys(A.taj || {}).filter(k => !(J.box || {})[k] && due('t:' + k, A.taj[k].d)).forEach(k => add(Tj, {t: 't', k: 't:' + k, v: k}));
   Object.keys(L.box || {}).filter(k => due('i:' + k)).sort((a, b) => (L.box[b].n || 0) - (L.box[a].n || 0)).forEach(k => add(I, {t: 'i', k: 'i:' + k, v: k}));
   S.found = R.length + Q.length + Tj.length + I.length;
   /* what he learned last, when his mistakes are few */

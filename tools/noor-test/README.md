@@ -15,3 +15,4 @@
 - `garden.py <rule> <look> <lang> <WxH> [good|bad]`: tajweed's deep game «بستان التلاوة», played to its end with drags; `bad` also makes mistakes. Pictures of every stage in /tmp/nr/g; no line may say over, wide or undef.
 - `lamps.py` the ayah board after the merge with the class activities: «فوانيس الآيات» to its end (five sizes and ages), the twelve short games, «المزيد», old links (about 12 minutes; run it in the background).
 - `today.py` «مراجعة اليوم»: mistakes from every source, good and bad answers, five sizes/ages, an empty student, and a mistake that is learned for good (about 6 minutes).
+- `node mine.js`: the cases that `tajweed/mine.js` finds in any ayat against those of tools/tajweed_data*.py. `garden.py 105:1-5 kid both 1440x810 good` plays «أحكام آياتي».

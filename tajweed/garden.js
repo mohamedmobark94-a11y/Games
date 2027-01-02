@@ -15,13 +15,13 @@ const OF = (n, j) => n === 1 ? [0, 1, 2, 3] : n === 2 ? [[0, 1], [2, 3]][j] : n 
 const mid2 = p => [(p[0] + p[2] + p[4] + p[6]) / 4, (p[1] + p[3] + p[5] + p[7]) / 4];
 const WP = {f: [800, 210], m0: [800, 285, 800, 446], s0: [800, 440, 228, 440, 1376, 440], m1: [800, 440, 800, 658], s1: [800, 653, 138, 653, 1464, 653], m2: [800, 650, 800, 900]};
 /* how long the sound of the red letter is: [counts that are right], [] = it is not held, null = this lesson has no counts */
-const TIMED = 'cmsdh', CT = {iqlab: [2], ikhfa: [2], mikhfa: [2], midgham: [2], ghunna: [2], tabii: [2], hs: [2], muttasil: [4, 5], munfasil: [4, 5], hk: [4, 5], lazim: [6], aarid: [2, 4, 6], leen: [2, 4, 6]};
+const TIMED = 'cmsdhu', CT = {iqlab: [2], ikhfa: [2], mikhfa: [2], midgham: [2], ghunna: [2], tabii: [2], hs: [2], muttasil: [4, 5], munfasil: [4, 5], hk: [4, 5], lazim: [6], aarid: [2, 4, 6], leen: [2, 4, 6]};
 const cts = p => !TIMED.includes(X.st()) ? null : p[2] === 'idgham' ? 'لر'.includes(p[5]) ? [] : [2] : CT[p[2]] || [];
 let penSeen = 0; const own = e => { if(e.pointerType === 'pen') penSeen = 1; return !(penSeen && e.pointerType === 'touch'); };   /* a resting hand does nothing once a pen is used */
 const two = c => c && '2t'.includes(c[2]);
 
 /* ayat where the rule can be looked for: {r, k: the rule or '', need} */
-function ayat(){ const L = X.L, o = []; (L.apply || []).forEach(r => { const a = X.Q.ay[r]; if(!a || a.w.length < 3) return; const ks = X.LTR() ? shuf(L.hs || []) : L.rule === 'all' && !L.huntT ? shuf([...new Set(Object.values(X.cs(a)).map(c => c[0]))].filter(k => X.rks().includes(k))) : ['']; for(const k of ks){ const C = X.cs(a, k), need = Object.keys(C).filter(i => k ? C[i][0] === k : X.mine(C[i])).map(Number); if(need.length && need.length < a.w.length * .8){ o.push({r, k, C, need, a}); break; } } }); return o; }
+function ayat(){ const L = X.L, o = []; (L.apply || []).forEach(r => { const a = X.Q.ay[r]; if(!a || a.w.length < 3) return; const ks = X.LTR() ? shuf(L.hs || []) : L.rule === 'all' && !L.huntT ? shuf([...new Set(Object.values(X.cs(a)).flatMap(c => L.set === 'u' && c[4] ? c[4].map(z => z[0]) : [c[0]]))].filter(k => X.rks().includes(k))) : ['']; for(const k of ks){ const C = X.cs(a, k), need = Object.keys(C).filter(i => k ? C[i][0] === k : X.mine(C[i])).map(Number); if(need.length && need.length < a.w.length * .8){ o.push({r, k, C, need, a}); break; } } }); return o; }
 const pickA = n => { const l = shuf(ayat()), m = by(11, 16, 24), f = l.filter(x => x.a.w.length <= m && (X.U.lv < 2 || x.need.length > 1)); return f.concat(l.filter(x => !f.includes(x)).sort((a, b) => a.a.w.length - b.a.w.length)).slice(0, n); };
 const beds = () => { const G = H.goals(), A = shuf(H.KN().concat(X.rks()).filter((k, i, a) => a.indexOf(k) === i && RL[k] && H.pool(k).length > 2)), g = shuf(G).slice(0, 4), m = by(3, 3, 4), l = [...new Set(g.slice(0, m).concat(A))].slice(0, m); if(l.length < 2 && H.others(G[0]).length > 2) l.push('~'); return shuf(l); };
 /* '~' = a bed for the words that do not have the rule, when the family has only one rule */
@@ -48,7 +48,7 @@ function run(){ const mid = X.sc(''), box = $('.sc', X.ST), say = $('.say', X.ST
   const fit = () => { let f = 1; pn.style.setProperty('--f', f); if(innerWidth < 821) return; while(f > .45 && pn.scrollHeight > pn.clientHeight + 1){ f -= .05; pn.style.setProperty('--f', f); } };
 
   /* ---------- an ayah to circle in. end(first) when every place is found ---------- */
-  const circle = (x, tell, end) => { const sel = new Set(), got = new Set(); let first = 1, lock = 0; const a = x.a, n = x.need.length;
+  const circle = (x, tell, end) => { const sel = new Set(), got = new Set(); let first = 1, lock = 0; const a = x.a, n = x.need.length; pn.dataset.k = x.k || '';
     pn.innerHTML = '<div class="gcd"><div class="q ay gay">' + a.w.map((w, i) => '<button type="button" data-i="' + i + '">' + w + '</button>').join(' ') + '</div><canvas class="ink"></canvas></div><div class="rf">' + ref(x.r) + (tell ? Tt('، ', ', ') + Tt('عدد المواضع: ' + num(n), 'Places to find: ' + n) : '') + '</div><div class="row">' + btn('w', 'افتح الماء', 'Open the water', 'go') + '</div>'; const ay = $('.gay', pn), ws = $$('button', ay), ink = $('.ink', pn), ic = ink.getContext('2d'), cd = $('.gcd', pn); fit();
     const tog = (i, on) => { if(lock || got.has(i)) return; on = on == null ? !sel.has(i) : on; on ? sel.add(i) : sel.delete(i); ws[i].classList.toggle('pk', on); };
     ws.forEach((b, i) => b.onclick = e => { if(!e.detail) tog(i); });
@@ -88,7 +88,7 @@ function run(){ const mid = X.sc(''), box = $('.sc', X.ST), say = $('.say', X.ST
     deal(); };
 
   /* ---------- row 3: read. judge(first) ---------- */
-  const TCH = () => X.HW ? ['استمع للشيخ، ثم احكم على قراءتك بصدق', 'Listen to the Shaykh, then judge your reading honestly'] : ['المعلّم يحكم على القراءة', 'The teacher judges the reading'];
+  const TCH = () => X.HW && X.L.set !== 'u' ? ['استمع للشيخ، ثم احكم على قراءتك بصدق', 'Listen to the Shaykh, then judge your reading honestly'] : ['المعلّم يحكم على القراءة', 'The teacher judges the reading'];
   const bar = (n, c, l) => '<div class="gbr ' + c + '"><small>' + l + '</small><span>' + Array.from({length: 7}, (_, j) => '<i style="--k:' + Math.max(0, Math.min(1, n - j)) + '"></i>').join('') + '</span></div>';
   const word = (p, end) => { const C = cts(p), tm = C !== null; let first = 1; const ask = () => { wy(''); pn.innerHTML = '<div class="gcd one"><div class="q gw1">' + (tm ? X.wc(p) : X.wd(p)) + '</div></div><div class="gpl"><button type="button" class="ghd" data-hold><img alt="" src="' + K + 'watercan.webp"><b><u></u></b><span>' + (tm ? T('اضغط ما دام صوت الحرف الأحمر', 'Press as long as the red letter sounds') : T('اضغط، واقرأ الكلمة بصوتك', 'Press, and read the word aloud')) + '</span></button>' + (tm ? '<button type="button" class="btn w" data-z>' + Tt('قرأتها: لا نطيل هنا', 'I read it: no holding here') + '</button>' : '') + '</div>'; fit();
       const h = $('[data-hold]', pn), u = $('u', h); let t0 = 0, rf = 0, dn2 = 0; const fl = () => { const x = (performance.now() - t0) / window.TAJ.beat; u.style.height = Math.min(100, x / 7 * 100) + '%'; if(t0) rf = requestAnimationFrame(fl); }, off = x => { if(dn2) return; t0 = 0; cancelAnimationFrame(rf); h.classList.remove('dn'); if(x < .25) return wy(T('اضغط ولا ترفع القلم حتى ينتهي الصوت.', 'Press, and do not lift until the sound ends.')); dn2 = 1; res(x); }, down = e => { if(t0 || e.repeat || dn2) return; if(e.pointerId != null && !own(e)) return; e.preventDefault(); t0 = performance.now(); h.classList.add('dn'); try{ h.setPointerCapture(e.pointerId); }catch(_){} fl(); }, up = () => { if(t0) off((performance.now() - t0) / window.TAJ.beat); };

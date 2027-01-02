@@ -1,0 +1,7 @@
+// «أحكام آياتي»: every case that tajweed/mine.js finds must be the one made by tools/tajweed_data*.py.   node tools/noor-test/mine.js
+global.window = global; for(const f of ['quran', 'quran2', 'mine']) require('../../tajweed/' + f + '.js'); const Q = TJQ, {cases, FAM, cl} = TJMINE;
+const sh = require('child_process').execSync; const get = u => JSON.parse(sh('curl -s "https://api.quran.com/api/v4/' + u + '"', {maxBuffer: 1e9}));
+const byCh = {}; Object.keys(Q.ay).forEach(k => { (byCh[k.split(':')[0]] = byCh[k.split(':')[0]] || []).push(k); }); let n = 0, bad = 0, tot = {};
+for(const ch in byCh){ const U = {}; for(let p = 1; p < 8; p++){ const j = get('verses/by_chapter/' + ch + '?words=true&word_fields=text_uthmani&per_page=50&page=' + p); j.verses.forEach(v => { U[v.verse_key] = v.words.filter(w => w.char_type_name === 'word').map(w => w.text_uthmani.trim()); }); if(!j.pagination.next_page) break; }
+  byCh[ch].forEach(k => { const a = Q.ay[k], u = U[k]; for(const f of FAM) if(a[f]){ for(let i = 0; i < u.length; i++){ const mine = cases(u, i, f), ref = a[f][i] ? (a[f][i][4] || [a[f][i]]).map(x => x.slice(0, 4)) : []; n++; tot[f] = (tot[f] || 0) + ref.length; const s = l => JSON.stringify(l.map(x => x.join()).sort()); /* the files keep one madd of a word that has two: everything they have must be found here */ if(!ref.every(x => mine.some(y => y.join() === x.join())) || mine.length > 1 && !ref.length){ bad++; if(bad < 25) console.log(k, f, i, u[i], s(mine), s(ref)); } } } }); }
+console.log('words', n, 'cases', tot, 'different', bad);
